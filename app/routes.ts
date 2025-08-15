@@ -7,6 +7,7 @@ export default [
   route("exercises/:id/edit", "routes/exercises.$id.edit.tsx"),
   route("workouts", "routes/workouts.tsx"),
   route("workouts/new", "routes/workouts.new.tsx"),
+  route("workouts/:id", "routes/workouts.$id.tsx"),
   route("workouts/:id/edit", "routes/workouts.$id.edit.tsx"),
   route("workout-sessions", "routes/workout-sessions.tsx"),
   route("workout-sessions/new", "routes/workout-sessions.new.tsx"),

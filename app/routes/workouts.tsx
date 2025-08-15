@@ -37,7 +37,7 @@ const WORKOUTS_PER_PAGE = 6;
 export default function Workouts({ loaderData }: Route.ComponentProps) {
   const { workouts } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
-  const [timeFilter, setTimeFilter] = useState<string>('all');
+  const [timeFilter, setTimeFilter] = useState<string>('current');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Filter workouts by time period and search query
@@ -45,10 +45,17 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
     .filter((workout: any) => {
       if (timeFilter === 'current') {
         const now = new Date();
-        const weekStart = new Date(workout.week_start_date);
-        const weekEnd = new Date(weekStart);
-        weekEnd.setDate(weekEnd.getDate() + 6);
-        return now >= weekStart && now <= weekEnd;
+        const currentWeekStart = new Date(now);
+        currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
+        const currentWeekEnd = new Date(currentWeekStart);
+        currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
+        
+        const workoutWeekStart = new Date(workout.week_start_date);
+        const workoutWeekEnd = new Date(workoutWeekStart);
+        workoutWeekEnd.setDate(workoutWeekStart.getDate() + 6);
+        
+        // Check if the workout week overlaps with the current week
+        return workoutWeekStart <= currentWeekEnd && workoutWeekEnd >= currentWeekStart;
       }
       if (timeFilter === 'upcoming') {
         const now = new Date();
@@ -71,6 +78,12 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
         workout.name.toLowerCase().includes(query) ||
         workout.description?.toLowerCase().includes(query)
       );
+    })
+    .sort((a: any, b: any) => {
+      // Sort by week_start_date in ascending order (earliest first)
+      const dateA = new Date(a.week_start_date);
+      const dateB = new Date(b.week_start_date);
+      return dateA.getTime() - dateB.getTime();
     });
 
   // Get unique time periods for filter
@@ -127,12 +140,18 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
 
   const getWorkoutStatus = (startDate: string) => {
     const now = new Date();
-    const weekStart = new Date(startDate);
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekEnd.getDate() + 6);
-
-    if (now >= weekStart && now <= weekEnd) return 'current';
-    if (weekStart > now) return 'upcoming';
+    const currentWeekStart = new Date(now);
+    currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
+    const currentWeekEnd = new Date(currentWeekStart);
+    currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
+    
+    const workoutWeekStart = new Date(startDate);
+    const workoutWeekEnd = new Date(workoutWeekStart);
+    workoutWeekEnd.setDate(workoutWeekStart.getDate() + 6);
+    
+    // Check if the workout week overlaps with the current week
+    if (workoutWeekStart <= currentWeekEnd && workoutWeekEnd >= currentWeekStart) return 'current';
+    if (workoutWeekStart > currentWeekEnd) return 'upcoming';
     return 'past';
   };
 
@@ -284,7 +303,6 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
 }
 
 function WorkoutCard({ workout }: { workout: any }) {
-  const [expanded, setExpanded] = useState(false);
   const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   
@@ -316,12 +334,18 @@ function WorkoutCard({ workout }: { workout: any }) {
 
   const getWorkoutStatus = (startDate: string) => {
     const now = new Date();
-    const weekStart = new Date(startDate);
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekEnd.getDate() + 6);
-
-    if (now >= weekStart && now <= weekEnd) return 'current';
-    if (weekStart > now) return 'upcoming';
+    const currentWeekStart = new Date(now);
+    currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
+    const currentWeekEnd = new Date(currentWeekStart);
+    currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
+    
+    const workoutWeekStart = new Date(startDate);
+    const workoutWeekEnd = new Date(workoutWeekStart);
+    workoutWeekEnd.setDate(workoutWeekStart.getDate() + 6);
+    
+    // Check if the workout week overlaps with the current week
+    if (workoutWeekStart <= currentWeekEnd && workoutWeekEnd >= currentWeekStart) return 'current';
+    if (workoutWeekStart > currentWeekEnd) return 'upcoming';
     return 'past';
   };
 
@@ -344,12 +368,25 @@ function WorkoutCard({ workout }: { workout: any }) {
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-semibold text-gray-900 text-lg">{workout.name}</h3>
+              <a 
+                href={`/workouts/${workout.id}`}
+                className="font-semibold text-gray-900 text-lg hover:text-blue-600 transition-colors"
+              >
+                {workout.name}
+              </a>
               {status === 'current' && (
                 <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
               )}
             </div>
-            <div className="flex flex-wrap gap-2 mb-2">
+            <div className="text-sm text-gray-600 mb-2">
+              {formatDate(workout.week_start_date)} - {getWeekEndDate(workout.week_start_date)}
+            </div>
+            {workout.description && (
+              <div className="text-sm text-gray-600 mb-2">
+                {workout.description}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2">
               <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${statusColors[status as keyof typeof statusColors]}`}>
                 {statusLabels[status as keyof typeof statusLabels]}
               </span>
@@ -357,31 +394,8 @@ function WorkoutCard({ workout }: { workout: any }) {
                 {workout.session_count} session{workout.session_count !== 1 ? 's' : ''}
               </span>
             </div>
-            <div className="text-sm text-gray-600 space-y-1">
-              <div className="flex justify-between">
-                <span>Week:</span>
-                <span className="font-medium">
-                  {formatDate(workout.week_start_date)} - {getWeekEndDate(workout.week_start_date)}
-                </span>
-              </div>
-              {workout.created_at && (
-                <div className="flex justify-between">
-                  <span>Created:</span>
-                  <span className="font-medium">{formatDate(workout.created_at)}</span>
-                </div>
-              )}
-            </div>
           </div>
           <div className="ml-3 flex items-center gap-2">
-            <a
-              href={`/workouts/${workout.id}/edit`}
-              className="p-2 hover:bg-blue-50 rounded-lg transition-colors text-blue-600"
-              aria-label="Edit workout"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-            </a>
             <button
               onClick={() => setShowDeleteConfirm(true)}
               className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
@@ -391,44 +405,9 @@ function WorkoutCard({ workout }: { workout: any }) {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </button>
-            <button
-              onClick={() => setExpanded(!expanded)}
-              className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
-              aria-label={expanded ? "Collapse details" : "Expand details"}
-            >
-              <svg 
-                className={`w-5 h-5 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
-                fill="none" 
-                stroke="currentColor" 
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
           </div>
         </div>
 
-        {expanded && (
-          <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
-            {workout.description && (
-              <div>
-                <h4 className="font-medium text-gray-900 text-sm mb-1">Description</h4>
-                <p className="text-sm text-gray-600 leading-relaxed">{workout.description}</p>
-              </div>
-            )}
-            <div>
-              <h4 className="font-medium text-gray-900 text-sm mb-2">Quick Actions</h4>
-              <div className="flex gap-2">
-                <a
-                  href={`/workout-sessions?workout_id=${workout.id}`}
-                  className="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100"
-                >
-                  View Sessions
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && (
