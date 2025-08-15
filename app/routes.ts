@@ -13,6 +13,7 @@ export default [
   route("workouts/:id/edit", "routes/workouts.$id.edit.tsx"),
   route("workout-sessions", "routes/workout-sessions.tsx"),
   route("workout-sessions/new", "routes/workout-sessions.new.tsx"),
+  route("workout-sessions/:id", "routes/workout-sessions.$id.tsx"),
   route("workout-sessions/:id/edit", "routes/workout-sessions.$id.edit.tsx"),
   route("workout-sessions/:id/workout", "routes/workout-sessions.$id.workout.tsx"),
   route("calendar", "routes/calendar.tsx"),
