@@ -367,24 +367,6 @@ export default function EditWorkoutSession({ loaderData }: Route.ComponentProps)
               </button>
             </div>
 
-            {/* Exercise Management Actions */}
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-              <h3 className="font-medium text-gray-900 mb-3">Manage Exercises</h3>
-              <div className="flex gap-2">
-                <a
-                  href={`/exercise-sets?session_id=${session.id}`}
-                  className="flex-1 text-center bg-blue-600 text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
-                >
-                  View Exercise Sets
-                </a>
-                <a
-                  href={`/exercise-sets/new?session_id=${session.id}`}
-                  className="flex-1 text-center bg-green-600 text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
-                >
-                  Add Exercise
-                </a>
-              </div>
-            </div>
 
           </Form>
         </div>

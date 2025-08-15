@@ -425,12 +425,6 @@ function WorkoutCard({ workout }: { workout: any }) {
                 >
                   View Sessions
                 </a>
-                <a
-                  href={`/exercise-sets?workout_id=${workout.id}`}
-                  className="inline-flex items-center px-3 py-1 text-xs font-medium text-green-600 bg-green-50 rounded-full hover:bg-green-100"
-                >
-                  View Sets
-                </a>
               </div>
             </div>
           </div>

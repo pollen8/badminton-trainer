@@ -559,19 +559,8 @@ function WorkoutSessionCard({ session }: { session: any }) {
               <h4 className="font-medium text-gray-900 text-sm mb-2">
                 Quick Actions
               </h4>
-              <div className="flex gap-2">
-                <a
-                  href={`/exercise-sets?session_id=${session.id}`}
-                  className="inline-flex items-center px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100"
-                >
-                  View Exercise Sets
-                </a>
-                <a
-                  href={`/exercise-sets/new?session_id=${session.id}`}
-                  className="inline-flex items-center px-3 py-1 text-xs font-medium text-green-600 bg-green-50 rounded-full hover:bg-green-100"
-                >
-                  Add Exercise
-                </a>
+              <div className="text-sm text-gray-600">
+                Exercise management is now available directly in the session details page.
               </div>
             </div>
           </div>

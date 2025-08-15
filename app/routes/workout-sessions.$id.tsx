@@ -80,6 +80,44 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
   }
 
+  if (intent === "edit_exercise") {
+    const setId = formData.get("set_id") as string;
+    const exerciseId = formData.get("exercise_id") as string;
+    const setOrder = formData.get("set_order") as string;
+    const targetReps = formData.get("target_reps") as string;
+    const targetDurationSeconds = formData.get("target_duration_seconds") as string;
+    const targetRestSeconds = formData.get("target_rest_seconds") as string;
+    const notes = formData.get("notes") as string;
+
+    // Validation
+    const errors: Record<string, string> = {};
+    if (!exerciseId?.trim()) {
+      errors.exercise_id = "Exercise is required";
+    }
+    if (!setOrder?.trim()) {
+      errors.set_order = "Set order is required";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return { errors };
+    }
+
+    try {
+      setQueries.update(parseInt(setId), {
+        exercise_id: parseInt(exerciseId),
+        set_order: parseInt(setOrder),
+        target_reps: targetReps?.trim() ? parseInt(targetReps) : undefined,
+        target_duration_seconds: targetDurationSeconds?.trim() ? parseInt(targetDurationSeconds) : undefined,
+        target_rest_seconds: targetRestSeconds?.trim() ? parseInt(targetRestSeconds) : 60,
+        notes: notes?.trim() || undefined,
+      });
+
+      return { success: true };
+    } catch (error) {
+      return { errors: { form: "Failed to update exercise. Please try again." } };
+    }
+  }
+
   if (intent === "complete_exercise") {
     const setId = formData.get("set_id") as string;
     try {
@@ -219,15 +257,17 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
             <div className="p-4 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">Exercises</h2>
-                <button
-                  onClick={() => setShowAddForm(!showAddForm)}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors flex items-center gap-2"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                  Add Exercise
-                </button>
+                {!showAddForm && (
+                  <button
+                    onClick={() => setShowAddForm(true)}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors flex items-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Exercise
+                  </button>
+                )}
               </div>
             </div>
 
@@ -360,12 +400,14 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                   </div>
                   <h3 className="text-lg font-medium text-gray-900 mb-1">No exercises added yet</h3>
                   <p className="text-gray-600 mb-4">Add your first exercise to get started with this session.</p>
-                  <button
-                    onClick={() => setShowAddForm(true)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors"
-                  >
-                    Add Exercise
-                  </button>
+                  {!showAddForm && (
+                    <button
+                      onClick={() => setShowAddForm(true)}
+                      className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors"
+                    >
+                      Add Exercise
+                    </button>
+                  )}
                 </div>
               ) : (
                 exerciseSets.map((exerciseSet: any, index: number) => (
@@ -374,6 +416,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                     exerciseSet={exerciseSet} 
                     index={index}
                     sessionId={session.id}
+                    allExercises={allExercises}
                   />
                 ))
               )}
@@ -385,8 +428,161 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
   );
 }
 
-function ExerciseSetCard({ exerciseSet, index, sessionId }: { exerciseSet: any; index: number; sessionId: number }) {
+function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exerciseSet: any; index: number; sessionId: number; allExercises: any[] }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const navigation = useNavigation();
+  const actionData = useActionData<typeof action>();
+
+  // Reset editing state after successful submission
+  useEffect(() => {
+    if (actionData?.success && navigation.state !== "submitting") {
+      setIsEditing(false);
+      setShowDeleteConfirm(false);
+    }
+  }, [actionData?.success, navigation.state]);
+
+  if (isEditing) {
+    return (
+      <div className="p-4 bg-gray-50">
+        <Form method="post" className="space-y-4">
+          <input type="hidden" name="intent" value="edit_exercise" />
+          <input type="hidden" name="set_id" value={exerciseSet.id} />
+          
+          <div className="flex items-center gap-3 mb-4">
+            <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-medium">
+              {index + 1}
+            </span>
+            <h3 className="font-semibold text-gray-900">Edit Exercise</h3>
+          </div>
+
+          <div className="ml-11 space-y-4">
+            {/* Exercise Selection */}
+            <div>
+              <label htmlFor="exercise_id" className="block text-sm font-medium text-gray-700 mb-1">
+                Exercise *
+              </label>
+              <select
+                id="exercise_id"
+                name="exercise_id"
+                defaultValue={exerciseSet.exercise_id}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="">Select an exercise</option>
+                {allExercises.map(exercise => (
+                  <option key={exercise.id} value={exercise.id}>
+                    {exercise.name} ({exercise.category})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Set Order */}
+            <div>
+              <label htmlFor="set_order" className="block text-sm font-medium text-gray-700 mb-1">
+                Set Order *
+              </label>
+              <input
+                type="number"
+                id="set_order"
+                name="set_order"
+                min="1"
+                defaultValue={exerciseSet.set_order}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+
+            {/* Target Values in a grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="target_reps" className="block text-sm font-medium text-gray-700 mb-1">
+                  Target Reps
+                </label>
+                <input
+                  type="number"
+                  id="target_reps"
+                  name="target_reps"
+                  min="1"
+                  defaultValue={exerciseSet.target_reps || ""}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="e.g., 10"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="target_duration_seconds" className="block text-sm font-medium text-gray-700 mb-1">
+                  Duration (seconds)
+                </label>
+                <input
+                  type="number"
+                  id="target_duration_seconds"
+                  name="target_duration_seconds"
+                  min="1"
+                  defaultValue={exerciseSet.target_duration_seconds || ""}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="e.g., 30"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="target_rest_seconds" className="block text-sm font-medium text-gray-700 mb-1">
+                  Rest (seconds)
+                </label>
+                <input
+                  type="number"
+                  id="target_rest_seconds"
+                  name="target_rest_seconds"
+                  min="0"
+                  defaultValue={exerciseSet.target_rest_seconds || 60}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+            </div>
+
+            {/* Notes */}
+            <div>
+              <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
+                Notes
+              </label>
+              <input
+                type="text"
+                id="notes"
+                name="notes"
+                defaultValue={exerciseSet.notes || ""}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="Any specific instructions..."
+              />
+            </div>
+
+            {/* Error Message */}
+            {actionData?.errors?.form && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                <p className="text-red-800 text-sm">{actionData.errors.form}</p>
+              </div>
+            )}
+
+            {/* Form Actions */}
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                disabled={navigation.state === "submitting"}
+                className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-green-700 disabled:opacity-50 transition-colors"
+              >
+                {navigation.state === "submitting" ? "Saving..." : "Save"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-400 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </Form>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4">
@@ -455,15 +651,15 @@ function ExerciseSetCard({ exerciseSet, index, sessionId }: { exerciseSet: any; 
               </button>
             </Form>
           )}
-          <a
-            href={`/exercise-sets/${exerciseSet.id}/edit`}
+          <button
+            onClick={() => setIsEditing(true)}
             className="p-2 hover:bg-blue-50 rounded-lg transition-colors text-blue-600"
             aria-label="Edit exercise"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
             </svg>
-          </a>
+          </button>
           <button
             onClick={() => setShowDeleteConfirm(true)}
             className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
@@ -496,10 +692,10 @@ function ExerciseSetCard({ exerciseSet, index, sessionId }: { exerciseSet: any; 
                 <input type="hidden" name="set_id" value={exerciseSet.id} />
                 <button
                   type="submit"
-                  onClick={() => setShowDeleteConfirm(false)}
-                  className="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
+                  disabled={navigation.state === "submitting"}
+                  className="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
                 >
-                  Delete
+                  {navigation.state === "submitting" ? "Deleting..." : "Delete"}
                 </button>
               </Form>
             </div>
