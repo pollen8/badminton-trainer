@@ -361,14 +361,14 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                     <button
                       type="submit"
                       disabled={navigation.state === "submitting"}
-                      className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
+                      className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
                     >
                       {navigation.state === "submitting" ? "Adding..." : "Add Exercise"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
-                      className="bg-white/10 text-gray-300 px-4 py-2 rounded-lg font-medium text-sm hover:bg-white/20 hover:text-white transition-all border border-white/20"
+                      className="text-gray-300 px-4 py-2 font-medium text-sm hover:text-white hover:underline transition-colors"
                     >
                       Cancel
                     </button>
@@ -476,8 +476,33 @@ function ExerciseSetCard({
 
   if (isEditing) {
     return (
-      <div className="p-4 bg-white/5 border-t border-white/10">
-        <Form method="post" className="space-y-4">
+      <>
+        {/* Show the original exercise card */}
+        <div className="p-4 border-t border-white/10">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="font-semibold text-gray-200">{exerciseSet.exercise_name}</h3>
+                  <p className="text-sm text-gray-400">{exerciseSet.category}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Animated edit form below */}
+        <div 
+          className="overflow-hidden bg-white/5 border-t border-white/10 transition-all duration-300 ease-out max-h-96 opacity-100"
+          style={{
+            animation: 'slideDown 0.3s ease-out'
+          }}
+        >
+          <div className="p-4">
+            <Form method="post" className="space-y-4">
           <input type="hidden" name="intent" value="edit_exercise" />
           <input type="hidden" name="set_id" value={exerciseSet.id} />
           
@@ -584,21 +609,23 @@ function ExerciseSetCard({
               <button
                 type="submit"
                 disabled={navigation.state === "submitting"}
-                className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
+                className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
               >
                 {navigation.state === "submitting" ? "Saving..." : "Save"}
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="bg-white/10 text-gray-300 px-4 py-2 rounded-lg font-medium text-sm hover:bg-white/20 hover:text-white transition-all border border-white/20"
+                className="text-gray-300 px-4 py-2 font-medium text-sm hover:text-white hover:underline transition-colors"
               >
                 Cancel
               </button>
             </div>
           </div>
         </Form>
-      </div>
+          </div>
+        </div>
+      </>
     );
   }
 
