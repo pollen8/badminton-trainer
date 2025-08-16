@@ -2,6 +2,18 @@ import type { Route } from "./+types/plans";
 import { planQueries } from "~/db/queries";
 import { useState } from "react";
 import { Form, useFetcher } from "react-router";
+import { 
+  ListHeader, 
+  SearchBar, 
+  FilterButtons, 
+  Card, 
+  StatusBadge, 
+  ActionButtons, 
+  EmptyState, 
+  ConfirmDialog, 
+  SearchResults 
+} from "~/components/list";
+import { Pagination } from "~/components/Pagination";
 
 export function loader() {
   const plans = planQueries.getWithSessionCount();
@@ -157,109 +169,64 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
-      <header className="glass-card-light border-b border-white/20">
-        <div className="px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Plans</h1>
-              <p className="text-sm text-gray-300 mt-1">
-                {filteredPlans.length} plan{filteredPlans.length !== 1 ? 's' : ''} available
-              </p>
-            </div>
-            <a
-              href="/plans/new"
-              className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              <span className="hidden sm:inline">New Plan</span>
-              <span className="sm:hidden">New</span>
-            </a>
-          </div>
-        </div>
-      </header>
+      <ListHeader 
+        title="Plans" 
+        count={filteredPlans.length} 
+        itemName="plan" 
+        createUrl="/plans/new" 
+        createLabel="New Plan" 
+      />
 
-      {/* Search Bar and Filters */}
       <div className="glass-card border-b border-white/10">
         <div className="px-4 py-3">
           <div className="flex flex-col md:flex-row gap-4">
-            {/* Time Filter - Half Width */}
             <div className="flex-1 md:w-1/2">
-              <div className="flex gap-2 overflow-x-auto">
-                {timePeriods.map(period => (
-                  <button
-                    key={period}
-                    onClick={() => handleTimeFilterChange(period)}
-                    className={`px-3 py-3 rounded-full text-sm font-medium whitespace-nowrap transition-all flex-1 ${
-                      timeFilter === period
-                        ? 'bg-gradient-to-r from-indigo-500/30 to-slate-500/30 text-indigo-200 border-2 border-indigo-400/50 shadow-lg'
-                        : 'bg-white/10 text-gray-300 border-2 border-transparent hover:bg-white/20 hover:text-white'
-                    }`}
-                  >
-                    {formatTimePeriod(period)}
-                  </button>
-                ))}
-              </div>
+              <FilterButtons 
+                options={timePeriods} 
+                selected={timeFilter} 
+                onChange={handleTimeFilterChange} 
+                formatLabel={formatTimePeriod} 
+                className="pb-1"
+              />
             </div>
-
-            {/* Search Bar - Half Width */}
             <div className="flex-1 md:w-1/2">
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  className="block w-full pl-10 pr-10 py-3 bg-white/10 border border-white/20 rounded-lg text-base placeholder-gray-400 text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
-                  placeholder="Search plans..."
-                />
-                {searchQuery && (
-                  <button
-                    onClick={clearSearch}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                    aria-label="Clear search"
-                  >
-                    <svg className="h-5 w-5 text-gray-400 hover:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                )}
-              </div>
+              <SearchBar 
+                value={searchQuery} 
+                onChange={handleSearchChange} 
+                onClear={clearSearch} 
+                placeholder="Search plans..." 
+                className="-m-3 -mb-4"
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Plans List */}
       <main className="px-4 py-4">
+        <SearchResults 
+          searchQuery={searchQuery} 
+          count={filteredPlans.length} 
+          itemName="plan" 
+          filterName={timeFilter !== 'all' ? formatTimePeriod(timeFilter) : undefined} 
+        />
+
         <div className="space-y-3">
           {currentPlans.map((plan: any) => (
             <PlanCard key={plan.id} plan={plan} />
           ))}
         </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="mt-8 mb-6">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={setCurrentPage}
-            />
-          </div>
-        )}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          className="mt-8 mb-6"
+        />
 
-        {/* Empty state */}
         {filteredPlans.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-gray-400 mb-2">
-              {searchQuery ? (
+          <EmptyState
+            icon={
+              searchQuery ? (
                 <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -267,38 +234,16 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
                 <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3a2 2 0 012-2h2a2 2 0 012 2v4m-6 8a5 5 0 1010 0v-8a5 5 0 00-10 0v8z" />
                 </svg>
-              )}
-            </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-1">
-              {searchQuery ? 'No search results' : 'No plans found'}
-            </h3>
-            <p className="text-gray-300">
-              {searchQuery 
+              )
+            }
+            title={searchQuery ? 'No search results' : 'No plans found'}
+            message={
+              searchQuery 
                 ? `No plans match "${searchQuery}". Try a different search term.`
-                : 'Create your first plan plan to get started.'
-              }
-            </p>
-            {searchQuery && (
-              <button
-                onClick={clearSearch}
-                className="mt-3 text-blue-600 hover:text-blue-700 font-medium"
-              >
-                Clear search
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Search results info */}
-        {searchQuery && filteredPlans.length > 0 && (
-          <div className="mb-4 px-1">
-            <p className="text-sm text-gray-300">
-              Found {filteredPlans.length} plan{filteredPlans.length !== 1 ? 's' : ''} matching "{searchQuery}"
-              {timeFilter !== 'all' && (
-                <span> in {formatTimePeriod(timeFilter)}</span>
-              )}
-            </p>
-          </div>
+                : 'Create your first plan to get started.'
+            }
+            action={searchQuery ? { label: 'Clear search', onClick: clearSearch } : undefined}
+          />
         )}
       </main>
     </div>
@@ -365,155 +310,67 @@ function PlanCard({ plan }: { plan: any }) {
     past: 'Past'
   };
 
-  return (
-    <div className="glass-card-light rounded-lg shadow-xl hover:shadow-2xl transition-all duration-300">
-      <div className="p-4">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              <a 
-                href={`/plans/${plan.id}`}
-                className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all"
-              >
-                {plan.name}
-              </a>
-              {status === 'current' && (
-                <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-              )}
-            </div>
-            <div className="text-sm text-gray-300 mb-2">
-              {formatDate(plan.week_start_date)} - {getWeekEndDate(plan.week_start_date)}
-            </div>
-            {plan.description && (
-              <div className="text-sm text-gray-400 mb-2">
-                {plan.description}
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2">
-              <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${statusColors[status as keyof typeof statusColors]}`}>
-                {statusLabels[status as keyof typeof statusLabels]}
-              </span>
-              <span className="inline-block px-2 py-1 bg-white/10 text-gray-300 text-xs font-medium rounded-full border border-white/20">
-                {plan.session_count} session{plan.session_count !== 1 ? 's' : ''}
-              </span>
-            </div>
-          </div>
-          <div className="ml-3 flex items-center gap-2">
-            <button
-              onClick={() => setShowDeleteConfirm(true)}
-              className="p-2 hover:bg-red-500/20 rounded-lg transition-colors text-red-400 hover:text-red-300"
-              aria-label="Delete plan"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-
-        {/* Delete Confirmation Modal */}
-        {showDeleteConfirm && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="glass-card rounded-lg p-6 max-w-sm w-full mx-4">
-              <h3 className="text-lg font-semibold text-gray-100 mb-2">Delete Plan</h3>
-              <p className="text-gray-300 mb-4">
-                Are you sure you want to delete "{plan.name}"? This will also delete all related sessions and exercise sets. This action cannot be undone.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setShowDeleteConfirm(false)}
-                  className="flex-1 px-4 py-2 border border-white/30 rounded-lg hover:bg-white/10 transition-colors text-gray-300"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleDelete}
-                  disabled={fetcher.state === "submitting"}
-                  className="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-lg hover:from-red-500 hover:to-red-600 disabled:opacity-50 transition-all shadow-lg"
-                >
-                  {fetcher.state === "submitting" ? "Deleting..." : "Delete"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// Reuse the same pagination component from exercises
-function Pagination({ 
-  currentPage, 
-  totalPages, 
-  onPageChange 
-}: { 
-  currentPage: number; 
-  totalPages: number; 
-  onPageChange: (page: number) => void; 
-}) {
-  const getVisiblePages = () => {
-    if (totalPages <= 5) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
-
-    if (currentPage <= 3) {
-      return [1, 2, 3, 4, '...', totalPages];
-    }
-
-    if (currentPage >= totalPages - 2) {
-      return [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
+  const getStatusVariant = (status: string) => {
+    const variants: Record<string, 'success' | 'info' | 'neutral'> = {
+      current: 'success',
+      upcoming: 'info', 
+      past: 'neutral'
+    };
+    return variants[status] || 'neutral';
   };
 
-  const visiblePages = getVisiblePages();
-
   return (
-    <div className="flex items-center justify-center space-x-1">
-      {/* Previous button */}
-      <button
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-        className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        aria-label="Previous page"
-      >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
+    <>
+      <Card>
+        <div className="p-4">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <a 
+                  href={`/plans/${plan.id}`}
+                  className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all"
+                >
+                  {plan.name}
+                </a>
+                {status === 'current' && (
+                  <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
+                )}
+              </div>
+              <div className="text-sm text-gray-300 mb-2">
+                {formatDate(plan.week_start_date)} - {getWeekEndDate(plan.week_start_date)}
+              </div>
+              {plan.description && (
+                <div className="text-sm text-gray-400 mb-2">
+                  {plan.description}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <StatusBadge variant={getStatusVariant(status)}>
+                  {statusLabels[status as keyof typeof statusLabels]}
+                </StatusBadge>
+                <StatusBadge variant="neutral">
+                  {plan.session_count} session{plan.session_count !== 1 ? 's' : ''}
+                </StatusBadge>
+              </div>
+            </div>
+            <ActionButtons 
+              onDelete={() => setShowDeleteConfirm(true)} 
+              className="ml-3"
+            />
+          </div>
+        </div>
+      </Card>
 
-      {/* Page numbers */}
-      {visiblePages.map((page, index) => (
-        <button
-          key={index}
-          onClick={() => typeof page === 'number' && onPageChange(page)}
-          disabled={page === '...'}
-          className={`min-w-[44px] h-11 px-3 rounded-lg border font-medium transition-colors ${
-            page === currentPage
-              ? 'bg-blue-600 text-white border-blue-600'
-              : page === '...'
-              ? 'border-transparent cursor-default'
-              : 'border-gray-300 hover:bg-gray-50'
-          }`}
-        >
-          {page}
-        </button>
-      ))}
-
-      {/* Next button */}
-      <button
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        aria-label="Next page"
-      >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-    </div>
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Plan"
+        message={`Are you sure you want to delete "${plan.name}"? This will also delete all related sessions and exercise sets. This action cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={handleDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+        isLoading={fetcher.state === "submitting"}
+      />
+    </>
   );
 }
+

@@ -1,6 +1,7 @@
 import type { Route } from "./+types/exercises.new";
 import { exerciseQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { FormContainer, InputGroup, Input, Select, Option, Textarea, FormError, SubmitButton } from "~/components/form";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -85,60 +86,28 @@ export default function NewExercise() {
 
       {/* Form */}
       <main className="px-4 py-6">
-        <div className="max-w-lg mx-auto">
-          <div className="glass-card-light rounded-lg shadow-xl p-6">
-            <Form method="post" className="space-y-6">
-              {/* Form-level error */}
-              {actionData?.errors?.form && (
-                <div className="bg-red-500/20 border border-red-400/30 rounded-lg p-4">
-                  <p className="text-red-200 text-sm">{actionData.errors.form}</p>
-                </div>
-              )}
+        <FormContainer>
+          <Form method="post" className="space-y-6">
+            <FormError error={actionData?.errors?.form} />
 
-              {/* Exercise Name */}
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-200 mb-2">
-                  Exercise Name *
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  className={`w-full px-4 py-3 bg-white/10 border rounded-lg text-base text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all ${
-                    actionData?.errors?.name ? 'border-red-400/50' : 'border-white/20'
-                  }`}
-                  placeholder="e.g., Squat Jumps"
-                  aria-invalid={actionData?.errors?.name ? 'true' : 'false'}
-                  aria-describedby={actionData?.errors?.name ? 'name-error' : undefined}
-                />
-                {actionData?.errors?.name && (
-                  <p id="name-error" className="mt-1 text-sm text-red-300">{actionData.errors.name}</p>
-                )}
-              </div>
+            <InputGroup label="Exercise Name" name="name" required error={actionData?.errors?.name}>
+              <Input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="e.g., Squat Jumps"
+                error={actionData?.errors?.name}
+              />
+            </InputGroup>
 
-              {/* Category */}
-              <div>
-                <label htmlFor="category" className="block text-sm font-medium text-gray-200 mb-2">
-                  Category *
-                </label>
-                <select
-                  id="category"
-                  name="category"
-                  className={`w-full px-4 py-3 bg-white/10 border rounded-lg text-base text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all ${
-                    actionData?.errors?.category ? 'border-red-400/50' : 'border-white/20'
-                  }`}
-                  aria-invalid={actionData?.errors?.category ? 'true' : 'false'}
-                  aria-describedby={actionData?.errors?.category ? 'category-error' : undefined}
-                >
-                  <option value="" className="bg-gray-800">Select a category</option>
-                  {categories.map(cat => (
-                    <option key={cat.value} value={cat.value} className="bg-gray-800">{cat.label}</option>
-                  ))}
-                </select>
-                {actionData?.errors?.category && (
-                  <p id="category-error" className="mt-1 text-sm text-red-300">{actionData.errors.category}</p>
-                )}
-              </div>
+            <InputGroup label="Category" name="category" required error={actionData?.errors?.category}>
+              <Select id="category" name="category" error={actionData?.errors?.category}>
+                <Option value="">Select a category</Option>
+                {categories.map(cat => (
+                  <Option key={cat.value} value={cat.value}>{cat.label}</Option>
+                ))}
+              </Select>
+            </InputGroup>
 
               {/* Target Muscles */}
               <div>
@@ -169,43 +138,22 @@ export default function NewExercise() {
                 />
               </div>
 
-              {/* Form Tips */}
-              <div>
-                <label htmlFor="form_tips" className="block text-sm font-medium text-gray-200 mb-2">
-                  Form Tips
-                </label>
-                <textarea
-                  id="form_tips"
-                  name="form_tips"
-                  rows={3}
-                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-base text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all resize-y"
-                  placeholder="Important tips for proper form and safety..."
-                />
-              </div>
+            <InputGroup label="Form Tips" name="form_tips">
+              <Textarea
+                id="form_tips"
+                name="form_tips"
+                rows={3}
+                placeholder="Important tips for proper form and safety..."
+              />
+            </InputGroup>
 
-              {/* Submit Button */}
-              <div className="pt-4">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 text-white py-3 px-4 rounded-lg font-medium text-base hover:from-indigo-500 hover:to-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl"
-                >
-                {isSubmitting ? (
-                  <span className="flex items-center justify-center">
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Creating Exercise...
-                  </span>
-                ) : (
-                  'Create Exercise'
-                )}
-              </button>
+            <div className="pt-4">
+              <SubmitButton isSubmitting={isSubmitting} loadingText="Creating Exercise...">
+                Create Exercise
+              </SubmitButton>
             </div>
-            </Form>
-          </div>
-        </div>
+          </Form>
+        </FormContainer>
       </main>
     </div>
   );

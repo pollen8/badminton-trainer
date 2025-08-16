@@ -196,17 +196,6 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
               </div>
             </div>
             <div className="flex gap-2">
-              {!session.completed_at && (
-                <a
-                  href={`/workout-sessions/${session.id}/workout`}
-                  className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1M9 16h1m4 0h1m.92-1.08l-1.84-1.84M6.343 6.343l-1.414-1.414M18.071 6.343l1.414-1.414M6.343 17.657l-1.414 1.414M18.071 17.657l1.414 1.414" />
-                  </svg>
-                  Start Workout
-                </a>
-              )}
               <a
                 href={`/workout-sessions/${session.id}/edit`}
                 className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"

@@ -63,3 +63,4 @@ npm run typecheck
 - Create small shared components in app/components. These should wrap the use of tailwind.
 - Check in app/components to see if there is an existing component before trying to use one.
 - Avoid making large files. Anything over 300 lines should be refactored into smaller files.
+- pay attention to make the app accessible - using the wcag 2.2 standard
