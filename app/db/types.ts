@@ -4,7 +4,7 @@ export interface Plan {
   id: number;
   name: string;
   description?: string;
-  week_start_date: string;
+  published?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -52,6 +52,16 @@ export interface ProgressLog {
   created_at: string;
 }
 
+export interface UserPlan {
+  id: number;
+  user_id: string;
+  plan_id: number;
+  start_date: string;
+  status: 'completed' | 'not_completed';
+  created_at: string;
+  updated_at: string;
+}
+
 // Extended types with relationships
 export interface ExerciseSetWithExercise extends ExerciseSet {
   exercise: Exercise;
@@ -59,4 +69,9 @@ export interface ExerciseSetWithExercise extends ExerciseSet {
 
 export interface WorkoutSessionWithSets extends WorkoutSession {
   sets: ExerciseSetWithExercise[];
+}
+
+export interface UserPlanWithPlan extends UserPlan {
+  plan_name: string;
+  plan_description?: string;
 }

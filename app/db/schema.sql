@@ -1,13 +1,26 @@
 -- Exercise Tracker Database Schema
 
--- Plans table (weekly plans)
+-- Plans table (workout plans)
 CREATE TABLE IF NOT EXISTS plans (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   description TEXT,
-  week_start_date DATE NOT NULL,
+  published BOOLEAN DEFAULT FALSE,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- User plans table (user-selected plans with tracking)
+CREATE TABLE IF NOT EXISTS user_plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  plan_id INTEGER NOT NULL,
+  start_date DATE NOT NULL,
+  status TEXT NOT NULL DEFAULT 'not_completed', -- 'completed' or 'not_completed'
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (plan_id) REFERENCES plans(id) ON DELETE CASCADE,
+  UNIQUE(user_id, plan_id, start_date)
 );
 
 -- Exercises table (exercise library)
@@ -61,7 +74,9 @@ CREATE TABLE IF NOT EXISTS progress_logs (
 );
 
 -- Indexes for better performance
-CREATE INDEX IF NOT EXISTS idx_plans_week_start ON plans(week_start_date);
+CREATE INDEX IF NOT EXISTS idx_user_plans_user ON user_plans(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_plans_plan ON user_plans(plan_id);
+CREATE INDEX IF NOT EXISTS idx_user_plans_status ON user_plans(status);
 CREATE INDEX IF NOT EXISTS idx_sessions_date ON workout_sessions(scheduled_date);
 CREATE INDEX IF NOT EXISTS idx_sessions_plan ON workout_sessions(plan_id);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON exercise_sets(session_id);

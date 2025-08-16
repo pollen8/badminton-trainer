@@ -49,40 +49,10 @@ const PLANS_PER_PAGE = 6;
 export default function Plans({ loaderData }: Route.ComponentProps) {
   const { plans } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
-  const [timeFilter, setTimeFilter] = useState<string>('current');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Filter plans by time period and search query
+  // Filter plans by search query
   const filteredPlans = plans
-    .filter((plan: any) => {
-      if (timeFilter === 'current') {
-        const now = new Date();
-        const currentWeekStart = new Date(now);
-        currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
-        const currentWeekEnd = new Date(currentWeekStart);
-        currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
-        
-        const planWeekStart = new Date(plan.week_start_date);
-        const planWeekEnd = new Date(planWeekStart);
-        planWeekEnd.setDate(planWeekStart.getDate() + 6);
-        
-        // Check if the plan week overlaps with the current week
-        return planWeekStart <= currentWeekEnd && planWeekEnd >= currentWeekStart;
-      }
-      if (timeFilter === 'upcoming') {
-        const now = new Date();
-        const weekStart = new Date(plan.week_start_date);
-        return weekStart > now;
-      }
-      if (timeFilter === 'past') {
-        const now = new Date();
-        const weekStart = new Date(plan.week_start_date);
-        const weekEnd = new Date(weekStart);
-        weekEnd.setDate(weekEnd.getDate() + 6);
-        return weekEnd < now;
-      }
-      return true;
-    })
     .filter((plan: any) => {
       if (!searchQuery.trim()) return true;
       const query = searchQuery.toLowerCase();
@@ -92,25 +62,19 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
       );
     })
     .sort((a: any, b: any) => {
-      // Sort by week_start_date in ascending order (earliest first)
-      const dateA = new Date(a.week_start_date);
-      const dateB = new Date(b.week_start_date);
-      return dateA.getTime() - dateB.getTime();
+      // Sort by created_at in descending order (newest first)
+      const dateA = new Date(a.created_at);
+      const dateB = new Date(b.created_at);
+      return dateB.getTime() - dateA.getTime();
     });
 
-  // Get unique time periods for filter
-  const timePeriods = ['all', 'current', 'upcoming', 'past'];
 
   // Pagination logic
   const totalPages = Math.ceil(filteredPlans.length / PLANS_PER_PAGE);
   const startIndex = (currentPage - 1) * PLANS_PER_PAGE;
   const currentPlans = filteredPlans.slice(startIndex, startIndex + PLANS_PER_PAGE);
 
-  // Reset to page 1 when filter or search changes
-  const handleTimeFilterChange = (filter: string) => {
-    setTimeFilter(filter);
-    setCurrentPage(1);
-  };
+  // Reset to page 1 when search changes
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -122,49 +86,12 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
     setCurrentPage(1);
   };
 
-  const formatTimePeriod = (period: string) => {
-    const periods: Record<string, string> = {
-      'all': 'All Plans',
-      'current': 'Current Week',
-      'upcoming': 'Upcoming',
-      'past': 'Past Plans'
-    };
-    return periods[period] || period;
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
     });
-  };
-
-  const getWeekEndDate = (startDate: string) => {
-    const start = new Date(startDate);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 6);
-    return end.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
-  const getPlanStatus = (startDate: string) => {
-    const now = new Date();
-    const currentWeekStart = new Date(now);
-    currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
-    const currentWeekEnd = new Date(currentWeekStart);
-    currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
-    
-    const planWeekStart = new Date(startDate);
-    const planWeekEnd = new Date(planWeekStart);
-    planWeekEnd.setDate(planWeekStart.getDate() + 6);
-    
-    // Check if the plan week overlaps with the current week
-    if (planWeekStart <= currentWeekEnd && planWeekEnd >= currentWeekStart) return 'current';
-    if (planWeekStart > currentWeekEnd) return 'upcoming';
-    return 'past';
   };
 
   return (
@@ -179,26 +106,12 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
 
       <div className="glass-card border-b border-white/10">
         <div className="px-4 py-3">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 md:w-1/2">
-              <FilterButtons 
-                options={timePeriods} 
-                selected={timeFilter} 
-                onChange={handleTimeFilterChange} 
-                formatLabel={formatTimePeriod} 
-                className="pb-1"
-              />
-            </div>
-            <div className="flex-1 md:w-1/2">
-              <SearchBar 
-                value={searchQuery} 
-                onChange={handleSearchChange} 
-                onClear={clearSearch} 
-                placeholder="Search plans..." 
-                className="-m-3 -mb-4"
-              />
-            </div>
-          </div>
+          <SearchBar 
+            value={searchQuery} 
+            onChange={handleSearchChange} 
+            onClear={clearSearch} 
+            placeholder="Search plans..." 
+          />
         </div>
       </div>
 
@@ -207,7 +120,6 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
           searchQuery={searchQuery} 
           count={filteredPlans.length} 
           itemName="plan" 
-          filterName={timeFilter !== 'all' ? formatTimePeriod(timeFilter) : undefined} 
         />
 
         <div className="space-y-3">
@@ -270,54 +182,6 @@ function PlanCard({ plan }: { plan: any }) {
     });
   };
 
-  const getWeekEndDate = (startDate: string) => {
-    const start = new Date(startDate);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 6);
-    return end.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
-  const getPlanStatus = (startDate: string) => {
-    const now = new Date();
-    const currentWeekStart = new Date(now);
-    currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
-    const currentWeekEnd = new Date(currentWeekStart);
-    currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
-    
-    const planWeekStart = new Date(startDate);
-    const planWeekEnd = new Date(planWeekStart);
-    planWeekEnd.setDate(planWeekStart.getDate() + 6);
-    
-    // Check if the plan week overlaps with the current week
-    if (planWeekStart <= currentWeekEnd && planWeekEnd >= currentWeekStart) return 'current';
-    if (planWeekStart > currentWeekEnd) return 'upcoming';
-    return 'past';
-  };
-
-  const status = getPlanStatus(plan.week_start_date);
-  const statusColors = {
-    current: 'bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 border border-green-400/30',
-    upcoming: 'bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 border border-indigo-400/30',
-    past: 'bg-gradient-to-r from-gray-500/20 to-gray-600/20 text-gray-300 border border-gray-400/30'
-  };
-
-  const statusLabels = {
-    current: 'Current Week',
-    upcoming: 'Upcoming',
-    past: 'Past'
-  };
-
-  const getStatusVariant = (status: string) => {
-    const variants: Record<string, 'success' | 'info' | 'neutral'> = {
-      current: 'success',
-      upcoming: 'info', 
-      past: 'neutral'
-    };
-    return variants[status] || 'neutral';
-  };
 
   return (
     <>
@@ -332,12 +196,9 @@ function PlanCard({ plan }: { plan: any }) {
                 >
                   {plan.name}
                 </a>
-                {status === 'current' && (
-                  <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-                )}
               </div>
               <div className="text-sm text-gray-300 mb-2">
-                {formatDate(plan.week_start_date)} - {getWeekEndDate(plan.week_start_date)}
+                Created {formatDate(plan.created_at)}
               </div>
               {plan.description && (
                 <div className="text-sm text-gray-400 mb-2">
@@ -345,8 +206,8 @@ function PlanCard({ plan }: { plan: any }) {
                 </div>
               )}
               <div className="flex flex-wrap gap-2">
-                <StatusBadge variant={getStatusVariant(status)}>
-                  {statusLabels[status as keyof typeof statusLabels]}
+                <StatusBadge variant={plan.published ? "success" : "neutral"}>
+                  {plan.published ? "Published" : "Draft"}
                 </StatusBadge>
                 <StatusBadge variant="neutral">
                   {plan.session_count} session{plan.session_count !== 1 ? 's' : ''}

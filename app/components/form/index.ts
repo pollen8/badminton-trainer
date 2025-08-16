@@ -13,3 +13,4 @@ export { InputGroup } from "./InputGroup";
 export { DatePicker } from "./DatePicker";
 export { InfoCard } from "./InfoCard";
 export { ButtonGroup } from "./ButtonGroup";
+export { Checkbox } from "./Checkbox";

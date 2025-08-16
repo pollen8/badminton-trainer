@@ -197,7 +197,7 @@ export default function EditWorkoutSession({ loaderData }: Route.ComponentProps)
                 <Option value="">Select a workout plan</Option>
                 {workouts.map((workout: any) => (
                   <Option key={workout.id} value={workout.id}>
-                    {workout.name} - {new Date(workout.week_start_date).toLocaleDateString()}
+                    {workout.name}
                   </Option>
                 ))}
               </Select>

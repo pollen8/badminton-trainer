@@ -1,7 +1,7 @@
 import type { Route } from "./+types/plans.$id.edit";
 import { planQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
-import { FormContainer, InputGroup, Input, Textarea, FormError, SubmitButton, DatePicker, InfoCard, ButtonGroup } from "~/components/form";
+import { FormContainer, InputGroup, Input, Textarea, FormError, SubmitButton, InfoCard, ButtonGroup, Checkbox } from "~/components/form";
 
 export function meta({ params }: Route.MetaArgs) {
   return [
@@ -33,7 +33,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const formData = await request.formData();
   const name = formData.get("name") as string;
   const description = formData.get("description") as string;
-  const weekStartDate = formData.get("week_start_date") as string;
+  const published = formData.get("published") === "on";
 
   // Validation
   const errors: Record<string, string> = {};
@@ -42,22 +42,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     errors.name = "Plan name is required";
   }
   
-  if (!weekStartDate?.trim()) {
-    errors.week_start_date = "Week start date is required";
-  }
-
-  // Validate date format and ensure it's a Monday
-  if (weekStartDate) {
-    const date = new Date(weekStartDate);
-    if (isNaN(date.getTime())) {
-      errors.week_start_date = "Please enter a valid date";
-    } else {
-      const dayOfWeek = date.getDay();
-      if (dayOfWeek !== 1) { // 1 = Monday
-        errors.week_start_date = "Week start date must be a Monday";
-      }
-    }
-  }
 
   if (Object.keys(errors).length > 0) {
     return { errors };
@@ -74,7 +58,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     planQueries.update(planId, {
       name: name.trim(),
       description: description?.trim() || undefined,
-      week_start_date: weekStartDate,
+      published,
     });
 
     return redirect("/plans");
@@ -93,29 +77,6 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
 
-  // Format date for input field
-  const formatDateForInput = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toISOString().split('T')[0];
-  };
-
-  const getPlanStatus = (startDate: string) => {
-    const now = new Date();
-    const weekStart = new Date(startDate);
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekEnd.getDate() + 6);
-
-    if (now >= weekStart && now <= weekEnd) return 'current';
-    if (weekStart > now) return 'upcoming';
-    return 'past';
-  };
-
-  const status = getPlanStatus(plan.week_start_date);
-  const statusLabels = {
-    current: 'Current Week',
-    upcoming: 'Upcoming',
-    past: 'Past'
-  };
 
   return (
     <div className="min-h-screen">
@@ -141,16 +102,6 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
           <Form method="post" className="space-y-6">
             <FormError error={actionData?.errors?.form} />
 
-            <InfoCard title="Plan Status">
-              <p className="text-sm">
-                This plan is: <span className="font-medium">{statusLabels[status as keyof typeof statusLabels]}</span>
-              </p>
-              {status === 'past' && (
-                <p className="text-xs mt-1 opacity-80">
-                  Note: This plan has already passed. Changes will not affect completed sessions.
-                </p>
-              )}
-            </InfoCard>
 
             <InputGroup label="Plan Name" name="name" required error={actionData?.errors?.name}>
               <Input
@@ -163,20 +114,6 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
               />
             </InputGroup>
 
-            <InputGroup 
-              label="Week Start Date" 
-              name="week_start_date" 
-              required 
-              error={actionData?.errors?.week_start_date}
-              helpText="Must be a Monday. The plan week will run Monday to Sunday."
-            >
-              <DatePicker
-                id="week_start_date"
-                name="week_start_date"
-                defaultValue={formatDateForInput(plan.week_start_date)}
-                error={actionData?.errors?.week_start_date}
-              />
-            </InputGroup>
 
             <InputGroup 
               label="Description" 
@@ -188,7 +125,17 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
                 name="description"
                 rows={4}
                 defaultValue={plan.description || ""}
-                placeholder="Describe your plan plan goals and structure..."
+                placeholder="Describe your plan goals and structure..."
+              />
+            </InputGroup>
+
+            <InputGroup label="Published" name="published">
+              <Checkbox
+                id="published"
+                name="published"
+                label="Make this plan available to users"
+                helpText="Published plans can be selected by users for their workout tracking"
+                defaultChecked={plan.published}
               />
             </InputGroup>
 

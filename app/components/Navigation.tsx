@@ -33,11 +33,6 @@ export default function Navigation({ currentPath }: NavigationProps) {
       icon: "M8 7V3a2 2 0 012-2h2a2 2 0 012 2v4m-6 8a5 5 0 1010 0v-8a5 5 0 00-10 0v8z",
     },
     {
-      path: "/plans",
-      label: "Plans",
-      icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
-    },
-    {
       path: "/workout-sessions",
       label: "Sessions",
       icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
@@ -45,6 +40,11 @@ export default function Navigation({ currentPath }: NavigationProps) {
   ];
 
   const dropdownItems = [
+    {
+      path: "/plans",
+      label: "Plans",
+      icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
+    },
     {
       path: "/exercises",
       label: "Exercises",
@@ -63,9 +63,18 @@ export default function Navigation({ currentPath }: NavigationProps) {
         <div className="px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <h1 className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
-                Exercise Tracker
-              </h1>
+              {userRole === "admin" ? (
+                <a 
+                  href="/"
+                  className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent hover:from-indigo-100 hover:to-slate-100 transition-all"
+                >
+                  Exercise Tracker
+                </a>
+              ) : (
+                <h1 className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
+                  Exercise Tracker
+                </h1>
+              )}
               <SignedOut>
                 <SignInButton />
               </SignedOut>
@@ -173,9 +182,18 @@ export default function Navigation({ currentPath }: NavigationProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center">
-              <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent mr-8">
-                Exercise Tracker
-              </h1>
+              {userRole === "admin" ? (
+                <a 
+                  href="/"
+                  className="text-xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent mr-8 hover:from-indigo-100 hover:to-slate-100 transition-all"
+                >
+                  Exercise Tracker
+                </a>
+              ) : (
+                <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent mr-8">
+                  Exercise Tracker
+                </h1>
+              )}
               <SignedOut>
                 <SignInButton />
               </SignedOut>

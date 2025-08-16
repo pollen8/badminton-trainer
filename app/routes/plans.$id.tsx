@@ -190,7 +190,7 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
               </a>
               <div>
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">{plan.name}</h1>
-                <p className="text-sm text-gray-300">Week starting {formatDate(plan.week_start_date)}</p>
+                <p className="text-sm text-gray-300">Created {formatDate(plan.created_at)}</p>
               </div>
             </div>
             <div className="flex gap-2">

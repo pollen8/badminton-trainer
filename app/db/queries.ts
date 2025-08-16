@@ -43,11 +43,13 @@ export const exerciseQueries = {
 // Plan queries
 export const planQueries = {
   getAll: () => {
-    return db().prepare('SELECT * FROM plans ORDER BY week_start_date DESC').all() as Plan[];
+    const plans = db().prepare('SELECT * FROM plans ORDER BY created_at DESC').all() as any[];
+    return plans.map(plan => ({ ...plan, published: Boolean(plan.published) })) as Plan[];
   },
   
   getById: (id: number) => {
-    return db().prepare('SELECT * FROM plans WHERE id = ?').get(id) as Plan | undefined;
+    const plan = db().prepare('SELECT * FROM plans WHERE id = ?').get(id) as any;
+    return plan ? { ...plan, published: Boolean(plan.published) } as Plan : undefined;
   },
   
   getWithSessionCount: () => {
@@ -56,26 +58,35 @@ export const planQueries = {
       FROM plans w
       LEFT JOIN workout_sessions ws ON w.id = ws.plan_id
       GROUP BY w.id
-      ORDER BY w.week_start_date DESC
+      ORDER BY w.created_at DESC
     `);
-    return stmt.all();
+    const plans = stmt.all() as any[];
+    return plans.map(plan => ({ ...plan, published: Boolean(plan.published) }));
   },
 
-  create: (workout: Omit<Workout, 'id' | 'created_at' | 'updated_at'>) => {
+  create: (plan: Omit<Plan, 'id' | 'created_at' | 'updated_at'>) => {
     const stmt = db().prepare(`
-      INSERT INTO plans (name, description, week_start_date)
+      INSERT INTO plans (name, description, published)
       VALUES (?, ?, ?)
     `);
-    return stmt.run(workout.name, workout.description, workout.week_start_date);
+    return stmt.run(plan.name, plan.description, (plan.published ?? false) ? 1 : 0);
   },
 
-  update: (id: number, workout: Omit<Workout, 'id' | 'created_at' | 'updated_at'>) => {
-    const stmt = db().prepare(`
-      UPDATE plans 
-      SET name = ?, description = ?, week_start_date = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `);
-    return stmt.run(workout.name, workout.description, workout.week_start_date, id);
+  update: (id: number, plan: Partial<Omit<Plan, 'id' | 'created_at' | 'updated_at'>>) => {
+    const fields = [];
+    const values = [];
+    
+    if (plan.name !== undefined) { fields.push('name = ?'); values.push(plan.name); }
+    if (plan.description !== undefined) { fields.push('description = ?'); values.push(plan.description); }
+    if (plan.published !== undefined) { fields.push('published = ?'); values.push(plan.published ? 1 : 0); }
+    
+    if (fields.length === 0) return;
+    
+    fields.push('updated_at = CURRENT_TIMESTAMP');
+    values.push(id);
+    
+    const stmt = db().prepare(`UPDATE plans SET ${fields.join(', ')} WHERE id = ?`);
+    return stmt.run(...values);
   },
 
   softDelete: (id: number) => {
@@ -307,11 +318,11 @@ export const calendarQueries = {
         w.id,
         w.name,
         w.description,
-        w.week_start_date as date,
+        w.created_at as date,
         NULL as plan_name,
         NULL as completed_at
       FROM plans w
-      WHERE w.week_start_date >= ? AND w.week_start_date <= ?
+      WHERE DATE(w.created_at) >= ? AND DATE(w.created_at) <= ?
       
       UNION ALL
       
@@ -338,5 +349,96 @@ export const calendarQueries = {
     const lastDay = new Date(year, month, 0).toISOString().split('T')[0];
     
     return calendarQueries.getPlansAndSessions(firstDay, lastDay);
+  }
+};
+
+// User plans queries
+export const userPlanQueries = {
+  create: (userPlan: { user_id: string; plan_id: number; start_date: string; status?: string }) => {
+    const stmt = db().prepare(`
+      INSERT INTO user_plans (user_id, plan_id, start_date, status)
+      VALUES (?, ?, ?, ?)
+    `);
+    return stmt.run(userPlan.user_id, userPlan.plan_id, userPlan.start_date, userPlan.status || 'not_completed');
+  },
+
+  getByUserId: (userId: string) => {
+    const stmt = db().prepare(`
+      SELECT 
+        up.*,
+        p.name as plan_name,
+        p.description as plan_description
+      FROM user_plans up
+      JOIN plans p ON up.plan_id = p.id
+      WHERE up.user_id = ?
+      ORDER BY up.start_date DESC
+    `);
+    return stmt.all(userId);
+  },
+
+  getById: (id: number) => {
+    const stmt = db().prepare(`
+      SELECT 
+        up.*,
+        p.name as plan_name,
+        p.description as plan_description
+      FROM user_plans up
+      JOIN plans p ON up.plan_id = p.id
+      WHERE up.id = ?
+    `);
+    return stmt.get(id);
+  },
+
+  update: (id: number, userPlan: { start_date?: string; status?: string }) => {
+    const fields = [];
+    const values = [];
+    
+    if (userPlan.start_date !== undefined) { fields.push('start_date = ?'); values.push(userPlan.start_date); }
+    if (userPlan.status !== undefined) { fields.push('status = ?'); values.push(userPlan.status); }
+    
+    if (fields.length === 0) return;
+    
+    fields.push('updated_at = CURRENT_TIMESTAMP');
+    values.push(id);
+    
+    const stmt = db().prepare(`UPDATE user_plans SET ${fields.join(', ')} WHERE id = ?`);
+    return stmt.run(...values);
+  },
+
+  complete: (id: number) => {
+    const stmt = db().prepare(`
+      UPDATE user_plans 
+      SET status = 'completed', updated_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `);
+    return stmt.run(id);
+  },
+
+  uncomplete: (id: number) => {
+    const stmt = db().prepare(`
+      UPDATE user_plans 
+      SET status = 'not_completed', updated_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `);
+    return stmt.run(id);
+  },
+
+  delete: (id: number) => {
+    const stmt = db().prepare(`DELETE FROM user_plans WHERE id = ?`);
+    return stmt.run(id);
+  },
+
+  getByUserAndPlan: (userId: string, planId: number) => {
+    const stmt = db().prepare(`
+      SELECT 
+        up.*,
+        p.name as plan_name,
+        p.description as plan_description
+      FROM user_plans up
+      JOIN plans p ON up.plan_id = p.id
+      WHERE up.user_id = ? AND up.plan_id = ?
+      ORDER BY up.start_date DESC
+    `);
+    return stmt.all(userId, planId);
   }
 };
