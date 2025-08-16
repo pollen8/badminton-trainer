@@ -5,13 +5,13 @@ import { Form, useFetcher } from "react-router";
 
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  const workoutId = url.searchParams.get("workout_id");
+  const planId = url.searchParams.get("plan_id");
 
-  const sessions = workoutId
-    ? sessionQueries.getByWorkoutId(parseInt(workoutId))
+  const sessions = planId
+    ? sessionQueries.getByPlanId(parseInt(planId))
     : sessionQueries.getWithExerciseCount();
 
-  return { sessions, workoutId };
+  return { sessions, planId };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -59,7 +59,7 @@ export function meta({}: Route.MetaArgs) {
 const SESSIONS_PER_PAGE = 8;
 
 export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
-  const { sessions, workoutId } = loaderData;
+  const { sessions, planId } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -86,7 +86,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
       const query = searchQuery.toLowerCase();
       return (
         session.name.toLowerCase().includes(query) ||
-        session.workout_name?.toLowerCase().includes(query) ||
+        session.plan_name?.toLowerCase().includes(query) ||
         session.notes?.toLowerCase().includes(query)
       );
     });
@@ -148,7 +148,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">
-                {workoutId ? "Workout Sessions" : "All Sessions"}
+                {planId ? "Workout Sessions" : "All Sessions"}
               </h1>
               <p className="text-sm text-gray-600 mt-1">
                 {filteredSessions.length} session
@@ -156,7 +156,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
               </p>
             </div>
             <div className="flex gap-2">
-              {workoutId && (
+              {planId && (
                 <a
                   href="/workout-sessions"
                   className="bg-gray-500 text-white px-3 py-2 rounded-lg font-medium text-sm hover:bg-gray-600 transition-colors"
@@ -165,7 +165,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
                 </a>
               )}
               <a
-                href={`/workout-sessions/new${workoutId ? `?workout_id=${workoutId}` : ""}`}
+                href={`/workout-sessions/new${planId ? `?plan_id=${planId}` : ""}`}
                 className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors flex items-center gap-2"
               >
                 <svg
@@ -429,7 +429,7 @@ function WorkoutSessionCard({ session }: { session: any }) {
                 {statusLabels[status as keyof typeof statusLabels]}
               </span>
               <span className="inline-block px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
-                {session.workout_name}
+                {session.plan_name}
               </span>
               {session.exercise_count !== undefined && (
                 <span className="inline-block px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">

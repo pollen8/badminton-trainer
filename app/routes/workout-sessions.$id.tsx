@@ -196,7 +196,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
               </a>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">{session.name}</h1>
-                <p className="text-sm text-gray-600">{session.workout_name}</p>
+                <p className="text-sm text-gray-600">{session.plan_name}</p>
               </div>
             </div>
             <div className="flex gap-2">

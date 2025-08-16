@@ -1,6 +1,6 @@
 // Database types
 
-export interface Workout {
+export interface Plan {
   id: number;
   name: string;
   description?: string;
@@ -22,7 +22,7 @@ export interface Exercise {
 
 export interface WorkoutSession {
   id: number;
-  workout_id: number;
+  plan_id: number;
   name: string;
   scheduled_date: string;
   completed_at?: string;

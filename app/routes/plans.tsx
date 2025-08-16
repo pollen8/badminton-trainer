@@ -1,24 +1,24 @@
-import type { Route } from "./+types/workouts";
-import { workoutQueries } from "~/db/queries";
+import type { Route } from "./+types/plans";
+import { planQueries } from "~/db/queries";
 import { useState } from "react";
 import { Form, useFetcher } from "react-router";
 
 export function loader() {
-  const workouts = workoutQueries.getWithSessionCount();
-  return { workouts };
+  const plans = planQueries.getWithSessionCount();
+  return { plans };
 }
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = formData.get("intent");
-  const workoutId = formData.get("workoutId");
+  const planId = formData.get("planId");
 
-  if (intent === "delete" && workoutId) {
+  if (intent === "delete" && planId) {
     try {
-      workoutQueries.softDelete(parseInt(workoutId as string));
+      planQueries.softDelete(parseInt(planId as string));
       return { success: true };
     } catch (error) {
-      return { error: "Failed to delete workout" };
+      return { error: "Failed to delete plan" };
     }
   }
 
@@ -27,22 +27,22 @@ export async function action({ request }: Route.ActionArgs) {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Workouts - Exercise Tracker" },
+    { title: "Plans - Exercise Tracker" },
     { name: "description", content: "View and manage your workout plans" },
   ];
 }
 
-const WORKOUTS_PER_PAGE = 6;
+const PLANS_PER_PAGE = 6;
 
-export default function Workouts({ loaderData }: Route.ComponentProps) {
-  const { workouts } = loaderData;
+export default function Plans({ loaderData }: Route.ComponentProps) {
+  const { plans } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
   const [timeFilter, setTimeFilter] = useState<string>('current');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Filter workouts by time period and search query
-  const filteredWorkouts = workouts
-    .filter((workout: any) => {
+  // Filter plans by time period and search query
+  const filteredPlans = plans
+    .filter((plan: any) => {
       if (timeFilter === 'current') {
         const now = new Date();
         const currentWeekStart = new Date(now);
@@ -50,33 +50,33 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
         const currentWeekEnd = new Date(currentWeekStart);
         currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
         
-        const workoutWeekStart = new Date(workout.week_start_date);
-        const workoutWeekEnd = new Date(workoutWeekStart);
-        workoutWeekEnd.setDate(workoutWeekStart.getDate() + 6);
+        const planWeekStart = new Date(plan.week_start_date);
+        const planWeekEnd = new Date(planWeekStart);
+        planWeekEnd.setDate(planWeekStart.getDate() + 6);
         
-        // Check if the workout week overlaps with the current week
-        return workoutWeekStart <= currentWeekEnd && workoutWeekEnd >= currentWeekStart;
+        // Check if the plan week overlaps with the current week
+        return planWeekStart <= currentWeekEnd && planWeekEnd >= currentWeekStart;
       }
       if (timeFilter === 'upcoming') {
         const now = new Date();
-        const weekStart = new Date(workout.week_start_date);
+        const weekStart = new Date(plan.week_start_date);
         return weekStart > now;
       }
       if (timeFilter === 'past') {
         const now = new Date();
-        const weekStart = new Date(workout.week_start_date);
+        const weekStart = new Date(plan.week_start_date);
         const weekEnd = new Date(weekStart);
         weekEnd.setDate(weekEnd.getDate() + 6);
         return weekEnd < now;
       }
       return true;
     })
-    .filter((workout: any) => {
+    .filter((plan: any) => {
       if (!searchQuery.trim()) return true;
       const query = searchQuery.toLowerCase();
       return (
-        workout.name.toLowerCase().includes(query) ||
-        workout.description?.toLowerCase().includes(query)
+        plan.name.toLowerCase().includes(query) ||
+        plan.description?.toLowerCase().includes(query)
       );
     })
     .sort((a: any, b: any) => {
@@ -90,9 +90,9 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
   const timePeriods = ['all', 'current', 'upcoming', 'past'];
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredWorkouts.length / WORKOUTS_PER_PAGE);
-  const startIndex = (currentPage - 1) * WORKOUTS_PER_PAGE;
-  const currentWorkouts = filteredWorkouts.slice(startIndex, startIndex + WORKOUTS_PER_PAGE);
+  const totalPages = Math.ceil(filteredPlans.length / PLANS_PER_PAGE);
+  const startIndex = (currentPage - 1) * PLANS_PER_PAGE;
+  const currentPlans = filteredPlans.slice(startIndex, startIndex + PLANS_PER_PAGE);
 
   // Reset to page 1 when filter or search changes
   const handleTimeFilterChange = (filter: string) => {
@@ -112,10 +112,10 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
 
   const formatTimePeriod = (period: string) => {
     const periods: Record<string, string> = {
-      'all': 'All Workouts',
+      'all': 'All Plans',
       'current': 'Current Week',
       'upcoming': 'Upcoming',
-      'past': 'Past Workouts'
+      'past': 'Past Plans'
     };
     return periods[period] || period;
   };
@@ -138,20 +138,20 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
     });
   };
 
-  const getWorkoutStatus = (startDate: string) => {
+  const getPlanStatus = (startDate: string) => {
     const now = new Date();
     const currentWeekStart = new Date(now);
     currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
     const currentWeekEnd = new Date(currentWeekStart);
     currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
     
-    const workoutWeekStart = new Date(startDate);
-    const workoutWeekEnd = new Date(workoutWeekStart);
-    workoutWeekEnd.setDate(workoutWeekStart.getDate() + 6);
+    const planWeekStart = new Date(startDate);
+    const planWeekEnd = new Date(planWeekStart);
+    planWeekEnd.setDate(planWeekStart.getDate() + 6);
     
-    // Check if the workout week overlaps with the current week
-    if (workoutWeekStart <= currentWeekEnd && workoutWeekEnd >= currentWeekStart) return 'current';
-    if (workoutWeekStart > currentWeekEnd) return 'upcoming';
+    // Check if the plan week overlaps with the current week
+    if (planWeekStart <= currentWeekEnd && planWeekEnd >= currentWeekStart) return 'current';
+    if (planWeekStart > currentWeekEnd) return 'upcoming';
     return 'past';
   };
 
@@ -162,19 +162,19 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Workouts</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Plans</h1>
               <p className="text-sm text-gray-600 mt-1">
-                {filteredWorkouts.length} workout{filteredWorkouts.length !== 1 ? 's' : ''} available
+                {filteredPlans.length} plan{filteredPlans.length !== 1 ? 's' : ''} available
               </p>
             </div>
             <a
-              href="/workouts/new"
+              href="/plans/new"
               className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors flex items-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
-              <span className="hidden sm:inline">New Workout</span>
+              <span className="hidden sm:inline">New Plan</span>
               <span className="sm:hidden">New</span>
             </a>
           </div>
@@ -195,7 +195,7 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg text-base placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Search workouts..."
+              placeholder="Search plans..."
             />
             {searchQuery && (
               <button
@@ -233,11 +233,11 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
 
-      {/* Workouts List */}
+      {/* Plans List */}
       <main className="px-4 py-4">
         <div className="space-y-3">
-          {currentWorkouts.map((workout: any) => (
-            <WorkoutCard key={workout.id} workout={workout} />
+          {currentPlans.map((plan: any) => (
+            <PlanCard key={plan.id} plan={plan} />
           ))}
         </div>
 
@@ -253,7 +253,7 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
         )}
 
         {/* Empty state */}
-        {filteredWorkouts.length === 0 && (
+        {filteredPlans.length === 0 && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-2">
               {searchQuery ? (
@@ -267,12 +267,12 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
               )}
             </div>
             <h3 className="text-lg font-medium text-gray-900 mb-1">
-              {searchQuery ? 'No search results' : 'No workouts found'}
+              {searchQuery ? 'No search results' : 'No plans found'}
             </h3>
             <p className="text-gray-600">
               {searchQuery 
-                ? `No workouts match "${searchQuery}". Try a different search term.`
-                : 'Create your first workout plan to get started.'
+                ? `No plans match "${searchQuery}". Try a different search term.`
+                : 'Create your first plan plan to get started.'
               }
             </p>
             {searchQuery && (
@@ -287,10 +287,10 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
         )}
 
         {/* Search results info */}
-        {searchQuery && filteredWorkouts.length > 0 && (
+        {searchQuery && filteredPlans.length > 0 && (
           <div className="mb-4 px-1">
             <p className="text-sm text-gray-600">
-              Found {filteredWorkouts.length} workout{filteredWorkouts.length !== 1 ? 's' : ''} matching "{searchQuery}"
+              Found {filteredPlans.length} plan{filteredPlans.length !== 1 ? 's' : ''} matching "{searchQuery}"
               {timeFilter !== 'all' && (
                 <span> in {formatTimePeriod(timeFilter)}</span>
               )}
@@ -302,13 +302,13 @@ export default function Workouts({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function WorkoutCard({ workout }: { workout: any }) {
+function PlanCard({ plan }: { plan: any }) {
   const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   
   const handleDelete = () => {
     fetcher.submit(
-      { intent: "delete", workoutId: workout.id.toString() },
+      { intent: "delete", planId: plan.id.toString() },
       { method: "post" }
     );
     setShowDeleteConfirm(false);
@@ -332,24 +332,24 @@ function WorkoutCard({ workout }: { workout: any }) {
     });
   };
 
-  const getWorkoutStatus = (startDate: string) => {
+  const getPlanStatus = (startDate: string) => {
     const now = new Date();
     const currentWeekStart = new Date(now);
     currentWeekStart.setDate(now.getDate() - now.getDay()); // Start of current week (Sunday)
     const currentWeekEnd = new Date(currentWeekStart);
     currentWeekEnd.setDate(currentWeekStart.getDate() + 6); // End of current week (Saturday)
     
-    const workoutWeekStart = new Date(startDate);
-    const workoutWeekEnd = new Date(workoutWeekStart);
-    workoutWeekEnd.setDate(workoutWeekStart.getDate() + 6);
+    const planWeekStart = new Date(startDate);
+    const planWeekEnd = new Date(planWeekStart);
+    planWeekEnd.setDate(planWeekStart.getDate() + 6);
     
-    // Check if the workout week overlaps with the current week
-    if (workoutWeekStart <= currentWeekEnd && workoutWeekEnd >= currentWeekStart) return 'current';
-    if (workoutWeekStart > currentWeekEnd) return 'upcoming';
+    // Check if the plan week overlaps with the current week
+    if (planWeekStart <= currentWeekEnd && planWeekEnd >= currentWeekStart) return 'current';
+    if (planWeekStart > currentWeekEnd) return 'upcoming';
     return 'past';
   };
 
-  const status = getWorkoutStatus(workout.week_start_date);
+  const status = getPlanStatus(plan.week_start_date);
   const statusColors = {
     current: 'bg-green-100 text-green-800',
     upcoming: 'bg-blue-100 text-blue-800',
@@ -369,21 +369,21 @@ function WorkoutCard({ workout }: { workout: any }) {
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
               <a 
-                href={`/workouts/${workout.id}`}
+                href={`/plans/${plan.id}`}
                 className="font-semibold text-gray-900 text-lg hover:text-blue-600 transition-colors"
               >
-                {workout.name}
+                {plan.name}
               </a>
               {status === 'current' && (
                 <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
               )}
             </div>
             <div className="text-sm text-gray-600 mb-2">
-              {formatDate(workout.week_start_date)} - {getWeekEndDate(workout.week_start_date)}
+              {formatDate(plan.week_start_date)} - {getWeekEndDate(plan.week_start_date)}
             </div>
-            {workout.description && (
+            {plan.description && (
               <div className="text-sm text-gray-600 mb-2">
-                {workout.description}
+                {plan.description}
               </div>
             )}
             <div className="flex flex-wrap gap-2">
@@ -391,7 +391,7 @@ function WorkoutCard({ workout }: { workout: any }) {
                 {statusLabels[status as keyof typeof statusLabels]}
               </span>
               <span className="inline-block px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
-                {workout.session_count} session{workout.session_count !== 1 ? 's' : ''}
+                {plan.session_count} session{plan.session_count !== 1 ? 's' : ''}
               </span>
             </div>
           </div>
@@ -399,7 +399,7 @@ function WorkoutCard({ workout }: { workout: any }) {
             <button
               onClick={() => setShowDeleteConfirm(true)}
               className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
-              aria-label="Delete workout"
+              aria-label="Delete plan"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -413,9 +413,9 @@ function WorkoutCard({ workout }: { workout: any }) {
         {showDeleteConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete Workout</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete Plan</h3>
               <p className="text-gray-600 mb-4">
-                Are you sure you want to delete "{workout.name}"? This will also delete all related sessions and exercise sets. This action cannot be undone.
+                Are you sure you want to delete "{plan.name}"? This will also delete all related sessions and exercise sets. This action cannot be undone.
               </p>
               <div className="flex gap-3">
                 <button

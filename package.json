@@ -11,6 +11,9 @@
     "migrate-db": "tsx scripts/migrate-db.ts"
   },
   "dependencies": {
+    "@clerk/react-router": "^1.9.1",
+    "@kinde-oss/kinde-auth-react": "^5.6.0",
+    "@kinde-oss/kinde-remix-sdk": "^2.0.0",
     "@react-router/node": "^7.7.1",
     "@react-router/serve": "^7.7.1",
     "better-sqlite3": "^12.2.0",

@@ -1,33 +1,33 @@
-import type { Route } from "./+types/workouts.$id";
-import { workoutQueries, sessionQueries } from "~/db/queries";
+import type { Route } from "./+types/plans.$id";
+import { planQueries, sessionQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
 import { useState, useEffect } from "react";
 
 export function meta({ params }: Route.MetaArgs) {
   return [
-    { title: `Workout Details - Exercise Tracker` },
-    { name: "description", content: "View workout details and sessions" },
+    { title: `Plan Details - Exercise Tracker` },
+    { name: "description", content: "View plan details and sessions" },
   ];
 }
 
 export function loader({ params }: Route.LoaderArgs) {
-  const workoutId = parseInt(params.id);
-  if (isNaN(workoutId)) {
-    throw new Response("Invalid workout ID", { status: 400 });
+  const planId = parseInt(params.id);
+  if (isNaN(planId)) {
+    throw new Response("Invalid plan ID", { status: 400 });
   }
 
-  const workout = workoutQueries.getById(workoutId);
-  if (!workout) {
-    throw new Response("Workout not found", { status: 404 });
+  const plan = planQueries.getById(planId);
+  if (!plan) {
+    throw new Response("Plan not found", { status: 404 });
   }
 
-  const sessions = sessionQueries.getByWorkoutId(workoutId);
+  const sessions = sessionQueries.getByPlanId(planId);
   
-  return { workout, sessions };
+  return { plan, sessions };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const workoutId = parseInt(params.id);
+  const planId = parseInt(params.id);
   const formData = await request.formData();
   const intent = formData.get("intent") as string;
 
@@ -51,7 +51,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     try {
       sessionQueries.create({
-        workout_id: workoutId,
+        plan_id: planId,
         name: name.trim(),
         scheduled_date: scheduledDate,
         notes: notes?.trim() || undefined,
@@ -84,7 +84,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     try {
       sessionQueries.update(parseInt(sessionId), {
-        workout_id: workoutId,
+        plan_id: planId,
         name: name.trim(),
         scheduled_date: scheduledDate,
         notes: notes?.trim() || undefined,
@@ -119,8 +119,8 @@ export async function action({ request, params }: Route.ActionArgs) {
   return { error: "Invalid action" };
 }
 
-export default function WorkoutDetails({ loaderData }: Route.ComponentProps) {
-  const { workout, sessions } = loaderData;
+export default function PlanDetails({ loaderData }: Route.ComponentProps) {
+  const { plan, sessions } = loaderData;
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const [showAddForm, setShowAddForm] = useState(false);
@@ -180,37 +180,37 @@ export default function WorkoutDetails({ loaderData }: Route.ComponentProps) {
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <a 
-                href="/workouts" 
+                href="/plans" 
                 className="mr-3 p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                aria-label="Back to workouts"
+                aria-label="Back to plans"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
               </a>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">{workout.name}</h1>
-                <p className="text-sm text-gray-600">Week starting {formatDate(workout.week_start_date)}</p>
+                <h1 className="text-2xl font-bold text-gray-900">{plan.name}</h1>
+                <p className="text-sm text-gray-600">Week starting {formatDate(plan.week_start_date)}</p>
               </div>
             </div>
             <div className="flex gap-2">
               <a
-                href={`/workouts/${workout.id}/edit`}
+                href={`/plans/${plan.id}/edit`}
                 className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors"
               >
-                Edit Workout
+                Edit Plan
               </a>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Workout Info */}
+      {/* Plan Info */}
       <div className="bg-white border-b border-gray-200">
         <div className="px-4 py-4">
-          {workout.description && (
+          {plan.description && (
             <div className="mb-3">
-              <p className="text-gray-700">{workout.description}</p>
+              <p className="text-gray-700">{plan.description}</p>
             </div>
           )}
           <div className="flex flex-wrap gap-3">
@@ -257,7 +257,7 @@ export default function WorkoutDetails({ loaderData }: Route.ComponentProps) {
                     </svg>
                   </div>
                   <h3 className="text-lg font-medium text-gray-900 mb-1">No sessions added yet</h3>
-                  <p className="text-gray-600 mb-4">Add your first session to get started with this workout.</p>
+                  <p className="text-gray-600 mb-4">Add your first session to get started with this plan.</p>
                   {!showAddForm && (
                     <button
                       onClick={() => setShowAddForm(true)}
@@ -270,11 +270,11 @@ export default function WorkoutDetails({ loaderData }: Route.ComponentProps) {
               ) : (
                 <>
                   {sessions.map((session: any, index: number) => (
-                    <WorkoutSessionCard 
+                    <PlanSessionCard 
                       key={session.id} 
                       session={session} 
                       index={index}
-                      workoutId={workout.id}
+                      planId={plan.id}
                     />
                   ))}
                   {showAddForm && (
@@ -310,21 +310,21 @@ export default function WorkoutDetails({ loaderData }: Route.ComponentProps) {
                                 className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
                                   actionData?.errors?.name ? 'border-red-300' : 'border-gray-300'
                                 }`}
-                                placeholder="e.g., Monday Workout"
+                                placeholder="e.g., Monday Plan"
                               />
                               <datalist id="session-names">
-                                <option value="Monday Workout" />
+                                <option value="Monday Plan" />
                                 <option value="Tuesday Training" />
-                                <option value="Wednesday Workout" />
+                                <option value="Wednesday Plan" />
                                 <option value="Thursday Training" />
-                                <option value="Friday Workout" />
+                                <option value="Friday Plan" />
                                 <option value="Saturday Session" />
                                 <option value="Sunday Session" />
-                                <option value="Morning Workout" />
+                                <option value="Morning Plan" />
                                 <option value="Evening Training" />
                                 <option value="Cardio Session" />
                                 <option value="Strength Training" />
-                                <option value="HIIT Workout" />
+                                <option value="HIIT Plan" />
                                 <option value="Recovery Session" />
                                 <option value="Core Training" />
                                 <option value="Upper Body" />
@@ -401,7 +401,7 @@ export default function WorkoutDetails({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function WorkoutSessionCard({ session, index, workoutId }: { session: any; index: number; workoutId: number }) {
+function PlanSessionCard({ session, index, planId }: { session: any; index: number; planId: number }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const navigation = useNavigation();
@@ -630,7 +630,7 @@ function WorkoutSessionCard({ session, index, workoutId }: { session: any; index
           <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete Session</h3>
             <p className="text-gray-600 mb-4">
-              Are you sure you want to remove "{session.name}" from this workout? This action cannot be undone.
+              Are you sure you want to remove "{session.name}" from this plan? This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button

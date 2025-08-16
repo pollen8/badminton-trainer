@@ -344,7 +344,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
               </a>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">{session.name}</h1>
-                <p className="text-sm text-gray-600">{session.workout_name}</p>
+                <p className="text-sm text-gray-600">{session.plan_name}</p>
               </div>
             </div>
             <div className="text-right">

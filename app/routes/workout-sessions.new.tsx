@@ -1,5 +1,5 @@
 import type { Route } from "./+types/workout-sessions.new";
-import { sessionQueries, workoutQueries } from "~/db/queries";
+import { sessionQueries, planQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
 
 export function meta({}: Route.MetaArgs) {
@@ -11,16 +11,16 @@ export function meta({}: Route.MetaArgs) {
 
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  const workoutId = url.searchParams.get("workout_id");
+  const planId = url.searchParams.get("plan_id");
   
-  const workouts = workoutQueries.getAll();
+  const workouts = planQueries.getAll();
   
-  return { workouts, preselectedWorkoutId: workoutId };
+  return { workouts, preselectedWorkoutId: planId };
 }
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
-  const workoutId = formData.get("workout_id") as string;
+  const planId = formData.get("plan_id") as string;
   const name = formData.get("name") as string;
   const scheduledDate = formData.get("scheduled_date") as string;
   const notes = formData.get("notes") as string;
@@ -28,8 +28,8 @@ export async function action({ request }: Route.ActionArgs) {
   // Validation
   const errors: Record<string, string> = {};
   
-  if (!workoutId?.trim()) {
-    errors.workout_id = "Workout plan is required";
+  if (!planId?.trim()) {
+    errors.plan_id = "Workout plan is required";
   }
   
   if (!name?.trim()) {
@@ -58,7 +58,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   try {
     sessionQueries.create({
-      workout_id: parseInt(workoutId),
+      plan_id: parseInt(planId),
       name: name.trim(),
       scheduled_date: scheduledDate,
       notes: notes?.trim() || undefined,
@@ -126,18 +126,18 @@ export default function NewWorkoutSession({ loaderData }: Route.ComponentProps) 
 
             {/* Workout Plan Selection */}
             <div>
-              <label htmlFor="workout_id" className="block text-sm font-medium text-gray-900 mb-2">
+              <label htmlFor="plan_id" className="block text-sm font-medium text-gray-900 mb-2">
                 Workout Plan *
               </label>
               <select
-                id="workout_id"
-                name="workout_id"
+                id="plan_id"
+                name="plan_id"
                 defaultValue={preselectedWorkoutId || ""}
                 className={`w-full px-4 py-3 border rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                  actionData?.errors?.workout_id ? 'border-red-300' : 'border-gray-300'
+                  actionData?.errors?.plan_id ? 'border-red-300' : 'border-gray-300'
                 }`}
-                aria-invalid={actionData?.errors?.workout_id ? 'true' : 'false'}
-                aria-describedby={actionData?.errors?.workout_id ? 'workout-error' : undefined}
+                aria-invalid={actionData?.errors?.plan_id ? 'true' : 'false'}
+                aria-describedby={actionData?.errors?.plan_id ? 'workout-error' : undefined}
               >
                 <option value="">Select a workout plan</option>
                 {workouts.map((workout: any) => (
@@ -146,8 +146,8 @@ export default function NewWorkoutSession({ loaderData }: Route.ComponentProps) 
                   </option>
                 ))}
               </select>
-              {actionData?.errors?.workout_id && (
-                <p id="workout-error" className="mt-1 text-sm text-red-600">{actionData.errors.workout_id}</p>
+              {actionData?.errors?.plan_id && (
+                <p id="workout-error" className="mt-1 text-sm text-red-600">{actionData.errors.plan_id}</p>
               )}
             </div>
 
