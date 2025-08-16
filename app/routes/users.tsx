@@ -102,8 +102,6 @@ export default function Users({ loaderData }: Route.ComponentProps) {
         title="Users"
         count={filteredUsers.length}
         itemName="user"
-        createUrl="/users/new"
-        createLabel="New User"
       />
 
       <SearchBar
