@@ -1,3 +1,5 @@
+import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
+
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
@@ -55,19 +57,7 @@ export function Pagination({
         className="p-2 rounded-lg border border-white/30 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300"
         aria-label="Previous page"
       >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
+        <LuChevronLeft className="w-5 h-5" />
       </button>
 
       {/* Page numbers */}
@@ -95,19 +85,7 @@ export function Pagination({
         className="p-2 rounded-lg border border-white/30 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300"
         aria-label="Next page"
       >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 5l7 7-7 7"
-          />
-        </svg>
+        <LuChevronRight className="w-5 h-5" />
       </button>
     </div>
   );

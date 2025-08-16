@@ -1,6 +1,7 @@
 import type { Route } from "./+types/exercises.new";
 import { exerciseQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { LuChevronLeft } from "react-icons/lu";
 import { FormContainer, InputGroup, Input, Select, Option, Textarea, FormError, SubmitButton } from "~/components/form";
 
 export function meta({}: Route.MetaArgs) {
@@ -76,9 +77,7 @@ export default function NewExercise() {
             className="mr-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
             aria-label="Back to exercises"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
+            <LuChevronLeft className="w-5 h-5" />
           </a>
           <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">New Exercise</h1>
         </div>

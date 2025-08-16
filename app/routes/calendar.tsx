@@ -1,6 +1,7 @@
 import type { Route } from "./+types/calendar";
 import { calendarQueries } from "~/db/queries";
 import { useState } from "react";
+import { LuChevronLeft, LuChevronRight, LuZap, LuCalendar, LuPencil } from "react-icons/lu";
 
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -194,9 +195,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                         href={`/workout-sessions/${item.id}/workout`}
                         className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white text-sm font-medium rounded-lg hover:from-green-500 hover:to-green-600 transition-all shadow-lg hover:shadow-xl"
                       >
-                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1M9 16h1m4 0h1m.92-1.08l-1.84-1.84M6.343 6.343l-1.414-1.414M18.071 6.343l1.414-1.414M6.343 17.657l-1.414 1.414M18.071 17.657l1.414 1.414" />
-                        </svg>
+                        <LuZap className="w-4 h-4 mr-2" />
                         Start Workout
                       </a>
                     </div>
@@ -210,9 +209,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                     className="p-2 hover:bg-green-500/20 rounded-lg transition-colors text-green-400 hover:text-green-300"
                     aria-label="Start workout session"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1M9 16h1m4 0h1m.92-1.08l-1.84-1.84M6.343 6.343l-1.414-1.414M18.071 6.343l1.414-1.414M6.343 17.657l-1.414 1.414M18.071 17.657l1.414 1.414" />
-                    </svg>
+                    <LuZap className="w-4 h-4" />
                   </a>
                 )}
                 <a
@@ -220,9 +217,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                   className="p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-400 hover:text-gray-300"
                   aria-label={`Edit ${item.type}`}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
+                  <LuPencil className="w-4 h-4" />
                 </a>
               </div>
             </div>
@@ -231,9 +226,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
         {sortedData.length === 0 && (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-2">
-              <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3a2 2 0 012-2h2a2 2 0 012 2v4m-6 8a5 5 0 1010 0v-8a5 5 0 00-10 0v8z" />
-              </svg>
+              <LuCalendar className="w-16 h-16 mx-auto" />
             </div>
             <h3 className="text-lg font-medium text-gray-100 mb-1">No events this month</h3>
             <p className="text-gray-300">Create some workouts and sessions to see them here.</p>
@@ -284,9 +277,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                 className="p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
                 aria-label="Previous month"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
+                <LuChevronLeft className="w-5 h-5" />
               </a>
               <h2 className="text-xl font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
                 {monthNames[currentMonth - 1]} {currentYear}
@@ -296,9 +287,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                 className="p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
                 aria-label="Next month"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
+                <LuChevronRight className="w-5 h-5" />
               </a>
             </div>
             <a

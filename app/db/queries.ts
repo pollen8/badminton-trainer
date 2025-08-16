@@ -103,13 +103,13 @@ export const sessionQueries = {
       SELECT ws.*, w.name as plan_name
       FROM workout_sessions ws
       JOIN plans w ON ws.plan_id = w.id
-      ORDER BY ws.scheduled_date DESC
+      ORDER BY ws.created_at DESC
     `);
     return stmt.all();
   },
 
   getByPlanId: (planId: number) => {
-    return db().prepare('SELECT * FROM workout_sessions WHERE plan_id = ? ORDER BY scheduled_date').all(planId) as WorkoutSession[];
+    return db().prepare('SELECT * FROM workout_sessions WHERE plan_id = ? ORDER BY created_at').all(planId) as WorkoutSession[];
   },
   
   getById: (id: number) => {
@@ -124,31 +124,31 @@ export const sessionQueries = {
 
   getWithExerciseCount: () => {
     const stmt = db().prepare(`
-      SELECT ws.*, w.name as plan_name, COUNT(es.id) as exercise_count
+      SELECT ws.*, w.name as plan_name, w.published as plan_published, COUNT(es.id) as exercise_count
       FROM workout_sessions ws
       JOIN plans w ON ws.plan_id = w.id
       LEFT JOIN exercise_sets es ON ws.id = es.session_id
       GROUP BY ws.id
-      ORDER BY ws.scheduled_date DESC
+      ORDER BY ws.created_at DESC
     `);
-    return stmt.all();
+    const sessions = stmt.all() as any[];
+    return sessions.map(session => ({ ...session, plan_published: Boolean(session.plan_published) }));
   },
   
-  create: (session: Omit<WorkoutSession, 'id' | 'created_at' | 'completed_at'>) => {
+  create: (session: Omit<WorkoutSession, 'id' | 'created_at'>) => {
     const stmt = db().prepare(`
-      INSERT INTO workout_sessions (plan_id, name, scheduled_date)
-      VALUES (?, ?, ?)
+      INSERT INTO workout_sessions (plan_id, name)
+      VALUES (?, ?)
     `);
-    return stmt.run(session.plan_id, session.name, session.scheduled_date);
+    return stmt.run(session.plan_id, session.name);
   },
 
-  update: (id: number, session: Partial<Omit<WorkoutSession, 'id' | 'created_at' | 'completed_at'>>) => {
+  update: (id: number, session: Partial<Omit<WorkoutSession, 'id' | 'created_at'>>) => {
     const fields = [];
     const values = [];
     
     if (session.plan_id !== undefined) { fields.push('plan_id = ?'); values.push(session.plan_id); }
     if (session.name !== undefined) { fields.push('name = ?'); values.push(session.name); }
-    if (session.scheduled_date !== undefined) { fields.push('scheduled_date = ?'); values.push(session.scheduled_date); }
     
     values.push(id);
     
@@ -156,39 +156,6 @@ export const sessionQueries = {
     return stmt.run(...values);
   },
   
-  complete: (id: number) => {
-    const database = db();
-    
-    // Start a transaction
-    const transaction = database.transaction(() => {
-      // Mark session as complete
-      const sessionStmt = database.prepare('UPDATE workout_sessions SET completed_at = CURRENT_TIMESTAMP WHERE id = ?');
-      sessionStmt.run(id);
-      
-      // Mark all exercise sets in this session as complete
-      const exerciseStmt = database.prepare('UPDATE exercise_sets SET completed = TRUE WHERE session_id = ?');
-      exerciseStmt.run(id);
-    });
-    
-    return transaction();
-  },
-
-  uncomplete: (id: number) => {
-    const database = db();
-    
-    // Start a transaction
-    const transaction = database.transaction(() => {
-      // Mark session as incomplete
-      const sessionStmt = database.prepare('UPDATE workout_sessions SET completed_at = NULL WHERE id = ?');
-      sessionStmt.run(id);
-      
-      // Mark all exercise sets in this session as incomplete
-      const exerciseStmt = database.prepare('UPDATE exercise_sets SET completed = FALSE WHERE session_id = ?');
-      exerciseStmt.run(id);
-    });
-    
-    return transaction();
-  },
 
   softDelete: (id: number) => {
     // Delete all related exercise sets first (CASCADE DELETE should handle this)
@@ -331,12 +298,12 @@ export const calendarQueries = {
         ws.id,
         ws.name,
         NULL as description,
-        ws.scheduled_date as date,
+        ws.created_at as date,
         w.name as plan_name,
-        ws.completed_at
+        NULL as completed_at
       FROM workout_sessions ws
       JOIN plans w ON ws.plan_id = w.id
-      WHERE ws.scheduled_date >= ? AND ws.scheduled_date <= ?
+      WHERE DATE(ws.created_at) >= ? AND DATE(ws.created_at) <= ?
       
       ORDER BY date ASC, type ASC
     `);

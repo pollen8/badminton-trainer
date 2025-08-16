@@ -2,6 +2,7 @@ import type { Route } from "./+types/plans";
 import { planQueries } from "~/db/queries";
 import { useState } from "react";
 import { Form, useFetcher } from "react-router";
+import { LuSearch, LuCalendar } from "react-icons/lu";
 import { 
   ListHeader, 
   SearchBar, 
@@ -139,13 +140,9 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
           <EmptyState
             icon={
               searchQuery ? (
-                <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <LuSearch className="w-16 h-16 mx-auto" />
               ) : (
-                <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3a2 2 0 012-2h2a2 2 0 012 2v4m-6 8a5 5 0 1010 0v-8a5 5 0 00-10 0v8z" />
-                </svg>
+                <LuCalendar className="w-16 h-16 mx-auto" />
               )
             }
             title={searchQuery ? 'No search results' : 'No plans found'}

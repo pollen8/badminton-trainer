@@ -24,8 +24,6 @@ export interface WorkoutSession {
   id: number;
   plan_id: number;
   name: string;
-  scheduled_date: string;
-  completed_at?: string;
   created_at: string;
 }
 

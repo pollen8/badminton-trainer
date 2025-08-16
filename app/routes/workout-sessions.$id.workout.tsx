@@ -2,6 +2,7 @@ import type { Route } from "./+types/workout-sessions.$id.workout";
 import { sessionQueries, setQueries } from "~/db/queries";
 import { redirect, useActionData, useNavigation } from "react-router";
 import { useState, useEffect } from "react";
+import { LuChevronLeft, LuLoaderCircle } from "react-icons/lu";
 
 export function meta({ params }: Route.MetaArgs) {
   return [
@@ -338,9 +339,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
                 className="mr-3 p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 aria-label="Back to calendar"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
+                <LuChevronLeft className="w-5 h-5" />
               </a>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">{session.name}</h1>
@@ -529,10 +528,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
               >
                 {navigation.state === "submitting" ? (
                   <span className="flex items-center justify-center">
-                    <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
+                    <LuLoaderCircle className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" />
                     {isLastExercise ? "Finishing..." : "Recording..."}
                   </span>
                 ) : (
@@ -573,10 +569,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
           >
             {navigation.state === "submitting" ? (
               <span className="flex items-center justify-center">
-                <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7938l3-2.647z"></path>
-                </svg>
+                <LuLoaderCircle className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" />
                 {isLastExercise ? "Finishing..." : "Recording..."}
               </span>
             ) : (

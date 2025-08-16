@@ -2,6 +2,7 @@ import type { Route } from "./+types/exercises";
 import { exerciseQueries } from "~/db/queries";
 import { useState } from "react";
 import { useFetcher } from "react-router";
+import { LuSearch, LuZap, LuChevronDown } from "react-icons/lu";
 import type { Exercise } from "~/db/types";
 import {
   ListHeader,
@@ -154,13 +155,9 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
           <EmptyState
             icon={
               searchQuery ? (
-                <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <LuSearch className="w-16 h-16 mx-auto" />
               ) : (
-                <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                </svg>
+                <LuZap className="w-16 h-16 mx-auto" />
               )
             }
             title={searchQuery ? 'No search results' : 'No exercises found'}
@@ -233,14 +230,9 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
                     className="p-2 hover:bg-white/10 rounded-lg transition-colors"
                     aria-label={expanded ? "Collapse details" : "Expand details"}
                   >
-                    <svg 
+                    <LuChevronDown 
                       className={`w-5 h-5 text-gray-400 hover:text-gray-300 transition-all ${expanded ? 'rotate-180' : ''}`}
-                      fill="none" 
-                      stroke="currentColor" 
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
+                    />
                   </button>
                 }
               />

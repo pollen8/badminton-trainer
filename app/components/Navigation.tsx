@@ -8,6 +8,7 @@ import {
 } from "node_modules/@clerk/react-router/dist/client/ReactRouterClerkProvider";
 import { useState } from "react";
 import { Link } from "react-router";
+import { LuCalendar, LuMenu, LuX, LuChevronDown, LuFileText, LuClock, LuZap } from "react-icons/lu";
 
 interface NavigationProps {
   currentPath?: string;
@@ -30,12 +31,7 @@ export default function Navigation({ currentPath }: NavigationProps) {
     {
       path: "/calendar",
       label: "Calendar",
-      icon: "M8 7V3a2 2 0 012-2h2a2 2 0 012 2v4m-6 8a5 5 0 1010 0v-8a5 5 0 00-10 0v8z",
-    },
-    {
-      path: "/workout-sessions",
-      label: "Sessions",
-      icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+      icon: LuCalendar,
     },
   ];
 
@@ -43,12 +39,17 @@ export default function Navigation({ currentPath }: NavigationProps) {
     {
       path: "/plans",
       label: "Plans",
-      icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
+      icon: LuFileText,
+    },
+    {
+      path: "/workout-sessions",
+      label: "Sessions",
+      icon: LuClock,
     },
     {
       path: "/exercises",
       label: "Exercises",
-      icon: "M13 10V3L4 14h7v7l9-11h-7z",
+      icon: LuZap,
     },
   ];
 
@@ -62,54 +63,37 @@ export default function Navigation({ currentPath }: NavigationProps) {
       <nav className="glass-card-light border-b border-white/20 sticky top-0 z-50 md:hidden">
         <div className="px-4 py-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              {userRole === "admin" ? (
-                <a 
-                  href="/"
-                  className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent hover:from-indigo-100 hover:to-slate-100 transition-all"
-                >
-                  Exercise Tracker
-                </a>
-              ) : (
-                <h1 className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
-                  Exercise Tracker
-                </h1>
-              )}
+            {userRole === "admin" ? (
+              <a 
+                href="/"
+                className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent hover:from-indigo-100 hover:to-slate-100 transition-all"
+              >
+                Exercise Tracker
+              </a>
+            ) : (
+              <h1 className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
+                Exercise Tracker
+              </h1>
+            )}
+            <div className="flex items-center gap-3">
               <SignedOut>
                 <SignInButton />
               </SignedOut>
               <SignedIn>
                 <UserButton />
               </SignedIn>
-            </div>
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
-              aria-label="Toggle navigation menu"
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+              <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Toggle navigation menu"
               >
                 {isOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
+                  <LuX className="w-6 h-6" />
                 ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
+                  <LuMenu className="w-6 h-6" />
                 )}
-              </svg>
-            </button>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -128,19 +112,7 @@ export default function Navigation({ currentPath }: NavigationProps) {
                       : "text-gray-300 hover:text-white hover:bg-white/10"
                   }`}
                 >
-                  <svg
-                    className="w-5 h-5 mr-3"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d={item.icon}
-                    />
-                  </svg>
+                  <item.icon className="w-5 h-5 mr-3" />
                   {item.label}
                 </a>
               ))}
@@ -156,19 +128,7 @@ export default function Navigation({ currentPath }: NavigationProps) {
                         : "text-gray-300 hover:text-white hover:bg-white/10"
                     }`}
                   >
-                    <svg
-                      className="w-5 h-5 mr-3"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d={item.icon}
-                      />
-                    </svg>
+                    <item.icon className="w-5 h-5 mr-3" />
                     {item.label}
                   </a>
                 ))}
@@ -194,12 +154,6 @@ export default function Navigation({ currentPath }: NavigationProps) {
                   Exercise Tracker
                 </h1>
               )}
-              <SignedOut>
-                <SignInButton />
-              </SignedOut>
-              <SignedIn>
-                <UserButton />
-              </SignedIn>
               <div className="flex space-x-1">
                 {navItems.map((item) => (
                   <a
@@ -211,96 +165,57 @@ export default function Navigation({ currentPath }: NavigationProps) {
                         : "text-gray-300 hover:text-white hover:bg-white/10"
                     }`}
                   >
-                    <svg
-                      className="w-4 h-4 mr-2"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d={item.icon}
-                      />
-                    </svg>
+                    <item.icon className="w-4 h-4 mr-2" />
                     {item.label}
                   </a>
                 ))}
               </div>
             </div>
 
-            {/* Admin Dropdown Menu - Only show for admin users */}
-            {userRole === "admin" && (
-              <div className="relative">
-                <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
-                >
-                  <svg
-                    className="w-4 h-4 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+            <div className="flex items-center gap-4">
+              <SignedOut>
+                <SignInButton />
+              </SignedOut>
+              <SignedIn>
+                <UserButton />
+              </SignedIn>
+              
+              {/* Admin Dropdown Menu - Only show for admin users */}
+              {userRole === "admin" && (
+                <div className="relative">
+                  <button
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    className="flex items-center px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 6h16M4 12h16M4 18h16"
-                    />
-                  </svg>
-                  Admin
-                  <svg
-                    className="w-4 h-4 ml-1"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
+                    <LuMenu className="w-4 h-4 mr-2" />
+                    Admin
+                    <LuChevronDown className="w-4 h-4 ml-1" />
+                  </button>
 
-                {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-48 glass-card rounded-lg shadow-2xl border border-white/20 z-50">
-                    <div className="py-1">
-                      {dropdownItems.map((item) => (
-                        <a
-                          key={item.path}
-                          href={item.path}
-                          onClick={() => setIsDropdownOpen(false)}
-                          className={`flex items-center px-4 py-2 text-sm font-medium transition-colors ${
-                            isActiveRoute(item.path)
-                              ? "bg-gradient-to-r from-indigo-500/20 to-slate-500/20 text-indigo-200"
-                              : "text-gray-300 hover:text-white hover:bg-white/10"
-                          }`}
-                        >
-                          <svg
-                            className="w-4 h-4 mr-2"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
+                  {isDropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-gray-900 rounded-lg shadow-2xl border border-white/20 z-50">
+                      <div className="py-1">
+                        {dropdownItems.map((item) => (
+                          <a
+                            key={item.path}
+                            href={item.path}
+                            onClick={() => setIsDropdownOpen(false)}
+                            className={`flex items-center px-4 py-2 text-sm font-medium transition-colors ${
+                              isActiveRoute(item.path)
+                                ? "bg-gradient-to-r from-indigo-500/20 to-slate-500/20 text-indigo-200"
+                                : "text-gray-300 hover:text-white hover:bg-white/10"
+                            }`}
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d={item.icon}
-                            />
-                          </svg>
-                          {item.label}
-                        </a>
-                      ))}
+                            <item.icon className="w-4 h-4 mr-2" />
+                            {item.label}
+                          </a>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </nav>

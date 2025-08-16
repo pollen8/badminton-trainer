@@ -2,6 +2,7 @@ import type { Route } from "./+types/workout-sessions.$id";
 import { sessionQueries, setQueries, exerciseQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
 import { useState, useEffect } from "react";
+import { LuZap, LuChevronLeft, LuPlus, LuPencil, LuTrash2, LuCheck, LuGripVertical } from "react-icons/lu";
 
 export function meta({ params }: Route.MetaArgs) {
   return [
@@ -124,6 +125,19 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
   }
 
+  if (intent === "reorder_exercises") {
+    const orderData = formData.get("order") as string;
+    try {
+      const orderArray = JSON.parse(orderData);
+      orderArray.forEach((item: { id: number; order: number }) => {
+        setQueries.update(item.id, { set_order: item.order });
+      });
+      return { success: true };
+    } catch (error) {
+      return { errors: { form: "Failed to reorder exercises. Please try again." } };
+    }
+  }
+
   return { error: "Invalid action" };
 }
 
@@ -132,32 +146,42 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const [showAddForm, setShowAddForm] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
 
-  const getSessionStatus = (session: any) => {
-    if (session.completed_at) return 'completed';
-    
-    const today = new Date();
-    const sessionDate = new Date(session.scheduled_date);
-    
-    if (sessionDate.toDateString() === today.toDateString()) return 'today';
-    if (sessionDate > today) return 'upcoming';
-    return 'overdue';
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
   };
 
-  const status = getSessionStatus(session);
-  const statusColors = {
-    completed: 'bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 border border-green-400/30',
-    today: 'bg-gradient-to-r from-orange-500/20 to-orange-600/20 text-orange-200 border border-orange-400/30',
-    upcoming: 'bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 border border-indigo-400/30',
-    overdue: 'bg-gradient-to-r from-red-500/20 to-red-600/20 text-red-200 border border-red-400/30'
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDropTargetIndex(null);
   };
 
-  const statusLabels = {
-    completed: 'Completed',
-    today: 'Today',
-    upcoming: 'Upcoming',
-    overdue: 'Overdue'
+  const handleReorder = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+
+    const newItems = [...exerciseSets];
+    const [movedItem] = newItems.splice(fromIndex, 1);
+    newItems.splice(toIndex, 0, movedItem);
+
+    // Submit reorder to server
+    const orderedItems = newItems.map((item, index) => ({
+      id: item.id,
+      order: index + 1
+    }));
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.innerHTML = `
+      <input type="hidden" name="intent" value="reorder_exercises" />
+      <input type="hidden" name="order" value='${JSON.stringify(orderedItems)}' />
+    `;
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
   };
+
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -186,9 +210,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                 className="mr-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
                 aria-label="Back to workout sessions"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
+                <LuChevronLeft className="w-5 h-5" />
               </a>
               <div>
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">{session.name}</h1>
@@ -211,19 +233,8 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
       <div className="glass-card border-b border-white/10">
         <div className="px-4 py-4">
           <div className="flex flex-wrap gap-3">
-            <span className={`inline-block px-3 py-1 text-sm font-medium rounded-full border ${statusColors[status as keyof typeof statusColors]}`}>
-              {statusLabels[status as keyof typeof statusLabels]}
-            </span>
             <span className="inline-block px-3 py-1 bg-white/10 text-gray-300 text-sm font-medium rounded-full border border-white/20">
-              {formatDate(session.scheduled_date)}
-            </span>
-            {session.completed_at && (
-              <span className="inline-block px-3 py-1 bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 text-sm font-medium rounded-full border border-green-400/30">
-                Completed {formatDate(session.completed_at)}
-              </span>
-            )}
-            <span className="inline-block px-3 py-1 bg-gradient-to-r from-purple-500/20 to-purple-600/20 text-purple-200 text-sm font-medium rounded-full border border-purple-400/30">
-              {exerciseSets.length} exercise{exerciseSets.length !== 1 ? 's' : ''}
+              Created {formatDate(session.created_at)}
             </span>
           </div>
         </div>
@@ -236,15 +247,21 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
           <div className="glass-card-light rounded-lg shadow-xl">
             <div className="p-4 border-b border-white/20">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Exercises</h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
+                    Exercises
+                  </h2>
+                  <div className="flex items-center gap-1 px-2 py-1 bg-indigo-500/20 text-indigo-200 rounded-full border border-indigo-400/30">
+                    <LuZap className="w-3 h-3" />
+                    <span className="text-xs font-medium">{exerciseSets.length}</span>
+                  </div>
+                </div>
                 {!showAddForm && (
                   <button
                     onClick={() => setShowAddForm(true)}
                     className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                    </svg>
+                    <LuPlus className="w-4 h-4" />
                     Add Exercise
                   </button>
                 )}
@@ -357,13 +374,11 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
             )}
 
             {/* Exercise List */}
-            <div className="divide-y divide-white/10">
+            <div>
               {exerciseSets.length === 0 ? (
-                <div className="p-8 text-center">
+                <div className="p-8 text-center border-t border-white/10">
                   <div className="text-gray-400 mb-2">
-                    <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
+                    <LuZap className="w-12 h-12 mx-auto" />
                   </div>
                   <h3 className="text-lg font-medium text-gray-200 mb-1">No exercises added yet</h3>
                   <p className="text-gray-400 mb-4">Add your first exercise to get started with this session.</p>
@@ -377,15 +392,39 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                   )}
                 </div>
               ) : (
-                exerciseSets.map((exerciseSet: any, index: number) => (
-                  <ExerciseSetCard 
-                    key={exerciseSet.id} 
-                    exerciseSet={exerciseSet} 
-                    index={index}
-                    sessionId={session.id}
-                    allExercises={allExercises}
+                <>
+                  {/* Drop target at the top */}
+                  <DropTarget 
+                    index={0} 
+                    draggedIndex={draggedIndex} 
+                    dropTargetIndex={dropTargetIndex}
+                    setDropTargetIndex={setDropTargetIndex}
+                    onReorder={handleReorder}
                   />
-                ))
+                  
+                  {exerciseSets.map((exerciseSet: any, index: number) => (
+                    <div key={exerciseSet.id}>
+                      <ExerciseSetCard 
+                        exerciseSet={exerciseSet} 
+                        index={index}
+                        sessionId={session.id}
+                        allExercises={allExercises}
+                        draggedIndex={draggedIndex}
+                        onDragStart={handleDragStart}
+                        onDragEnd={handleDragEnd}
+                        onReorder={handleReorder}
+                      />
+                      {/* Drop target after each exercise */}
+                      <DropTarget 
+                        index={index + 1} 
+                        draggedIndex={draggedIndex} 
+                        dropTargetIndex={dropTargetIndex}
+                        setDropTargetIndex={setDropTargetIndex}
+                        onReorder={handleReorder}
+                      />
+                    </div>
+                  ))}
+                </>
               )}
             </div>
           </div>
@@ -395,11 +434,33 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
   );
 }
 
-function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exerciseSet: any; index: number; sessionId: number; allExercises: any[] }) {
+function ExerciseSetCard({ 
+  exerciseSet, 
+  index, 
+  sessionId, 
+  allExercises,
+  draggedIndex,
+  onDragStart,
+  onDragEnd,
+  onReorder
+}: { 
+  exerciseSet: any; 
+  index: number; 
+  sessionId: number; 
+  allExercises: any[];
+  draggedIndex: number | null;
+  onDragStart: (index: number) => void;
+  onDragEnd: () => void;
+  onReorder: (fromIndex: number, toIndex: number) => void;
+}) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const navigation = useNavigation();
   const actionData = useActionData<typeof action>();
+  const handleDragStart = (e: React.DragEvent) => {
+    e.dataTransfer.setData('text/plain', index.toString());
+    onDragStart(index);
+  };
 
   // Reset editing state after successful submission
   useEffect(() => {
@@ -538,24 +599,33 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
   }
 
   return (
-    <div className="p-4">
+    <div 
+      className={`p-4 group border-t border-white/10 ${draggedIndex === index ? 'opacity-50' : ''}`}
+      draggable
+      onDragStart={handleDragStart}
+      onDragEnd={onDragEnd}
+    >
       <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
-              {index + 1}
-            </span>
-            <div>
-              <h3 className="font-semibold text-gray-200">{exerciseSet.exercise_name}</h3>
-              <p className="text-sm text-gray-400">{exerciseSet.category}</p>
-            </div>
-            {exerciseSet.completed && (
-              <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-            )}
+        <div className="flex items-center gap-2 flex-1">
+          <div className="opacity-0 group-hover:opacity-100 p-1 hover:bg-white/10 rounded transition-all cursor-grab active:cursor-grabbing">
+            <LuGripVertical className="w-4 h-4 text-gray-400" />
           </div>
-          
-          <div className="ml-11">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
+                {index + 1}
+              </span>
+              <div>
+                <h3 className="font-semibold text-gray-200">{exerciseSet.exercise_name}</h3>
+                <p className="text-sm text-gray-400">{exerciseSet.category}</p>
+              </div>
+              {exerciseSet.completed && (
+                <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
+              )}
+            </div>
+            
+            <div className="ml-11">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
               {exerciseSet.target_reps && (
                 <div>
                   <span className="text-gray-400">Reps:</span>
@@ -580,8 +650,8 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
                   {exerciseSet.completed ? 'Complete' : 'Pending'}
                 </span>
               </div>
+              </div>
             </div>
-            
           </div>
         </div>
 
@@ -595,9 +665,7 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
                 className="p-2 hover:bg-green-500/20 rounded-lg transition-colors text-green-400 hover:text-green-300"
                 aria-label="Mark as complete"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+                <LuCheck className="w-4 h-4" />
               </button>
             </Form>
           )}
@@ -606,18 +674,14 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
             className="p-2 hover:bg-indigo-500/20 rounded-lg transition-colors text-indigo-400 hover:text-indigo-300"
             aria-label="Edit exercise"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
+            <LuPencil className="w-4 h-4" />
           </button>
           <button
             onClick={() => setShowDeleteConfirm(true)}
             className="p-2 hover:bg-red-500/20 rounded-lg transition-colors text-red-400 hover:text-red-300"
             aria-label="Delete exercise"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
+            <LuTrash2 className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -653,5 +717,54 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
         </div>
       )}
     </div>
+  );
+}
+
+function DropTarget({ 
+  index, 
+  draggedIndex, 
+  dropTargetIndex, 
+  setDropTargetIndex, 
+  onReorder 
+}: { 
+  index: number; 
+  draggedIndex: number | null; 
+  dropTargetIndex: number | null;
+  setDropTargetIndex: (index: number | null) => void;
+  onReorder: (fromIndex: number, toIndex: number) => void;
+}) {
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (draggedIndex !== null) {
+      setDropTargetIndex(index);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setDropTargetIndex(null);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDropTargetIndex(null);
+    if (draggedIndex !== null) {
+      const targetIndex = index > draggedIndex ? index - 1 : index;
+      onReorder(draggedIndex, targetIndex);
+    }
+  };
+
+  if (draggedIndex === null) return null;
+
+  return (
+    <div
+      className={`h-2 transition-all ${
+        dropTargetIndex === index 
+          ? 'bg-indigo-500 mx-4 rounded-full' 
+          : 'bg-transparent'
+      }`}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    />
   );
 }

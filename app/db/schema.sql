@@ -39,8 +39,6 @@ CREATE TABLE IF NOT EXISTS workout_sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   plan_id INTEGER NOT NULL,
   name TEXT NOT NULL,
-  scheduled_date DATE NOT NULL,
-  completed_at DATETIME,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (plan_id) REFERENCES plans(id) ON DELETE CASCADE
 );
@@ -77,7 +75,6 @@ CREATE TABLE IF NOT EXISTS progress_logs (
 CREATE INDEX IF NOT EXISTS idx_user_plans_user ON user_plans(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_plan ON user_plans(plan_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_status ON user_plans(status);
-CREATE INDEX IF NOT EXISTS idx_sessions_date ON workout_sessions(scheduled_date);
 CREATE INDEX IF NOT EXISTS idx_sessions_plan ON workout_sessions(plan_id);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON exercise_sets(session_id);
 CREATE INDEX IF NOT EXISTS idx_progress_exercise ON progress_logs(exercise_id, date);
