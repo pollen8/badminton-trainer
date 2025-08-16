@@ -430,8 +430,8 @@ export const userQueries = {
 
   create: (user: Omit<User, 'id' | 'created_at' | 'updated_at'>) => {
     const stmt = db().prepare(`
-      INSERT INTO users (clerk_id, name, email, age, weight_kg, height_cm, exercise_frequency_per_week, badminton_level)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO users (clerk_id, name, email, age, weight_kg, height_cm, exercise_frequency_per_week, badminton_level, current_plan_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     return stmt.run(
       user.clerk_id,
@@ -441,7 +441,8 @@ export const userQueries = {
       user.weight_kg,
       user.height_cm,
       user.exercise_frequency_per_week,
-      user.badminton_level
+      user.badminton_level,
+      user.current_plan_id
     );
   },
 
@@ -457,6 +458,7 @@ export const userQueries = {
     if (user.height_cm !== undefined) { fields.push('height_cm = ?'); values.push(user.height_cm); }
     if (user.exercise_frequency_per_week !== undefined) { fields.push('exercise_frequency_per_week = ?'); values.push(user.exercise_frequency_per_week); }
     if (user.badminton_level !== undefined) { fields.push('badminton_level = ?'); values.push(user.badminton_level); }
+    if (user.current_plan_id !== undefined) { fields.push('current_plan_id = ?'); values.push(user.current_plan_id); }
     
     if (fields.length === 0) return;
     
@@ -479,7 +481,7 @@ export const userWeightQueries = {
     return db().prepare('SELECT * FROM user_weight ORDER BY recorded_at DESC').all() as UserWeight[];
   },
 
-  getByUserId: (userId: string, limit = 50) => {
+  getByUserId: (userId: number, limit = 50) => {
     return db().prepare(`
       SELECT * FROM user_weight 
       WHERE user_id = ? 
@@ -492,7 +494,7 @@ export const userWeightQueries = {
     return db().prepare('SELECT * FROM user_weight WHERE id = ?').get(id) as UserWeight | undefined;
   },
 
-  getLatestByUserId: (userId: string) => {
+  getLatestByUserId: (userId: number) => {
     return db().prepare(`
       SELECT * FROM user_weight 
       WHERE user_id = ? 

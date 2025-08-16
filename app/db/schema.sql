@@ -11,8 +11,10 @@ CREATE TABLE IF NOT EXISTS users (
   height_cm REAL,
   exercise_frequency_per_week INTEGER,
   badminton_level TEXT CHECK (badminton_level IN ('beginner', 'intermediate', 'advanced', 'professional')),
+  current_plan_id INTEGER,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (current_plan_id) REFERENCES plans(id) ON DELETE SET NULL
 );
 
 -- Plans table (workout plans)
@@ -89,10 +91,11 @@ CREATE TABLE IF NOT EXISTS progress_logs (
 -- User weight tracking table
 CREATE TABLE IF NOT EXISTS user_weight (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id TEXT NOT NULL,
+  user_id INTEGER NOT NULL,
   weight_kg REAL NOT NULL,
   recorded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  notes TEXT
+  notes TEXT,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Indexes for better performance

@@ -1,7 +1,7 @@
 import type { Route } from "./+types/users";
 import { userQueries } from "~/db/queries";
-import { useState } from "react";
-import { useFetcher } from "react-router";
+import { useState, useEffect } from "react";
+import { useFetcher, useRevalidator } from "react-router";
 import { LuUsers, LuSearch } from "react-icons/lu";
 import type { User } from "~/db/types";
 import {
@@ -27,11 +27,16 @@ export async function action({ request }: Route.ActionArgs) {
   const intent = formData.get("intent");
   const userId = formData.get("userId");
 
+  console.log("Users action called with intent:", intent, "userId:", userId);
+
   if (intent === "delete" && userId) {
     try {
+      console.log("Attempting to delete user with ID:", userId);
       userQueries.delete(parseInt(userId as string));
+      console.log("User deleted successfully");
       return { success: true };
     } catch (error) {
+      console.error("Error deleting user:", error);
       return { error: "Failed to delete user" };
     }
   }
@@ -178,6 +183,7 @@ export default function Users({ loaderData }: Route.ComponentProps) {
 
 function UserCard({ user }: { user: User }) {
   const fetcher = useFetcher();
+  const revalidator = useRevalidator();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   
   const handleDelete = () => {
@@ -187,6 +193,12 @@ function UserCard({ user }: { user: User }) {
     );
     setShowDeleteConfirm(false);
   };
+
+  useEffect(() => {
+    if (fetcher.data?.success && fetcher.state === "idle") {
+      revalidator.revalidate();
+    }
+  }, [fetcher.data?.success, fetcher.state, revalidator]);
 
   const formatLevel = (level?: string) => {
     if (!level) return 'Not specified';

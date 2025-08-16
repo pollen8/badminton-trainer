@@ -4,8 +4,8 @@ interface ListHeaderProps {
   title: string;
   count: number;
   itemName: string;
-  createUrl: string;
-  createLabel: string;
+  createUrl?: string;
+  createLabel?: string;
   additionalActions?: React.ReactNode;
   className?: string;
 }
@@ -33,14 +33,16 @@ export function ListHeader({
           </div>
           <div className="flex gap-2">
             {additionalActions}
-            <a
-              href={createUrl}
-              className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
-            >
-              <LuPlus className="w-4 h-4" />
-              <span className="hidden sm:inline">{createLabel}</span>
-              <span className="sm:hidden">New</span>
-            </a>
+            {createUrl && createLabel && (
+              <a
+                href={createUrl}
+                className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
+              >
+                <LuPlus className="w-4 h-4" />
+                <span className="hidden sm:inline">{createLabel}</span>
+                <span className="sm:hidden">New</span>
+              </a>
+            )}
           </div>
         </div>
       </div>

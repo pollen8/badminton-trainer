@@ -10,6 +10,7 @@ export interface User {
   height_cm?: number;
   exercise_frequency_per_week?: number;
   badminton_level?: 'beginner' | 'intermediate' | 'advanced' | 'professional';
+  current_plan_id?: number;
   created_at: string;
   updated_at: string;
 }
@@ -76,7 +77,7 @@ export interface UserPlan {
 
 export interface UserWeight {
   id: number;
-  user_id: string;
+  user_id: number;
   weight_kg: number;
   recorded_at: string;
   notes?: string;

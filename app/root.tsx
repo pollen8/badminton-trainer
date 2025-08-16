@@ -67,6 +67,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <ClerkProvider loaderData={loaderData}>
+        <UserSync />
         <Navigation currentPath={location.pathname} />
         <Outlet />
       </ClerkProvider>

@@ -7,6 +7,8 @@ export default [
   route("exercises/:id/edit", "routes/exercises.$id.edit.tsx"),
   route("users", "routes/users.tsx"),
   route("users/:id/edit", "routes/users.$id.edit.tsx"),
+  route("onboarding", "routes/onboarding.tsx"),
+  route("onboarding/plan-selection", "routes/onboarding.plan-selection.tsx"),
   route("plans", "routes/plans.tsx"),
   route("plans/new", "routes/plans.new.tsx"),
   route("plans/:id", "routes/plans.$id.tsx"),
