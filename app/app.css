@@ -96,3 +96,15 @@ body {
 .gradient-border {
   @apply bg-gradient-to-r from-indigo-500 via-slate-400 to-indigo-500;
 }
+
+/* Slide down animation for forms */
+@keyframes slideDown {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

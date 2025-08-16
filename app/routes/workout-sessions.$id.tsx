@@ -245,8 +245,8 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
         <div className="max-w-4xl mx-auto">
           {/* Exercises Section */}
           <div className="glass-card-light rounded-lg shadow-xl">
-            <div className="p-4 border-b border-white/20">
-              <div className="flex items-center justify-between">
+            <div className="p-4 border-b border-white/20 h-20">
+              <div className="flex items-center justify-between h-full">
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
                     Exercises
@@ -269,8 +269,12 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
             </div>
 
             {/* Add Exercise Form */}
-            {showAddForm && (
-              <div className="p-4 bg-white/5 border-b border-white/10">
+            <div 
+              className={`overflow-hidden transition-all duration-300 ease-out bg-white/5 border-b border-white/10 ${
+                showAddForm ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+              }`}
+            >
+              <div className="p-4">
                 <Form method="post" className="space-y-4">
                   <input type="hidden" name="intent" value="add_exercise" />
                   
@@ -371,7 +375,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                   </div>
                 </Form>
               </div>
-            )}
+            </div>
 
             {/* Exercise List */}
             <div>
