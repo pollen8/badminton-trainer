@@ -26,7 +26,6 @@ export interface WorkoutSession {
   name: string;
   scheduled_date: string;
   completed_at?: string;
-  notes?: string;
   created_at: string;
 }
 
@@ -41,7 +40,6 @@ export interface ExerciseSet {
   actual_reps?: number;
   actual_duration_seconds?: number;
   completed: boolean;
-  notes?: string;
   created_at: string;
 }
 
@@ -51,7 +49,6 @@ export interface ProgressLog {
   date: string;
   metric_type: 'reps' | 'duration' | 'weight' | 'difficulty';
   value: number;
-  notes?: string;
   created_at: string;
 }
 

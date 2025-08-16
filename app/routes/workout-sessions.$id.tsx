@@ -37,7 +37,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     const targetReps = formData.get("target_reps") as string;
     const targetDurationSeconds = formData.get("target_duration_seconds") as string;
     const targetRestSeconds = formData.get("target_rest_seconds") as string;
-    const notes = formData.get("notes") as string;
 
     // Get the next set order
     const existingSets = setQueries.getBySessionId(sessionId);
@@ -61,7 +60,6 @@ export async function action({ request, params }: Route.ActionArgs) {
         target_reps: targetReps ? parseInt(targetReps) : undefined,
         target_duration_seconds: targetDurationSeconds ? parseInt(targetDurationSeconds) : undefined,
         target_rest_seconds: targetRestSeconds ? parseInt(targetRestSeconds) : 60,
-        notes: notes?.trim() || undefined,
       });
 
       return { success: true };
@@ -87,7 +85,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     const targetReps = formData.get("target_reps") as string;
     const targetDurationSeconds = formData.get("target_duration_seconds") as string;
     const targetRestSeconds = formData.get("target_rest_seconds") as string;
-    const notes = formData.get("notes") as string;
 
     // Validation
     const errors: Record<string, string> = {};
@@ -109,7 +106,6 @@ export async function action({ request, params }: Route.ActionArgs) {
         target_reps: targetReps?.trim() ? parseInt(targetReps) : undefined,
         target_duration_seconds: targetDurationSeconds?.trim() ? parseInt(targetDurationSeconds) : undefined,
         target_rest_seconds: targetRestSeconds?.trim() ? parseInt(targetRestSeconds) : 60,
-        notes: notes?.trim() || undefined,
       });
 
       return { success: true };
@@ -150,10 +146,10 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
 
   const status = getSessionStatus(session);
   const statusColors = {
-    completed: 'bg-green-100 text-green-800 border-green-200',
-    today: 'bg-orange-100 text-orange-800 border-orange-200',
-    upcoming: 'bg-blue-100 text-blue-800 border-blue-200',
-    overdue: 'bg-red-100 text-red-800 border-red-200'
+    completed: 'bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 border border-green-400/30',
+    today: 'bg-gradient-to-r from-orange-500/20 to-orange-600/20 text-orange-200 border border-orange-400/30',
+    upcoming: 'bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 border border-indigo-400/30',
+    overdue: 'bg-gradient-to-r from-red-500/20 to-red-600/20 text-red-200 border border-red-400/30'
   };
 
   const statusLabels = {
@@ -179,15 +175,15 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
   }, [actionData?.success, navigation.state]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="glass-card-light border-b border-white/20">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <a 
                 href="/workout-sessions" 
-                className="mr-3 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="mr-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
                 aria-label="Back to workout sessions"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -195,15 +191,15 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                 </svg>
               </a>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">{session.name}</h1>
-                <p className="text-sm text-gray-600">{session.plan_name}</p>
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">{session.name}</h1>
+                <p className="text-sm text-gray-300">{session.plan_name}</p>
               </div>
             </div>
             <div className="flex gap-2">
               {!session.completed_at && (
                 <a
                   href={`/workout-sessions/${session.id}/workout`}
-                  className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-green-700 transition-colors flex items-center gap-2"
+                  className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1M9 16h1m4 0h1m.92-1.08l-1.84-1.84M6.343 6.343l-1.414-1.414M18.071 6.343l1.414-1.414M6.343 17.657l-1.414 1.414M18.071 17.657l1.414 1.414" />
@@ -213,7 +209,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
               )}
               <a
                 href={`/workout-sessions/${session.id}/edit`}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors"
+                className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
               >
                 Edit
               </a>
@@ -223,29 +219,24 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
       </header>
 
       {/* Session Info */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="glass-card border-b border-white/10">
         <div className="px-4 py-4">
           <div className="flex flex-wrap gap-3">
             <span className={`inline-block px-3 py-1 text-sm font-medium rounded-full border ${statusColors[status as keyof typeof statusColors]}`}>
               {statusLabels[status as keyof typeof statusLabels]}
             </span>
-            <span className="inline-block px-3 py-1 bg-gray-100 text-gray-700 text-sm font-medium rounded-full">
+            <span className="inline-block px-3 py-1 bg-white/10 text-gray-300 text-sm font-medium rounded-full border border-white/20">
               {formatDate(session.scheduled_date)}
             </span>
             {session.completed_at && (
-              <span className="inline-block px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full">
+              <span className="inline-block px-3 py-1 bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 text-sm font-medium rounded-full border border-green-400/30">
                 Completed {formatDate(session.completed_at)}
               </span>
             )}
-            <span className="inline-block px-3 py-1 bg-purple-100 text-purple-700 text-sm font-medium rounded-full">
+            <span className="inline-block px-3 py-1 bg-gradient-to-r from-purple-500/20 to-purple-600/20 text-purple-200 text-sm font-medium rounded-full border border-purple-400/30">
               {exerciseSets.length} exercise{exerciseSets.length !== 1 ? 's' : ''}
             </span>
           </div>
-          {session.notes && (
-            <div className="mt-3">
-              <p className="text-gray-700 text-sm">{session.notes}</p>
-            </div>
-          )}
         </div>
       </div>
 
@@ -253,14 +244,14 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
       <main className="px-4 py-6">
         <div className="max-w-4xl mx-auto">
           {/* Exercises Section */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="p-4 border-b border-gray-200">
+          <div className="glass-card-light rounded-lg shadow-xl">
+            <div className="p-4 border-b border-white/20">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Exercises</h2>
+                <h2 className="text-lg font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Exercises</h2>
                 {!showAddForm && (
                   <button
                     onClick={() => setShowAddForm(true)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors flex items-center gap-2"
+                    className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -273,44 +264,44 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
 
             {/* Add Exercise Form */}
             {showAddForm && (
-              <div className="p-4 bg-gray-50 border-b border-gray-200">
+              <div className="p-4 bg-white/5 border-b border-white/10">
                 <Form method="post" className="space-y-4">
                   <input type="hidden" name="intent" value="add_exercise" />
                   
                   {actionData?.errors?.form && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                      <p className="text-red-800 text-sm">{actionData.errors.form}</p>
+                    <div className="bg-red-500/20 border border-red-400/30 rounded-lg p-3">
+                      <p className="text-red-200 text-sm">{actionData.errors.form}</p>
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Exercise Selection */}
                     <div>
-                      <label htmlFor="exercise_id" className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor="exercise_id" className="block text-sm font-medium text-gray-200 mb-1">
                         Exercise *
                       </label>
                       <select
                         id="exercise_id"
                         name="exercise_id"
-                        className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                          actionData?.errors?.exercise_id ? 'border-red-300' : 'border-gray-300'
+                        className={`w-full px-3 py-2 bg-white/10 border rounded-lg text-sm text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all ${
+                          actionData?.errors?.exercise_id ? 'border-red-400/50' : 'border-white/20'
                         }`}
                       >
-                        <option value="">Select an exercise</option>
+                        <option value="" className="bg-gray-800">Select an exercise</option>
                         {allExercises.map(exercise => (
-                          <option key={exercise.id} value={exercise.id}>
+                          <option key={exercise.id} value={exercise.id} className="bg-gray-800">
                             {exercise.name} ({exercise.category})
                           </option>
                         ))}
                       </select>
                       {actionData?.errors?.exercise_id && (
-                        <p className="mt-1 text-sm text-red-600">{actionData.errors.exercise_id}</p>
+                        <p className="mt-1 text-sm text-red-300">{actionData.errors.exercise_id}</p>
                       )}
                     </div>
 
                     {/* Target Reps */}
                     <div>
-                      <label htmlFor="target_reps" className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor="target_reps" className="block text-sm font-medium text-gray-200 mb-1">
                         Target Reps
                       </label>
                       <input
@@ -318,14 +309,14 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                         id="target_reps"
                         name="target_reps"
                         min="1"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                         placeholder="e.g., 10"
                       />
                     </div>
 
                     {/* Target Duration */}
                     <div>
-                      <label htmlFor="target_duration_seconds" className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor="target_duration_seconds" className="block text-sm font-medium text-gray-200 mb-1">
                         Duration (seconds)
                       </label>
                       <input
@@ -333,14 +324,14 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                         id="target_duration_seconds"
                         name="target_duration_seconds"
                         min="1"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                         placeholder="e.g., 30"
                       />
                     </div>
 
                     {/* Rest Time */}
                     <div>
-                      <label htmlFor="target_rest_seconds" className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor="target_rest_seconds" className="block text-sm font-medium text-gray-200 mb-1">
                         Rest (seconds)
                       </label>
                       <input
@@ -349,38 +340,25 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                         name="target_rest_seconds"
                         min="0"
                         defaultValue="60"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                       />
                     </div>
                   </div>
 
-                  {/* Notes */}
-                  <div>
-                    <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
-                      Notes
-                    </label>
-                    <input
-                      type="text"
-                      id="notes"
-                      name="notes"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Any specific instructions..."
-                    />
-                  </div>
 
                   {/* Form Actions */}
                   <div className="flex gap-2">
                     <button
                       type="submit"
                       disabled={navigation.state === "submitting"}
-                      className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-green-700 disabled:opacity-50 transition-colors"
+                      className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
                     >
                       {navigation.state === "submitting" ? "Adding..." : "Add Exercise"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
-                      className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-400 transition-colors"
+                      className="bg-white/10 text-gray-300 px-4 py-2 rounded-lg font-medium text-sm hover:bg-white/20 hover:text-white transition-all border border-white/20"
                     >
                       Cancel
                     </button>
@@ -390,7 +368,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
             )}
 
             {/* Exercise List */}
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-white/10">
               {exerciseSets.length === 0 ? (
                 <div className="p-8 text-center">
                   <div className="text-gray-400 mb-2">
@@ -398,12 +376,12 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                   </div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-1">No exercises added yet</h3>
-                  <p className="text-gray-600 mb-4">Add your first exercise to get started with this session.</p>
+                  <h3 className="text-lg font-medium text-gray-200 mb-1">No exercises added yet</h3>
+                  <p className="text-gray-400 mb-4">Add your first exercise to get started with this session.</p>
                   {!showAddForm && (
                     <button
                       onClick={() => setShowAddForm(true)}
-                      className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors"
+                      className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
                     >
                       Add Exercise
                     </button>
@@ -444,33 +422,33 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
 
   if (isEditing) {
     return (
-      <div className="p-4 bg-gray-50">
+      <div className="p-4 bg-white/5 border-t border-white/10">
         <Form method="post" className="space-y-4">
           <input type="hidden" name="intent" value="edit_exercise" />
           <input type="hidden" name="set_id" value={exerciseSet.id} />
           
           <div className="flex items-center gap-3 mb-4">
-            <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-medium">
+            <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
               {index + 1}
             </span>
-            <h3 className="font-semibold text-gray-900">Edit Exercise</h3>
+            <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Edit Exercise</h3>
           </div>
 
           <div className="ml-11 space-y-4">
             {/* Exercise Selection */}
             <div>
-              <label htmlFor="exercise_id" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="exercise_id" className="block text-sm font-medium text-gray-200 mb-1">
                 Exercise *
               </label>
               <select
                 id="exercise_id"
                 name="exercise_id"
                 defaultValue={exerciseSet.exercise_id}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
               >
-                <option value="">Select an exercise</option>
+                <option value="" className="bg-gray-800">Select an exercise</option>
                 {allExercises.map(exercise => (
-                  <option key={exercise.id} value={exercise.id}>
+                  <option key={exercise.id} value={exercise.id} className="bg-gray-800">
                     {exercise.name} ({exercise.category})
                   </option>
                 ))}
@@ -479,7 +457,7 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
 
             {/* Set Order */}
             <div>
-              <label htmlFor="set_order" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="set_order" className="block text-sm font-medium text-gray-200 mb-1">
                 Set Order *
               </label>
               <input
@@ -488,14 +466,14 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
                 name="set_order"
                 min="1"
                 defaultValue={exerciseSet.set_order}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
               />
             </div>
 
             {/* Target Values in a grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="target_reps" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="target_reps" className="block text-sm font-medium text-gray-200 mb-1">
                   Target Reps
                 </label>
                 <input
@@ -504,13 +482,13 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
                   name="target_reps"
                   min="1"
                   defaultValue={exerciseSet.target_reps || ""}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                   placeholder="e.g., 10"
                 />
               </div>
 
               <div>
-                <label htmlFor="target_duration_seconds" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="target_duration_seconds" className="block text-sm font-medium text-gray-200 mb-1">
                   Duration (seconds)
                 </label>
                 <input
@@ -519,13 +497,13 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
                   name="target_duration_seconds"
                   min="1"
                   defaultValue={exerciseSet.target_duration_seconds || ""}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                   placeholder="e.g., 30"
                 />
               </div>
 
               <div>
-                <label htmlFor="target_rest_seconds" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="target_rest_seconds" className="block text-sm font-medium text-gray-200 mb-1">
                   Rest (seconds)
                 </label>
                 <input
@@ -534,30 +512,16 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
                   name="target_rest_seconds"
                   min="0"
                   defaultValue={exerciseSet.target_rest_seconds || 60}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                 />
               </div>
             </div>
 
-            {/* Notes */}
-            <div>
-              <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
-                Notes
-              </label>
-              <input
-                type="text"
-                id="notes"
-                name="notes"
-                defaultValue={exerciseSet.notes || ""}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Any specific instructions..."
-              />
-            </div>
 
             {/* Error Message */}
             {actionData?.errors?.form && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                <p className="text-red-800 text-sm">{actionData.errors.form}</p>
+              <div className="bg-red-500/20 border border-red-400/30 rounded-lg p-3">
+                <p className="text-red-200 text-sm">{actionData.errors.form}</p>
               </div>
             )}
 
@@ -566,14 +530,14 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
               <button
                 type="submit"
                 disabled={navigation.state === "submitting"}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-green-700 disabled:opacity-50 transition-colors"
+                className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
               >
                 {navigation.state === "submitting" ? "Saving..." : "Save"}
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-400 transition-colors"
+                className="bg-white/10 text-gray-300 px-4 py-2 rounded-lg font-medium text-sm hover:bg-white/20 hover:text-white transition-all border border-white/20"
               >
                 Cancel
               </button>
@@ -589,12 +553,12 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-medium">
+            <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
               {index + 1}
             </span>
             <div>
-              <h3 className="font-semibold text-gray-900">{exerciseSet.exercise_name}</h3>
-              <p className="text-sm text-gray-600">{exerciseSet.category}</p>
+              <h3 className="font-semibold text-gray-200">{exerciseSet.exercise_name}</h3>
+              <p className="text-sm text-gray-400">{exerciseSet.category}</p>
             </div>
             {exerciseSet.completed && (
               <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
@@ -605,33 +569,30 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
               {exerciseSet.target_reps && (
                 <div>
-                  <span className="text-gray-500">Reps:</span>
-                  <span className="ml-1 font-medium">{exerciseSet.target_reps}</span>
+                  <span className="text-gray-400">Reps:</span>
+                  <span className="ml-1 font-medium text-gray-200">{exerciseSet.target_reps}</span>
                 </div>
               )}
               {exerciseSet.target_duration_seconds && (
                 <div>
-                  <span className="text-gray-500">Duration:</span>
-                  <span className="ml-1 font-medium">{exerciseSet.target_duration_seconds}s</span>
+                  <span className="text-gray-400">Duration:</span>
+                  <span className="ml-1 font-medium text-gray-200">{exerciseSet.target_duration_seconds}s</span>
                 </div>
               )}
               {exerciseSet.target_rest_seconds && (
                 <div>
-                  <span className="text-gray-500">Rest:</span>
-                  <span className="ml-1 font-medium">{exerciseSet.target_rest_seconds}s</span>
+                  <span className="text-gray-400">Rest:</span>
+                  <span className="ml-1 font-medium text-gray-200">{exerciseSet.target_rest_seconds}s</span>
                 </div>
               )}
               <div>
-                <span className="text-gray-500">Status:</span>
-                <span className={`ml-1 font-medium ${exerciseSet.completed ? 'text-green-600' : 'text-gray-600'}`}>
+                <span className="text-gray-400">Status:</span>
+                <span className={`ml-1 font-medium ${exerciseSet.completed ? 'text-green-300' : 'text-gray-300'}`}>
                   {exerciseSet.completed ? 'Complete' : 'Pending'}
                 </span>
               </div>
             </div>
             
-            {exerciseSet.notes && (
-              <p className="mt-2 text-sm text-gray-600">{exerciseSet.notes}</p>
-            )}
           </div>
         </div>
 
@@ -642,7 +603,7 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
               <input type="hidden" name="set_id" value={exerciseSet.id} />
               <button
                 type="submit"
-                className="p-2 hover:bg-green-50 rounded-lg transition-colors text-green-600"
+                className="p-2 hover:bg-green-500/20 rounded-lg transition-colors text-green-400 hover:text-green-300"
                 aria-label="Mark as complete"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -653,7 +614,7 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
           )}
           <button
             onClick={() => setIsEditing(true)}
-            className="p-2 hover:bg-blue-50 rounded-lg transition-colors text-blue-600"
+            className="p-2 hover:bg-indigo-500/20 rounded-lg transition-colors text-indigo-400 hover:text-indigo-300"
             aria-label="Edit exercise"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -662,7 +623,7 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
           </button>
           <button
             onClick={() => setShowDeleteConfirm(true)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
+            className="p-2 hover:bg-red-500/20 rounded-lg transition-colors text-red-400 hover:text-red-300"
             aria-label="Delete exercise"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -674,16 +635,16 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete Exercise</h3>
-            <p className="text-gray-600 mb-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="glass-card-light rounded-lg p-6 max-w-sm w-full mx-4 shadow-2xl">
+            <h3 className="text-lg font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent mb-2">Delete Exercise</h3>
+            <p className="text-gray-300 mb-4">
               Are you sure you want to remove "{exerciseSet.exercise_name}" from this session? This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 bg-white/10 text-gray-300 border border-white/20 rounded-lg hover:bg-white/20 hover:text-white transition-all"
               >
                 Cancel
               </button>
@@ -693,7 +654,7 @@ function ExerciseSetCard({ exerciseSet, index, sessionId, allExercises }: { exer
                 <button
                   type="submit"
                   disabled={navigation.state === "submitting"}
-                  className="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+                  className="w-full bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-lg hover:from-red-500 hover:to-red-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
                 >
                   {navigation.state === "submitting" ? "Deleting..." : "Delete"}
                 </button>

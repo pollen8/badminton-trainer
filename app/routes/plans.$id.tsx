@@ -173,15 +173,15 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
   }, [actionData?.success, navigation.state]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="glass-card-light border-b border-white/20">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <a 
                 href="/plans" 
-                className="mr-3 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="mr-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
                 aria-label="Back to plans"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -189,14 +189,14 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
                 </svg>
               </a>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">{plan.name}</h1>
-                <p className="text-sm text-gray-600">Week starting {formatDate(plan.week_start_date)}</p>
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">{plan.name}</h1>
+                <p className="text-sm text-gray-300">Week starting {formatDate(plan.week_start_date)}</p>
               </div>
             </div>
             <div className="flex gap-2">
               <a
                 href={`/plans/${plan.id}/edit`}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors"
+                className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
               >
                 Edit Plan
               </a>
@@ -206,18 +206,18 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
       </header>
 
       {/* Plan Info */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="glass-card border-b border-white/10">
         <div className="px-4 py-4">
           {plan.description && (
             <div className="mb-3">
-              <p className="text-gray-700">{plan.description}</p>
+              <p className="text-gray-300">{plan.description}</p>
             </div>
           )}
           <div className="flex flex-wrap gap-3">
-            <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-sm font-medium rounded-full">
+            <span className="inline-block px-3 py-1 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 text-sm font-medium rounded-full border border-indigo-400/30">
               {sessions.length} session{sessions.length !== 1 ? 's' : ''}
             </span>
-            <span className="inline-block px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full">
+            <span className="inline-block px-3 py-1 bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 text-sm font-medium rounded-full border border-green-400/30">
               {sessions.filter((s: any) => s.completed_at).length} completed
             </span>
           </div>
@@ -228,14 +228,14 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
       <main className="px-4 py-6">
         <div className="max-w-4xl mx-auto">
           {/* Sessions Section */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-            <div className="p-4 border-b border-gray-200">
+          <div className="glass-card-light rounded-lg shadow-xl">
+            <div className="p-4 border-b border-white/20">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Sessions</h2>
+                <h2 className="text-lg font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Sessions</h2>
                 {!showAddForm && (
                   <button
                     onClick={() => setShowAddForm(true)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors flex items-center gap-2"
+                    className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -248,50 +248,41 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
 
 
             {/* Session List */}
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-white/10">
               {sessions.length === 0 ? (
-                <div className="p-8 text-center">
-                  <div className="text-gray-400 mb-2">
-                    <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-1">No sessions added yet</h3>
-                  <p className="text-gray-600 mb-4">Add your first session to get started with this plan.</p>
-                  {!showAddForm && (
-                    <button
-                      onClick={() => setShowAddForm(true)}
-                      className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 transition-colors"
-                    >
-                      Add Session
-                    </button>
-                  )}
-                </div>
-              ) : (
                 <>
-                  {sessions.map((session: any, index: number) => (
-                    <PlanSessionCard 
-                      key={session.id} 
-                      session={session} 
-                      index={index}
-                      planId={plan.id}
-                    />
-                  ))}
+                  {!showAddForm && (
+                    <div className="p-8 text-center">
+                      <div className="text-gray-400 mb-2">
+                        <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <h3 className="text-lg font-medium text-gray-200 mb-1">No sessions added yet</h3>
+                      <p className="text-gray-400 mb-4">Add your first session to get started with this plan.</p>
+                      <button
+                        onClick={() => setShowAddForm(true)}
+                        className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
+                      >
+                        Add Session
+                      </button>
+                    </div>
+                  )}
                   {showAddForm && (
-                    <div className="p-4 bg-gray-50">
+                    <div className="p-4 bg-white/5 border-t border-white/10">
                       <Form method="post" className="space-y-4">
                         <input type="hidden" name="intent" value="add_session" />
                         
                         <div className="flex items-center gap-3 mb-4">
-                          <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-medium">
-                            {sessions.length + 1}
+                          <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
+                            1
                           </span>
-                          <h3 className="font-semibold text-gray-900">Add Session</h3>
+                          <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Add Session</h3>
                         </div>
 
                         {actionData?.errors?.form && (
-                          <div className="ml-11 bg-red-50 border border-red-200 rounded-lg p-3">
-                            <p className="text-red-800 text-sm">{actionData.errors.form}</p>
+                          <div className="ml-11 bg-red-500/20 border border-red-400/30 rounded-lg p-3">
+                            <p className="text-red-200 text-sm">{actionData.errors.form}</p>
                           </div>
                         )}
 
@@ -299,7 +290,7 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Session Name */}
                             <div>
-                              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                              <label htmlFor="name" className="block text-sm font-medium text-gray-200 mb-1">
                                 Session Name *
                               </label>
                               <input
@@ -307,8 +298,8 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
                                 id="name"
                                 name="name"
                                 list="session-names"
-                                className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                                  actionData?.errors?.name ? 'border-red-300' : 'border-gray-300'
+                                className={`w-full px-3 py-2 bg-white/10 border rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all ${
+                                  actionData?.errors?.name ? 'border-red-400/50' : 'border-white/20'
                                 }`}
                                 placeholder="e.g., Monday Plan"
                               />
@@ -332,13 +323,13 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
                                 <option value="Full Body" />
                               </datalist>
                               {actionData?.errors?.name && (
-                                <p className="mt-1 text-sm text-red-600">{actionData.errors.name}</p>
+                                <p className="mt-1 text-sm text-red-300">{actionData.errors.name}</p>
                               )}
                             </div>
 
                             {/* Scheduled Date */}
                             <div>
-                              <label htmlFor="scheduled_date" className="block text-sm font-medium text-gray-700 mb-1">
+                              <label htmlFor="scheduled_date" className="block text-sm font-medium text-gray-200 mb-1">
                                 Scheduled Date *
                               </label>
                               <input
@@ -346,26 +337,26 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
                                 id="scheduled_date"
                                 name="scheduled_date"
                                 defaultValue={getDefaultScheduledDate()}
-                                className={`w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                                  actionData?.errors?.scheduled_date ? 'border-red-300' : 'border-gray-300'
+                                className={`w-full px-3 py-2 bg-white/10 border rounded-lg text-sm text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all ${
+                                  actionData?.errors?.scheduled_date ? 'border-red-400/50' : 'border-white/20'
                                 }`}
                               />
                               {actionData?.errors?.scheduled_date && (
-                                <p className="mt-1 text-sm text-red-600">{actionData.errors.scheduled_date}</p>
+                                <p className="mt-1 text-sm text-red-300">{actionData.errors.scheduled_date}</p>
                               )}
                             </div>
                           </div>
 
                           {/* Notes */}
                           <div>
-                            <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="notes" className="block text-sm font-medium text-gray-200 mb-1">
                               Notes
                             </label>
                             <input
                               type="text"
                               id="notes"
                               name="notes"
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                              className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                               placeholder="Any specific notes for this session..."
                             />
                           </div>
@@ -375,14 +366,139 @@ export default function PlanDetails({ loaderData }: Route.ComponentProps) {
                             <button
                               type="submit"
                               disabled={navigation.state === "submitting"}
-                              className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-green-700 disabled:opacity-50 transition-colors"
+                              className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
                             >
                               {navigation.state === "submitting" ? "Adding..." : "Add Session"}
                             </button>
                             <button
                               type="button"
                               onClick={() => setShowAddForm(false)}
-                              className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-400 transition-colors"
+                              className="bg-white/10 text-gray-300 px-4 py-2 rounded-lg font-medium text-sm hover:bg-white/20 hover:text-white transition-all border border-white/20"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      </Form>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  {sessions.map((session: any, index: number) => (
+                    <PlanSessionCard 
+                      key={session.id} 
+                      session={session} 
+                      index={index}
+                      planId={plan.id}
+                    />
+                  ))}
+                  {showAddForm && (
+                    <div className="p-4 bg-white/5 border-t border-white/10">
+                      <Form method="post" className="space-y-4">
+                        <input type="hidden" name="intent" value="add_session" />
+                        
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
+                            {sessions.length + 1}
+                          </span>
+                          <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Add Session</h3>
+                        </div>
+
+                        {actionData?.errors?.form && (
+                          <div className="ml-11 bg-red-500/20 border border-red-400/30 rounded-lg p-3">
+                            <p className="text-red-200 text-sm">{actionData.errors.form}</p>
+                          </div>
+                        )}
+
+                        <div className="ml-11 space-y-4">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {/* Session Name */}
+                            <div>
+                              <label htmlFor="name" className="block text-sm font-medium text-gray-200 mb-1">
+                                Session Name *
+                              </label>
+                              <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                list="session-names"
+                                className={`w-full px-3 py-2 bg-white/10 border rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all ${
+                                  actionData?.errors?.name ? 'border-red-400/50' : 'border-white/20'
+                                }`}
+                                placeholder="e.g., Monday Plan"
+                              />
+                              <datalist id="session-names">
+                                <option value="Monday Plan" />
+                                <option value="Tuesday Training" />
+                                <option value="Wednesday Plan" />
+                                <option value="Thursday Training" />
+                                <option value="Friday Plan" />
+                                <option value="Saturday Session" />
+                                <option value="Sunday Session" />
+                                <option value="Morning Plan" />
+                                <option value="Evening Training" />
+                                <option value="Cardio Session" />
+                                <option value="Strength Training" />
+                                <option value="HIIT Plan" />
+                                <option value="Recovery Session" />
+                                <option value="Core Training" />
+                                <option value="Upper Body" />
+                                <option value="Lower Body" />
+                                <option value="Full Body" />
+                              </datalist>
+                              {actionData?.errors?.name && (
+                                <p className="mt-1 text-sm text-red-300">{actionData.errors.name}</p>
+                              )}
+                            </div>
+
+                            {/* Scheduled Date */}
+                            <div>
+                              <label htmlFor="scheduled_date" className="block text-sm font-medium text-gray-200 mb-1">
+                                Scheduled Date *
+                              </label>
+                              <input
+                                type="date"
+                                id="scheduled_date"
+                                name="scheduled_date"
+                                defaultValue={getDefaultScheduledDate()}
+                                className={`w-full px-3 py-2 bg-white/10 border rounded-lg text-sm text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all ${
+                                  actionData?.errors?.scheduled_date ? 'border-red-400/50' : 'border-white/20'
+                                }`}
+                              />
+                              {actionData?.errors?.scheduled_date && (
+                                <p className="mt-1 text-sm text-red-300">{actionData.errors.scheduled_date}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Notes */}
+                          <div>
+                            <label htmlFor="notes" className="block text-sm font-medium text-gray-200 mb-1">
+                              Notes
+                            </label>
+                            <input
+                              type="text"
+                              id="notes"
+                              name="notes"
+                              className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
+                              placeholder="Any specific notes for this session..."
+                            />
+                          </div>
+
+                          {/* Form Actions */}
+                          <div className="flex gap-2">
+                            <button
+                              type="submit"
+                              disabled={navigation.state === "submitting"}
+                              className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
+                            >
+                              {navigation.state === "submitting" ? "Adding..." : "Add Session"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowAddForm(false)}
+                              className="bg-white/10 text-gray-300 px-4 py-2 rounded-lg font-medium text-sm hover:bg-white/20 hover:text-white transition-all border border-white/20"
                             >
                               Cancel
                             </button>
@@ -440,10 +556,10 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
 
   const status = getSessionStatus(session);
   const statusColors = {
-    completed: 'bg-green-100 text-green-800',
-    today: 'bg-orange-100 text-orange-800',
-    upcoming: 'bg-blue-100 text-blue-800',
-    overdue: 'bg-red-100 text-red-800'
+    completed: 'bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 border border-green-400/30',
+    today: 'bg-gradient-to-r from-orange-500/20 to-orange-600/20 text-orange-200 border border-orange-400/30',
+    upcoming: 'bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 border border-indigo-400/30',
+    overdue: 'bg-gradient-to-r from-red-500/20 to-red-600/20 text-red-200 border border-red-400/30'
   };
 
   const statusLabels = {
@@ -455,23 +571,23 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
 
   if (isEditing) {
     return (
-      <div className="p-4 bg-gray-50">
+      <div className="p-4 bg-white/5 border-t border-white/10">
         <Form method="post" className="space-y-4">
           <input type="hidden" name="intent" value="edit_session" />
           <input type="hidden" name="session_id" value={session.id} />
           
           <div className="flex items-center gap-3 mb-4">
-            <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-medium">
+            <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
               {index + 1}
             </span>
-            <h3 className="font-semibold text-gray-900">Edit Session</h3>
+            <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Edit Session</h3>
           </div>
 
           <div className="ml-11 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Session Name */}
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="name" className="block text-sm font-medium text-gray-200 mb-1">
                   Session Name *
                 </label>
                 <input
@@ -479,13 +595,13 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
                   id="name"
                   name="name"
                   defaultValue={session.name}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                 />
               </div>
 
               {/* Scheduled Date */}
               <div>
-                <label htmlFor="scheduled_date" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="scheduled_date" className="block text-sm font-medium text-gray-200 mb-1">
                   Scheduled Date *
                 </label>
                 <input
@@ -493,14 +609,14 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
                   id="scheduled_date"
                   name="scheduled_date"
                   defaultValue={formatDateForInput(session.scheduled_date)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                 />
               </div>
             </div>
 
             {/* Notes */}
             <div>
-              <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="notes" className="block text-sm font-medium text-gray-200 mb-1">
                 Notes
               </label>
               <input
@@ -508,15 +624,15 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
                 id="notes"
                 name="notes"
                 defaultValue={session.notes || ""}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
                 placeholder="Any specific notes..."
               />
             </div>
 
             {/* Error Message */}
             {actionData?.errors?.form && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                <p className="text-red-800 text-sm">{actionData.errors.form}</p>
+              <div className="bg-red-500/20 border border-red-400/30 rounded-lg p-3">
+                <p className="text-red-200 text-sm">{actionData.errors.form}</p>
               </div>
             )}
 
@@ -525,14 +641,14 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
               <button
                 type="submit"
                 disabled={navigation.state === "submitting"}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-green-700 disabled:opacity-50 transition-colors"
+                className="bg-gradient-to-r from-green-600 to-green-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-green-500 hover:to-green-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
               >
                 {navigation.state === "submitting" ? "Saving..." : "Save"}
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-400 transition-colors"
+                className="bg-white/10 text-gray-300 px-4 py-2 rounded-lg font-medium text-sm hover:bg-white/20 hover:text-white transition-all border border-white/20"
               >
                 Cancel
               </button>
@@ -548,13 +664,13 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm font-medium">
+            <span className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 rounded-full flex items-center justify-center text-sm font-medium border border-indigo-400/30">
               {index + 1}
             </span>
             <div>
               <a 
                 href={`/workout-sessions/${session.id}`}
-                className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
+                className="font-semibold text-gray-200 hover:text-indigo-300 transition-colors"
               >
                 {session.name}
               </a>
@@ -562,11 +678,11 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
                 <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full ${statusColors[status as keyof typeof statusColors]}`}>
                   {statusLabels[status as keyof typeof statusLabels]}
                 </span>
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-gray-400">
                   {formatDate(session.scheduled_date)}
                 </span>
                 {session.completed_at && (
-                  <span className="text-sm text-green-600">
+                  <span className="text-sm text-green-300">
                     Completed {formatDate(session.completed_at)}
                   </span>
                 )}
@@ -576,7 +692,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
           
           {session.notes && (
             <div className="ml-11">
-              <p className="text-sm text-gray-600">{session.notes}</p>
+              <p className="text-sm text-gray-400">{session.notes}</p>
             </div>
           )}
         </div>
@@ -584,7 +700,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
         <div className="ml-3 flex items-center gap-1">
           <a
             href={`/workout-sessions/${session.id}`}
-            className="bg-blue-600 text-white px-3 py-1 rounded-lg font-medium text-xs hover:bg-blue-700 transition-colors"
+            className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-1 rounded-lg font-medium text-xs hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
           >
             View
           </a>
@@ -594,7 +710,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
               <input type="hidden" name="session_id" value={session.id} />
               <button
                 type="submit"
-                className="p-2 hover:bg-green-50 rounded-lg transition-colors text-green-600"
+                className="p-2 hover:bg-green-500/20 rounded-lg transition-colors text-green-400 hover:text-green-300"
                 aria-label="Mark as complete"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -605,7 +721,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
           )}
           <button
             onClick={() => setIsEditing(true)}
-            className="p-2 hover:bg-blue-50 rounded-lg transition-colors text-blue-600"
+            className="p-2 hover:bg-indigo-500/20 rounded-lg transition-colors text-indigo-400 hover:text-indigo-300"
             aria-label="Edit session"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -614,7 +730,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
           </button>
           <button
             onClick={() => setShowDeleteConfirm(true)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
+            className="p-2 hover:bg-red-500/20 rounded-lg transition-colors text-red-400 hover:text-red-300"
             aria-label="Delete session"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -626,16 +742,16 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete Session</h3>
-            <p className="text-gray-600 mb-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="glass-card-light rounded-lg p-6 max-w-sm w-full mx-4 shadow-2xl">
+            <h3 className="text-lg font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent mb-2">Delete Session</h3>
+            <p className="text-gray-300 mb-4">
               Are you sure you want to remove "{session.name}" from this plan? This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 bg-white/10 text-gray-300 border border-white/20 rounded-lg hover:bg-white/20 hover:text-white transition-all"
               >
                 Cancel
               </button>
@@ -645,7 +761,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
                 <button
                   type="submit"
                   disabled={navigation.state === "submitting"}
-                  className="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+                  className="w-full bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-lg hover:from-red-500 hover:to-red-600 disabled:opacity-50 transition-all shadow-lg hover:shadow-xl"
                 >
                   {navigation.state === "submitting" ? "Deleting..." : "Delete"}
                 </button>

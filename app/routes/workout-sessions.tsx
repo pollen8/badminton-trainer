@@ -86,8 +86,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
       const query = searchQuery.toLowerCase();
       return (
         session.name.toLowerCase().includes(query) ||
-        session.plan_name?.toLowerCase().includes(query) ||
-        session.notes?.toLowerCase().includes(query)
+        session.plan_name?.toLowerCase().includes(query)
       );
     });
 
@@ -141,16 +140,16 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="glass-card-light border-b border-white/20">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
                 {planId ? "Workout Sessions" : "All Sessions"}
               </h1>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-gray-300 mt-1">
                 {filteredSessions.length} session
                 {filteredSessions.length !== 1 ? "s" : ""} available
               </p>
@@ -159,14 +158,14 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
               {planId && (
                 <a
                   href="/workout-sessions"
-                  className="bg-gray-500 text-white px-3 py-2 rounded-lg font-medium text-sm hover:bg-gray-600 transition-colors"
+                  className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-3 py-2 rounded-lg font-medium text-sm hover:from-gray-500 hover:to-gray-600 transition-all shadow-lg"
                 >
                   View All
                 </a>
               )}
               <a
                 href={`/workout-sessions/new${planId ? `?plan_id=${planId}` : ""}`}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors flex items-center gap-2"
+                className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
               >
                 <svg
                   className="w-4 h-4"
@@ -189,74 +188,57 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      {/* Search Bar */}
-      <div className="bg-white border-b border-gray-200">
+      {/* Search Bar and Filters */}
+      <div className="glass-card border-b border-white/10">
         <div className="px-4 py-3">
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg
-                className="h-5 w-5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
+          <div className="flex flex-col md:flex-row gap-4">
+            {/* Status Filter - Half Width */}
+            <div className="flex-1 md:w-1/2">
+              <div className="flex gap-2 overflow-x-auto">
+                {statuses.map((status) => (
+                  <button
+                    key={status}
+                    onClick={() => handleStatusChange(status)}
+                    className={`px-3 py-3 rounded-full text-sm font-medium whitespace-nowrap transition-all flex-1 ${
+                      statusFilter === status
+                        ? 'bg-gradient-to-r from-indigo-500/30 to-slate-500/30 text-indigo-200 border-2 border-indigo-400/50 shadow-lg'
+                        : 'bg-white/10 text-gray-300 border-2 border-transparent hover:bg-white/20 hover:text-white'
+                    }`}
+                  >
+                    {formatStatus(status)}
+                  </button>
+                ))}
+              </div>
             </div>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg text-base placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Search sessions..."
-            />
-            {searchQuery && (
-              <button
-                onClick={clearSearch}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                aria-label="Clear search"
-              >
-                <svg
-                  className="h-5 w-5 text-gray-400 hover:text-gray-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* Status Filter */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="px-4 py-3">
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {statuses.map((status) => (
-              <button
-                key={status}
-                onClick={() => handleStatusChange(status)}
-                className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                  statusFilter === status
-                    ? "bg-blue-100 text-blue-700 border-2 border-blue-200"
-                    : "bg-gray-100 text-gray-700 border-2 border-transparent hover:bg-gray-200"
-                }`}
-              >
-                {formatStatus(status)}
-              </button>
-            ))}
+            {/* Search Bar - Half Width */}
+            <div className="flex-1 md:w-1/2">
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  className="block w-full pl-10 pr-10 py-3 bg-white/10 border border-white/20 rounded-lg text-base placeholder-gray-400 text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
+                  placeholder="Search sessions..."
+                />
+                {searchQuery && (
+                  <button
+                    onClick={clearSearch}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                    aria-label="Clear search"
+                  >
+                    <svg className="h-5 w-5 text-gray-400 hover:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -314,10 +296,10 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
                 </svg>
               )}
             </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-1">
+            <h3 className="text-lg font-medium text-gray-100 mb-1">
               {searchQuery ? "No search results" : "No workout sessions found"}
             </h3>
-            <p className="text-gray-600">
+            <p className="text-gray-300">
               {searchQuery
                 ? `No sessions match "${searchQuery}". Try a different search term.`
                 : "Create your first workout session to get started."}
@@ -325,7 +307,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
             {searchQuery && (
               <button
                 onClick={clearSearch}
-                className="mt-3 text-blue-600 hover:text-blue-700 font-medium"
+                className="mt-3 text-indigo-400 hover:text-indigo-300 font-medium"
               >
                 Clear search
               </button>
@@ -336,7 +318,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
         {/* Search results info */}
         {searchQuery && filteredSessions.length > 0 && (
           <div className="mb-4 px-1">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-300">
               Found {filteredSessions.length} session
               {filteredSessions.length !== 1 ? "s" : ""} matching "{searchQuery}
               "
@@ -352,7 +334,6 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
 }
 
 function WorkoutSessionCard({ session }: { session: any }) {
-  const [expanded, setExpanded] = useState(false);
   const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -393,10 +374,10 @@ function WorkoutSessionCard({ session }: { session: any }) {
 
   const status = getSessionStatus(session);
   const statusColors = {
-    completed: "bg-green-100 text-green-800",
-    today: "bg-orange-100 text-orange-800",
-    upcoming: "bg-blue-100 text-blue-800",
-    overdue: "bg-red-100 text-red-800",
+    completed: "bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 border border-green-400/30",
+    today: "bg-gradient-to-r from-orange-500/20 to-orange-600/20 text-orange-200 border border-orange-400/30",
+    upcoming: "bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 border border-indigo-400/30",
+    overdue: "bg-gradient-to-r from-red-500/20 to-red-600/20 text-red-200 border border-red-400/30",
   };
 
   const statusLabels = {
@@ -407,20 +388,23 @@ function WorkoutSessionCard({ session }: { session: any }) {
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+    <div className="glass-card-light rounded-lg shadow-xl hover:shadow-2xl transition-all duration-300">
       <a
         href={`/workout-sessions/${session.id}`}
-        className="block p-4 hover:bg-gray-50 transition-colors"
+        className="block p-4 hover:bg-white/5 transition-colors"
       >
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-semibold text-gray-900 text-lg">
+              <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all">
                 {session.name}
               </h3>
               {status === "completed" && (
                 <span className="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
               )}
+            </div>
+            <div className="text-sm text-gray-400 mb-2">
+              {formatDate(session.scheduled_date)}
             </div>
             <div className="flex flex-wrap gap-2 mb-2">
               <span
@@ -428,30 +412,14 @@ function WorkoutSessionCard({ session }: { session: any }) {
               >
                 {statusLabels[status as keyof typeof statusLabels]}
               </span>
-              <span className="inline-block px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
+              <span className="inline-block px-2 py-1 bg-white/10 text-gray-300 text-xs font-medium rounded-full border border-white/20">
                 {session.plan_name}
               </span>
               {session.exercise_count !== undefined && (
-                <span className="inline-block px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
+                <span className="inline-block px-2 py-1 bg-gradient-to-r from-purple-500/20 to-purple-600/20 text-purple-200 text-xs font-medium rounded-full border border-purple-400/30">
                   {session.exercise_count} exercise
                   {session.exercise_count !== 1 ? "s" : ""}
                 </span>
-              )}
-            </div>
-            <div className="text-sm text-gray-600 space-y-1">
-              <div className="flex justify-between">
-                <span>Scheduled:</span>
-                <span className="font-medium">
-                  {formatDate(session.scheduled_date)}
-                </span>
-              </div>
-              {session.completed_at && (
-                <div className="flex justify-between">
-                  <span>Completed:</span>
-                  <span className="font-medium">
-                    {formatDate(session.completed_at)}
-                  </span>
-                </div>
               )}
             </div>
           </div>
@@ -464,7 +432,7 @@ function WorkoutSessionCard({ session }: { session: any }) {
           {!session.completed_at && (
             <button
               onClick={handleToggleComplete}
-              className="p-2 hover:bg-green-50 rounded-lg transition-colors text-green-600"
+              className="p-2 hover:bg-green-500/20 rounded-lg transition-colors text-green-400 hover:text-green-300"
               aria-label="Mark as complete"
             >
               <svg
@@ -484,7 +452,7 @@ function WorkoutSessionCard({ session }: { session: any }) {
           )}
           <a
             href={`/workout-sessions/${session.id}/edit`}
-            className="p-2 hover:bg-blue-50 rounded-lg transition-colors text-blue-600"
+            className="p-2 hover:bg-indigo-500/20 rounded-lg transition-colors text-indigo-400 hover:text-indigo-300"
             aria-label="Edit session"
           >
             <svg
@@ -503,7 +471,7 @@ function WorkoutSessionCard({ session }: { session: any }) {
           </a>
           <button
             onClick={() => setShowDeleteConfirm(true)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
+            className="p-2 hover:bg-red-500/20 rounded-lg transition-colors text-red-400 hover:text-red-300"
             aria-label="Delete session"
           >
             <svg
@@ -520,75 +488,32 @@ function WorkoutSessionCard({ session }: { session: any }) {
               />
             </svg>
           </button>
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
-            aria-label={expanded ? "Collapse details" : "Expand details"}
-          >
-            <svg
-              className={`w-5 h-5 text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </button>
         </div>
       </div>
 
-      {expanded && (
-        <div className="px-4 pb-4">
-          <div className="pt-4 border-t border-gray-100 space-y-3">
-            {session.notes && (
-              <div>
-                <h4 className="font-medium text-gray-900 text-sm mb-1">
-                  Notes
-                </h4>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  {session.notes}
-                </p>
-              </div>
-            )}
-            <div>
-              <h4 className="font-medium text-gray-900 text-sm mb-2">
-                Quick Actions
-              </h4>
-              <div className="text-sm text-gray-600">
-                Exercise management is now available directly in the session details page.
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="glass-card rounded-lg p-6 max-w-sm w-full mx-4">
+            <h3 className="text-lg font-semibold text-gray-100 mb-2">
               Delete Session
             </h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-gray-300 mb-4">
               Are you sure you want to delete "{session.name}"? This will also
               delete all related exercise sets. This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-white/30 rounded-lg hover:bg-white/10 transition-colors text-gray-300"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={fetcher.state === "submitting"}
-                className="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+                className="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-lg hover:from-red-500 hover:to-red-600 disabled:opacity-50 transition-all shadow-lg"
               >
                 {fetcher.state === "submitting" ? "Deleting..." : "Delete"}
               </button>
@@ -649,7 +574,7 @@ function Pagination({
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-lg border border-white/30 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300"
         aria-label="Previous page"
       >
         <svg
@@ -675,10 +600,10 @@ function Pagination({
           disabled={page === "..."}
           className={`min-w-[44px] h-11 px-3 rounded-lg border font-medium transition-colors ${
             page === currentPage
-              ? "bg-blue-600 text-white border-blue-600"
+              ? "bg-gradient-to-r from-indigo-600 to-indigo-700 text-white border-indigo-500 shadow-lg"
               : page === "..."
-                ? "border-transparent cursor-default"
-                : "border-gray-300 hover:bg-gray-50"
+                ? "border-transparent cursor-default text-gray-400"
+                : "border-white/30 text-gray-300 hover:bg-white/10 hover:text-white"
           }`}
         >
           {page}
@@ -689,7 +614,7 @@ function Pagination({
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-lg border border-white/30 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300"
         aria-label="Next page"
       >
         <svg

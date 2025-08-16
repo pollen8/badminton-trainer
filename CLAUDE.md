@@ -57,3 +57,9 @@ npm run typecheck
 - SSR is enabled by default but can be disabled in `react-router.config.ts`
 - Error boundaries are configured in `root.tsx` with development-specific error details
 - The welcome page is a placeholder - the actual exercise tracking features need to be implemented
+
+## Coding
+
+- Create small shared components in app/components. These should wrap the use of tailwind.
+- Check in app/components to see if there is an existing component before trying to use one.
+- Avoid making large files. Anything over 300 lines should be refactored into smaller files.

@@ -87,20 +87,20 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="glass-card-light border-b border-white/20">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Exercises</h1>
-              <p className="text-sm text-gray-600 mt-1">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">Exercises</h1>
+              <p className="text-sm text-gray-300 mt-1">
                 {filteredExercises.length} exercise{filteredExercises.length !== 1 ? 's' : ''} available
               </p>
             </div>
             <a
               href="/exercises/new"
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors flex items-center gap-2"
+              className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -113,7 +113,7 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
       </header>
 
       {/* Search Bar */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="glass-card border-b border-white/10">
         <div className="px-4 py-3">
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -125,7 +125,7 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg text-base placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="block w-full pl-10 pr-10 py-3 bg-white/10 border border-white/20 rounded-lg text-base placeholder-gray-400 text-gray-100 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white/20 transition-all"
               placeholder="Search exercises..."
             />
             {searchQuery && (
@@ -134,7 +134,7 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
                 className="absolute inset-y-0 right-0 pr-3 flex items-center"
                 aria-label="Clear search"
               >
-                <svg className="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-5 w-5 text-gray-400 hover:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -144,7 +144,7 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
       </div>
 
       {/* Category Filter */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="glass-card border-b border-white/10">
         <div className="px-4 py-3">
           <div className="flex gap-2 overflow-x-auto pb-1">
             {categories.map(category => (
@@ -153,8 +153,8 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
                 onClick={() => handleCategoryChange(category)}
                 className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                   selectedCategory === category
-                    ? 'bg-blue-100 text-blue-700 border-2 border-blue-200'
-                    : 'bg-gray-100 text-gray-700 border-2 border-transparent hover:bg-gray-200'
+                    ? 'bg-gradient-to-r from-indigo-500/30 to-slate-500/30 text-indigo-200 border-2 border-indigo-400/50 shadow-lg'
+                    : 'bg-white/10 text-gray-300 border-2 border-transparent hover:bg-white/20 hover:text-white'
                 }`}
               >
                 {formatCategory(category)}
@@ -197,10 +197,10 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
                 </svg>
               )}
             </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-1">
+            <h3 className="text-lg font-medium text-gray-100 mb-1">
               {searchQuery ? 'No search results' : 'No exercises found'}
             </h3>
-            <p className="text-gray-600">
+            <p className="text-gray-300">
               {searchQuery 
                 ? `No exercises match "${searchQuery}". Try a different search term.`
                 : 'Try selecting a different category.'
@@ -209,7 +209,7 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
             {searchQuery && (
               <button
                 onClick={clearSearch}
-                className="mt-3 text-blue-600 hover:text-blue-700 font-medium"
+                className="mt-3 text-indigo-400 hover:text-indigo-300 font-medium"
               >
                 Clear search
               </button>
@@ -220,7 +220,7 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
         {/* Search results info */}
         {searchQuery && filteredExercises.length > 0 && (
           <div className="mb-4 px-1">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-300">
               Found {filteredExercises.length} exercise{filteredExercises.length !== 1 ? 's' : ''} matching "{searchQuery}"
               {selectedCategory !== 'all' && (
                 <span> in {formatCategory(selectedCategory)}</span>
@@ -247,28 +247,28 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+    <div className="glass-card-light rounded-lg shadow-xl hover:shadow-2xl transition-all duration-300">
       <div className="p-4">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <h3 className="font-semibold text-gray-900 text-lg">{exercise.name}</h3>
+            <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all">{exercise.name}</h3>
             <div className="mt-1">
-              <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
+              <span className="inline-block px-2 py-1 bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 text-xs font-medium rounded-full border border-indigo-400/30">
                 {exercise.category.split('_').map(word => 
                   word.charAt(0).toUpperCase() + word.slice(1)
                 ).join(' ')}
               </span>
             </div>
             {exercise.target_muscles && (
-              <p className="text-sm text-gray-600 mt-2">
-                <span className="font-medium">Targets:</span> {exercise.target_muscles}
+              <p className="text-sm text-gray-300 mt-2">
+                <span className="font-medium text-gray-200">Targets:</span> {exercise.target_muscles}
               </p>
             )}
           </div>
           <div className="ml-3 flex items-center gap-2">
             <a
               href={`/exercises/${exercise.id}/edit`}
-              className="p-2 hover:bg-blue-50 rounded-lg transition-colors text-blue-600"
+              className="p-2 hover:bg-indigo-500/20 rounded-lg transition-colors text-indigo-400 hover:text-indigo-300"
               aria-label="Edit exercise"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -277,7 +277,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
             </a>
             <button
               onClick={() => setShowDeleteConfirm(true)}
-              className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
+              className="p-2 hover:bg-red-500/20 rounded-lg transition-colors text-red-400 hover:text-red-300"
               aria-label="Delete exercise"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -286,11 +286,11 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
             </button>
             <button
               onClick={() => setExpanded(!expanded)}
-              className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
               aria-label={expanded ? "Collapse details" : "Expand details"}
             >
               <svg 
-                className={`w-5 h-5 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                className={`w-5 h-5 text-gray-400 hover:text-gray-300 transition-all ${expanded ? 'rotate-180' : ''}`}
                 fill="none" 
                 stroke="currentColor" 
                 viewBox="0 0 24 24"
@@ -302,17 +302,17 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
         </div>
 
         {expanded && (
-          <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
+          <div className="mt-4 pt-4 border-t border-white/20 space-y-3">
             {exercise.instructions && (
               <div>
-                <h4 className="font-medium text-gray-900 text-sm mb-1">Instructions</h4>
-                <p className="text-sm text-gray-700 leading-relaxed">{exercise.instructions}</p>
+                <h4 className="font-medium text-gray-200 text-sm mb-1">Instructions</h4>
+                <p className="text-sm text-gray-300 leading-relaxed">{exercise.instructions}</p>
               </div>
             )}
             {exercise.form_tips && (
               <div>
-                <h4 className="font-medium text-gray-900 text-sm mb-1">Form Tips</h4>
-                <p className="text-sm text-gray-600 leading-relaxed">{exercise.form_tips}</p>
+                <h4 className="font-medium text-gray-200 text-sm mb-1">Form Tips</h4>
+                <p className="text-sm text-gray-300 leading-relaxed">{exercise.form_tips}</p>
               </div>
             )}
           </div>
@@ -320,23 +320,23 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete Exercise</h3>
-              <p className="text-gray-600 mb-4">
+          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div className="glass-card rounded-lg p-6 max-w-sm w-full mx-4">
+              <h3 className="text-lg font-semibold text-gray-100 mb-2">Delete Exercise</h3>
+              <p className="text-gray-300 mb-4">
                 Are you sure you want to delete "{exercise.name}"? This action cannot be undone.
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowDeleteConfirm(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-4 py-2 border border-white/30 rounded-lg hover:bg-white/10 transition-colors text-gray-300"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDelete}
                   disabled={fetcher.state === "submitting"}
-                  className="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+                  className="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-lg hover:from-red-500 hover:to-red-600 disabled:opacity-50 transition-all shadow-lg"
                 >
                   {fetcher.state === "submitting" ? "Deleting..." : "Delete"}
                 </button>
@@ -382,7 +382,7 @@ function Pagination({
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-lg border border-white/30 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300"
         aria-label="Previous page"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -398,10 +398,10 @@ function Pagination({
           disabled={page === '...'}
           className={`min-w-[44px] h-11 px-3 rounded-lg border font-medium transition-colors ${
             page === currentPage
-              ? 'bg-blue-600 text-white border-blue-600'
+              ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white border-indigo-500 shadow-lg'
               : page === '...'
-              ? 'border-transparent cursor-default'
-              : 'border-gray-300 hover:bg-gray-50'
+              ? 'border-transparent cursor-default text-gray-400'
+              : 'border-white/30 text-gray-300 hover:bg-white/10 hover:text-white'
           }`}
         >
           {page}
@@ -412,7 +412,7 @@ function Pagination({
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="p-2 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-lg border border-white/30 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300"
         aria-label="Next page"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

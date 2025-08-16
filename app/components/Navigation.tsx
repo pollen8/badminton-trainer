@@ -2,7 +2,9 @@ import {
   SignedIn,
   SignedOut,
   SignInButton,
+  useAuth,
   UserButton,
+  useUser,
 } from "node_modules/@clerk/react-router/dist/client/ReactRouterClerkProvider";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -11,8 +13,17 @@ interface NavigationProps {
   currentPath?: string;
 }
 
+const useUserRole = () => {
+  const { user } = useUser();
+  const auth = useAuth();
+  return (
+    auth?.sessionClaims?.metadata?.role || user?.publicMetadata?.role || "guest"
+  );
+};
+
 export default function Navigation({ currentPath }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const userRole = useUserRole();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const navItems = [
@@ -48,11 +59,11 @@ export default function Navigation({ currentPath }: NavigationProps) {
   return (
     <>
       {/* Mobile Navigation */}
-      <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 md:hidden">
+      <nav className="glass-card-light border-b border-white/20 sticky top-0 z-50 md:hidden">
         <div className="px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <h1 className="text-lg font-bold text-gray-900">
+              <h1 className="text-lg font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent">
                 Exercise Tracker
               </h1>
               <SignedOut>
@@ -64,7 +75,7 @@ export default function Navigation({ currentPath }: NavigationProps) {
             </div>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Toggle navigation menu"
             >
               <svg
@@ -95,7 +106,7 @@ export default function Navigation({ currentPath }: NavigationProps) {
 
         {/* Mobile Menu */}
         {isOpen && (
-          <div className="border-t border-gray-200 bg-white">
+          <div className="border-t border-white/20 bg-gradient-to-b from-white/5 to-white/10 backdrop-blur-xl">
             <div className="px-4 py-2 space-y-1">
               {navItems.map((item) => (
                 <a
@@ -104,8 +115,8 @@ export default function Navigation({ currentPath }: NavigationProps) {
                   onClick={() => setIsOpen(false)}
                   className={`flex items-center px-3 py-3 rounded-lg text-base font-medium transition-colors ${
                     isActiveRoute(item.path)
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                      ? "bg-gradient-to-r from-indigo-500/20 to-slate-500/20 text-indigo-200 border border-indigo-400/30"
+                      : "text-gray-300 hover:text-white hover:bg-white/10"
                   }`}
                 >
                   <svg
@@ -124,44 +135,45 @@ export default function Navigation({ currentPath }: NavigationProps) {
                   {item.label}
                 </a>
               ))}
-              {dropdownItems.map((item) => (
-                <a
-                  key={item.path}
-                  href={item.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`flex items-center px-3 py-3 rounded-lg text-base font-medium transition-colors ${
-                    isActiveRoute(item.path)
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  }`}
-                >
-                  <svg
-                    className="w-5 h-5 mr-3"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+              {userRole === "admin" &&
+                dropdownItems.map((item) => (
+                  <a
+                    key={item.path}
+                    href={item.path}
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center px-3 py-3 rounded-lg text-base font-medium transition-colors ${
+                      isActiveRoute(item.path)
+                        ? "bg-gradient-to-r from-indigo-500/20 to-slate-500/20 text-indigo-200 border border-indigo-400/30"
+                        : "text-gray-300 hover:text-white hover:bg-white/10"
+                    }`}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d={item.icon}
-                    />
-                  </svg>
-                  {item.label}
-                </a>
-              ))}
+                    <svg
+                      className="w-5 h-5 mr-3"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d={item.icon}
+                      />
+                    </svg>
+                    {item.label}
+                  </a>
+                ))}
             </div>
           </div>
         )}
       </nav>
 
       {/* Desktop Navigation */}
-      <nav className="hidden md:block bg-white border-b border-gray-200 sticky top-0 z-50">
+      <nav className="hidden md:block glass-card-light border-b border-white/20 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center">
-              <h1 className="text-xl font-bold text-gray-900 mr-8">
+              <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent mr-8">
                 Exercise Tracker
               </h1>
               <SignedOut>
@@ -177,8 +189,8 @@ export default function Navigation({ currentPath }: NavigationProps) {
                     href={item.path}
                     className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       isActiveRoute(item.path)
-                        ? "bg-blue-100 text-blue-700"
-                        : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                        ? "bg-gradient-to-r from-indigo-500/20 to-slate-500/20 text-indigo-200 border border-indigo-400/30"
+                        : "text-gray-300 hover:text-white hover:bg-white/10"
                     }`}
                   >
                     <svg
@@ -200,75 +212,77 @@ export default function Navigation({ currentPath }: NavigationProps) {
               </div>
             </div>
 
-            {/* Dropdown Menu */}
-            <div className="relative">
-              <button
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex items-center px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-              >
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+            {/* Admin Dropdown Menu - Only show for admin users */}
+            {userRole === "admin" && (
+              <div className="relative">
+                <button
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  className="flex items-center px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-                More
-                <svg
-                  className="w-4 h-4 ml-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
+                  <svg
+                    className="w-4 h-4 mr-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  </svg>
+                  Admin
+                  <svg
+                    className="w-4 h-4 ml-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
 
-              {isDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-                  <div className="py-1">
-                    {dropdownItems.map((item) => (
-                      <a
-                        key={item.path}
-                        href={item.path}
-                        onClick={() => setIsDropdownOpen(false)}
-                        className={`flex items-center px-4 py-2 text-sm font-medium transition-colors ${
-                          isActiveRoute(item.path)
-                            ? "bg-blue-100 text-blue-700"
-                            : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                        }`}
-                      >
-                        <svg
-                          className="w-4 h-4 mr-2"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
+                {isDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-48 glass-card rounded-lg shadow-2xl border border-white/20 z-50">
+                    <div className="py-1">
+                      {dropdownItems.map((item) => (
+                        <a
+                          key={item.path}
+                          href={item.path}
+                          onClick={() => setIsDropdownOpen(false)}
+                          className={`flex items-center px-4 py-2 text-sm font-medium transition-colors ${
+                            isActiveRoute(item.path)
+                              ? "bg-gradient-to-r from-indigo-500/20 to-slate-500/20 text-indigo-200"
+                              : "text-gray-300 hover:text-white hover:bg-white/10"
+                          }`}
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d={item.icon}
-                          />
-                        </svg>
-                        {item.label}
-                      </a>
-                    ))}
+                          <svg
+                            className="w-4 h-4 mr-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d={item.icon}
+                            />
+                          </svg>
+                          {item.label}
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </nav>

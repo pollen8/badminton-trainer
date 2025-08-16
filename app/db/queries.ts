@@ -43,11 +43,11 @@ export const exerciseQueries = {
 // Plan queries
 export const planQueries = {
   getAll: () => {
-    return db().prepare('SELECT * FROM plans ORDER BY week_start_date DESC').all() as Workout[];
+    return db().prepare('SELECT * FROM plans ORDER BY week_start_date DESC').all() as Plan[];
   },
   
   getById: (id: number) => {
-    return db().prepare('SELECT * FROM plans WHERE id = ?').get(id) as Workout | undefined;
+    return db().prepare('SELECT * FROM plans WHERE id = ?').get(id) as Plan | undefined;
   },
   
   getWithSessionCount: () => {
@@ -98,7 +98,7 @@ export const sessionQueries = {
   },
 
   getByPlanId: (planId: number) => {
-    return db().prepare('SELECT * FROM workout_sessions WHERE plan_id = ? ORDER BY scheduled_date').all(workoutId) as WorkoutSession[];
+    return db().prepare('SELECT * FROM workout_sessions WHERE plan_id = ? ORDER BY scheduled_date').all(planId) as WorkoutSession[];
   },
   
   getById: (id: number) => {
@@ -125,10 +125,10 @@ export const sessionQueries = {
   
   create: (session: Omit<WorkoutSession, 'id' | 'created_at' | 'completed_at'>) => {
     const stmt = db().prepare(`
-      INSERT INTO workout_sessions (plan_id, name, scheduled_date, notes)
-      VALUES (?, ?, ?, ?)
+      INSERT INTO workout_sessions (plan_id, name, scheduled_date)
+      VALUES (?, ?, ?)
     `);
-    return stmt.run(session.plan_id, session.name, session.scheduled_date, session.notes);
+    return stmt.run(session.plan_id, session.name, session.scheduled_date);
   },
 
   update: (id: number, session: Partial<Omit<WorkoutSession, 'id' | 'created_at' | 'completed_at'>>) => {
@@ -138,7 +138,6 @@ export const sessionQueries = {
     if (session.plan_id !== undefined) { fields.push('plan_id = ?'); values.push(session.plan_id); }
     if (session.name !== undefined) { fields.push('name = ?'); values.push(session.name); }
     if (session.scheduled_date !== undefined) { fields.push('scheduled_date = ?'); values.push(session.scheduled_date); }
-    if (session.notes !== undefined) { fields.push('notes = ?'); values.push(session.notes); }
     
     values.push(id);
     
@@ -225,8 +224,8 @@ export const setQueries = {
   
   create: (set: Omit<ExerciseSet, 'id' | 'created_at' | 'completed'>) => {
     const stmt = db().prepare(`
-      INSERT INTO exercise_sets (session_id, exercise_id, set_order, target_reps, target_duration_seconds, target_rest_seconds, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO exercise_sets (session_id, exercise_id, set_order, target_reps, target_duration_seconds, target_rest_seconds)
+      VALUES (?, ?, ?, ?, ?, ?)
     `);
     return stmt.run(
       set.session_id,
@@ -234,8 +233,7 @@ export const setQueries = {
       set.set_order,
       set.target_reps,
       set.target_duration_seconds,
-      set.target_rest_seconds,
-      set.notes
+      set.target_rest_seconds
     );
   },
 
@@ -251,7 +249,6 @@ export const setQueries = {
     if (set.actual_reps !== undefined) { fields.push('actual_reps = ?'); values.push(set.actual_reps); }
     if (set.actual_duration_seconds !== undefined) { fields.push('actual_duration_seconds = ?'); values.push(set.actual_duration_seconds); }
     if (set.completed !== undefined) { fields.push('completed = ?'); values.push(set.completed); }
-    if (set.notes !== undefined) { fields.push('notes = ?'); values.push(set.notes); }
     
     values.push(id);
     
@@ -294,10 +291,10 @@ export const progressQueries = {
   
   create: (progress: Omit<ProgressLog, 'id' | 'created_at'>) => {
     const stmt = db().prepare(`
-      INSERT INTO progress_logs (exercise_id, date, metric_type, value, notes)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO progress_logs (exercise_id, date, metric_type, value)
+      VALUES (?, ?, ?, ?)
     `);
-    return stmt.run(progress.exercise_id, progress.date, progress.metric_type, progress.value, progress.notes);
+    return stmt.run(progress.exercise_id, progress.date, progress.metric_type, progress.value);
   }
 };
 
@@ -312,8 +309,7 @@ export const calendarQueries = {
         w.description,
         w.week_start_date as date,
         NULL as plan_name,
-        NULL as completed_at,
-        NULL as notes
+        NULL as completed_at
       FROM plans w
       WHERE w.week_start_date >= ? AND w.week_start_date <= ?
       
@@ -326,8 +322,7 @@ export const calendarQueries = {
         NULL as description,
         ws.scheduled_date as date,
         w.name as plan_name,
-        ws.completed_at,
-        ws.notes
+        ws.completed_at
       FROM workout_sessions ws
       JOIN plans w ON ws.plan_id = w.id
       WHERE ws.scheduled_date >= ? AND ws.scheduled_date <= ?

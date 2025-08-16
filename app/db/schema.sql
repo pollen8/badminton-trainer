@@ -1,7 +1,7 @@
 -- Exercise Tracker Database Schema
 
--- Workouts table (weekly plans)
-CREATE TABLE IF NOT EXISTS workouts (
+-- Plans table (weekly plans)
+CREATE TABLE IF NOT EXISTS plans (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   description TEXT,
@@ -24,13 +24,12 @@ CREATE TABLE IF NOT EXISTS exercises (
 -- Workout sessions (individual workout instances)
 CREATE TABLE IF NOT EXISTS workout_sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  workout_id INTEGER NOT NULL,
+  plan_id INTEGER NOT NULL,
   name TEXT NOT NULL,
   scheduled_date DATE NOT NULL,
   completed_at DATETIME,
-  notes TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (workout_id) REFERENCES workouts(id) ON DELETE CASCADE
+  FOREIGN KEY (plan_id) REFERENCES plans(id) ON DELETE CASCADE
 );
 
 -- Exercise sets within a workout session
@@ -45,7 +44,6 @@ CREATE TABLE IF NOT EXISTS exercise_sets (
   actual_reps INTEGER,
   actual_duration_seconds INTEGER,
   completed BOOLEAN DEFAULT FALSE,
-  notes TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (session_id) REFERENCES workout_sessions(id) ON DELETE CASCADE,
   FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE
@@ -58,14 +56,13 @@ CREATE TABLE IF NOT EXISTS progress_logs (
   date DATE NOT NULL,
   metric_type TEXT NOT NULL, -- 'reps', 'duration', 'weight', 'difficulty'
   value REAL NOT NULL,
-  notes TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE
 );
 
 -- Indexes for better performance
-CREATE INDEX IF NOT EXISTS idx_workouts_week_start ON workouts(week_start_date);
+CREATE INDEX IF NOT EXISTS idx_plans_week_start ON plans(week_start_date);
 CREATE INDEX IF NOT EXISTS idx_sessions_date ON workout_sessions(scheduled_date);
-CREATE INDEX IF NOT EXISTS idx_sessions_workout ON workout_sessions(workout_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_plan ON workout_sessions(plan_id);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON exercise_sets(session_id);
 CREATE INDEX IF NOT EXISTS idx_progress_exercise ON progress_logs(exercise_id, date);

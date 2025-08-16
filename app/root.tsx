@@ -7,7 +7,7 @@ import {
   ScrollRestoration,
   useLocation,
 } from "react-router";
-import { rootAuthLoader } from "@clerk/react-router/ssr.server";
+import { getAuth, rootAuthLoader } from "@clerk/react-router/ssr.server";
 
 import { ClerkProvider } from "@clerk/react-router";
 
@@ -16,7 +16,13 @@ import "./app.css";
 import Navigation from "./components/Navigation";
 
 export async function loader(args: Route.LoaderArgs) {
-  return rootAuthLoader(args);
+  // Use `getAuth()` to get the user's ID
+  const user = await getAuth(args);
+  const userRole = user?.sessionClaims?.metadata?.role;
+  console.log(userRole);
+
+  // Get the auth data from rootAuthLoader
+  return await rootAuthLoader(args);
 }
 
 export const links: Route.LinksFunction = () => [
@@ -52,13 +58,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App({ loaderData }: Route.ComponentProps) {
   const location = useLocation();
-
+  console.log("loader data", loaderData);
+  console.log(
+    "Clerk publishable key:",
+    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+  );
   return (
     <>
       <ClerkProvider loaderData={loaderData}>
         <Navigation currentPath={location.pathname} />
+        <Outlet />
       </ClerkProvider>
-      <Outlet />
     </>
   );
 }
