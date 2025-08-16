@@ -1,5 +1,19 @@
 // Database types
 
+export interface User {
+  id: number;
+  clerk_id: string;
+  name: string;
+  email: string;
+  age?: number;
+  weight_kg?: number;
+  height_cm?: number;
+  exercise_frequency_per_week?: number;
+  badminton_level?: 'beginner' | 'intermediate' | 'advanced' | 'professional';
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Plan {
   id: number;
   name: string;
@@ -58,6 +72,14 @@ export interface UserPlan {
   status: 'completed' | 'not_completed';
   created_at: string;
   updated_at: string;
+}
+
+export interface UserWeight {
+  id: number;
+  user_id: string;
+  weight_kg: number;
+  recorded_at: string;
+  notes?: string;
 }
 
 // Extended types with relationships

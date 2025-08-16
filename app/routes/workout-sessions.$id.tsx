@@ -476,9 +476,9 @@ function ExerciseSetCard({
 
   if (isEditing) {
     return (
-      <>
+      <div className="border-t border-white/10">
         {/* Show the original exercise card */}
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
@@ -496,7 +496,7 @@ function ExerciseSetCard({
         
         {/* Animated edit form below */}
         <div 
-          className="overflow-hidden bg-white/5 border-t border-white/10 transition-all duration-300 ease-out max-h-96 opacity-100"
+          className="overflow-hidden bg-white/5 transition-all duration-300 ease-out max-h-96 opacity-100"
           style={{
             animation: 'slideDown 0.3s ease-out'
           }}
@@ -625,7 +625,7 @@ function ExerciseSetCard({
         </Form>
           </div>
         </div>
-      </>
+      </div>
     );
   }
 

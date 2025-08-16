@@ -1,5 +1,20 @@
 -- Exercise Tracker Database Schema
 
+-- Users table (user health information)
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  clerk_id TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  age INTEGER,
+  weight_kg REAL,
+  height_cm REAL,
+  exercise_frequency_per_week INTEGER,
+  badminton_level TEXT CHECK (badminton_level IN ('beginner', 'intermediate', 'advanced', 'professional')),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Plans table (workout plans)
 CREATE TABLE IF NOT EXISTS plans (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -71,10 +86,22 @@ CREATE TABLE IF NOT EXISTS progress_logs (
   FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE
 );
 
+-- User weight tracking table
+CREATE TABLE IF NOT EXISTS user_weight (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  weight_kg REAL NOT NULL,
+  recorded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  notes TEXT
+);
+
 -- Indexes for better performance
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users(clerk_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_user ON user_plans(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_plan ON user_plans(plan_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_status ON user_plans(status);
 CREATE INDEX IF NOT EXISTS idx_sessions_plan ON workout_sessions(plan_id);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON exercise_sets(session_id);
 CREATE INDEX IF NOT EXISTS idx_progress_exercise ON progress_logs(exercise_id, date);
+CREATE INDEX IF NOT EXISTS idx_user_weight_user ON user_weight(user_id, recorded_at);

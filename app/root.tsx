@@ -14,6 +14,7 @@ import { ClerkProvider } from "@clerk/react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
 import Navigation from "./components/Navigation";
+import { UserSync } from "./components/UserSync";
 
 export async function loader(args: Route.LoaderArgs) {
   // Use `getAuth()` to get the user's ID
