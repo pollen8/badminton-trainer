@@ -5,9 +5,14 @@ interface CardProps {
   href?: string;
 }
 
-export function Card({ children, className = "", hover = true, href }: CardProps) {
-  const baseClasses = `glass-card-light rounded-lg shadow-xl ${hover ? 'hover:shadow-2xl transition-all duration-300' : ''}`;
-  
+export function Card({
+  children,
+  className = "",
+  hover = true,
+  href,
+}: CardProps) {
+  const baseClasses = `p-4 flex items-start justify-between glass-card-light rounded-lg shadow-xl ${hover ? "hover:shadow-2xl transition-all duration-300" : ""}`;
+
   if (href) {
     return (
       <a href={href} className={`block ${baseClasses} ${className}`}>
@@ -15,10 +20,6 @@ export function Card({ children, className = "", hover = true, href }: CardProps
       </a>
     );
   }
-  
-  return (
-    <div className={`${baseClasses} ${className}`}>
-      {children}
-    </div>
-  );
+
+  return <div className={`${baseClasses} ${className}`}>{children}</div>;
 }

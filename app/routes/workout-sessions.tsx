@@ -12,9 +12,10 @@ import {
   ActionButtons,
   EmptyState,
   ConfirmDialog,
-  SearchResults
+  SearchResults,
 } from "~/components/list";
 import { Pagination } from "~/components/Pagination";
+import { CardTitle } from "~/components/list/CardTitle";
 
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -41,7 +42,6 @@ export async function action({ request }: Route.ActionArgs) {
     }
   }
 
-
   return { error: "Invalid action" };
 }
 
@@ -57,19 +57,17 @@ const SESSIONS_PER_PAGE = 8;
 export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
   const { sessions, planId } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Filter sessions by search query
-  const filteredSessions = sessions
-    .filter((session: any) => {
-      if (!searchQuery.trim()) return true;
-      const query = searchQuery.toLowerCase();
-      return (
-        session.name.toLowerCase().includes(query) ||
-        session.plan_name?.toLowerCase().includes(query)
-      );
-    });
+  const filteredSessions = sessions.filter((session: any) => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      session.name.toLowerCase().includes(query) ||
+      session.plan_name?.toLowerCase().includes(query)
+    );
+  });
 
   // Remove status filter since sessions don't have completion status
   const statuses: string[] = [];
@@ -81,12 +79,6 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
     startIndex,
     startIndex + SESSIONS_PER_PAGE
   );
-
-  // Reset to page 1 when status or search changes
-  const handleStatusChange = (status: string) => {
-    setStatusFilter(status);
-    setCurrentPage(1);
-  };
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -107,7 +99,6 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
     return statusLabels[status] || status;
   };
 
-
   return (
     <div className="min-h-screen">
       <ListHeader
@@ -116,21 +107,22 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
         itemName="session"
         createUrl={`/workout-sessions/new${planId ? `?plan_id=${planId}` : ""}`}
         createLabel="New Session"
-        additionalActions={planId && (
-          <a
-            href="/workout-sessions"
-            className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-3 py-2 rounded-lg font-medium text-sm hover:from-gray-500 hover:to-gray-600 transition-all shadow-lg"
-          >
-            View All
-          </a>
-        )}
+        additionalActions={
+          planId && (
+            <a
+              href="/workout-sessions"
+              className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-3 py-2 rounded-lg font-medium text-sm hover:from-gray-500 hover:to-gray-600 transition-all shadow-lg"
+            >
+              View All
+            </a>
+          )
+        }
       />
 
       {/* Search and Filters with Special Two-Column Layout */}
       <div className="glass-card border-b border-white/10">
         <div className="px-4 py-3">
           <div className="flex flex-col md:flex-row gap-4">
-
             {/* Search Bar - Full Width */}
             <div className="flex-1">
               <div className="relative">
@@ -192,13 +184,19 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
                 <LuClock className="w-16 h-16 mx-auto" />
               )
             }
-            title={searchQuery ? "No search results" : "No workout sessions found"}
+            title={
+              searchQuery ? "No search results" : "No workout sessions found"
+            }
             message={
               searchQuery
                 ? `No sessions match "${searchQuery}". Try a different search term.`
                 : "Create your first workout session to get started."
             }
-            action={searchQuery ? { label: "Clear search", onClick: clearSearch } : undefined}
+            action={
+              searchQuery
+                ? { label: "Clear search", onClick: clearSearch }
+                : undefined
+            }
           />
         )}
       </main>
@@ -218,8 +216,6 @@ function WorkoutSessionCard({ session }: { session: any }) {
     setShowDeleteConfirm(false);
   };
 
-
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
@@ -228,45 +224,39 @@ function WorkoutSessionCard({ session }: { session: any }) {
     });
   };
 
-
   return (
     <Card>
-      <div className="p-4">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <a
-              href={`/workout-sessions/${session.id}`}
-              className="block hover:text-indigo-300 transition-colors"
-            >
-              <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all">
-                {session.name}
-              </h3>
-            </a>
-            <div className="text-sm text-gray-400 mb-2 mt-1">
-              {formatDate(session.created_at)}
-            </div>
-            <div className="flex flex-wrap gap-2 mb-2">
-              <StatusBadge variant="neutral">
-                <div className="flex items-center gap-1.5">
-                  <span className={`inline-block w-2 h-2 rounded-full ${session.plan_published ? 'bg-green-400' : 'bg-gray-500'}`}></span>
-                  {session.plan_name}
-                </div>
-              </StatusBadge>
-              {session.exercise_count !== undefined && (
-                <StatusBadge variant="purple">
-                  {session.exercise_count} exercise
-                  {session.exercise_count !== 1 ? "s" : ""}
-                </StatusBadge>
-              )}
-            </div>
-          </div>
-          <div className="ml-3 flex items-center gap-2">
-            <ActionButtons
-              editUrl={`/workout-sessions/${session.id}/edit`}
-              onDelete={() => setShowDeleteConfirm(true)}
-            />
-          </div>
+      <div className="flex-1">
+        <CardTitle
+          href={`/workout-sessions/${session.id}`}
+          label={session.name}
+        />
+
+        <div className="text-sm text-gray-400 mb-2 mt-1">
+          {formatDate(session.created_at)}
         </div>
+        <div className="flex flex-wrap gap-2 mb-2">
+          <StatusBadge variant="neutral">
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`inline-block w-2 h-2 rounded-full ${session.plan_published ? "bg-green-400" : "bg-gray-500"}`}
+              ></span>
+              {session.plan_name}
+            </div>
+          </StatusBadge>
+          {session.exercise_count !== undefined && (
+            <StatusBadge variant="purple">
+              {session.exercise_count} exercise
+              {session.exercise_count !== 1 ? "s" : ""}
+            </StatusBadge>
+          )}
+        </div>
+      </div>
+      <div className="ml-3 flex items-center gap-2">
+        <ActionButtons
+          editUrl={`/workout-sessions/${session.id}/edit`}
+          onDelete={() => setShowDeleteConfirm(true)}
+        />
       </div>
 
       <ConfirmDialog
@@ -282,4 +272,3 @@ function WorkoutSessionCard({ session }: { session: any }) {
     </Card>
   );
 }
-

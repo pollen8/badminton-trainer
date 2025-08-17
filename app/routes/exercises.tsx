@@ -42,7 +42,10 @@ export async function action({ request }: Route.ActionArgs) {
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Exercises - Exercise Tracker" },
-    { name: "description", content: "Browse all exercises in your workout library" },
+    {
+      name: "description",
+      content: "Browse all exercises in your workout library",
+    },
   ];
 }
 
@@ -51,13 +54,15 @@ const EXERCISES_PER_PAGE = 6;
 export default function Exercises({ loaderData }: Route.ComponentProps) {
   const { exercises } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Filter exercises by category and search query
   const filteredExercises = exercises
-    .filter(ex => selectedCategory === 'all' || ex.category === selectedCategory)
-    .filter(ex => {
+    .filter(
+      (ex) => selectedCategory === "all" || ex.category === selectedCategory
+    )
+    .filter((ex) => {
       if (!searchQuery.trim()) return true;
       const query = searchQuery.toLowerCase();
       return (
@@ -70,12 +75,15 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
     });
 
   // Get unique categories for filter
-  const categories = ['all', ...new Set(exercises.map(ex => ex.category))];
+  const categories = ["all", ...new Set(exercises.map((ex) => ex.category))];
 
   // Pagination logic
   const totalPages = Math.ceil(filteredExercises.length / EXERCISES_PER_PAGE);
   const startIndex = (currentPage - 1) * EXERCISES_PER_PAGE;
-  const currentExercises = filteredExercises.slice(startIndex, startIndex + EXERCISES_PER_PAGE);
+  const currentExercises = filteredExercises.slice(
+    startIndex,
+    startIndex + EXERCISES_PER_PAGE
+  );
 
   // Reset to page 1 when category or search changes
   const handleCategoryChange = (category: string) => {
@@ -89,14 +97,15 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
   };
 
   const clearSearch = () => {
-    setSearchQuery('');
+    setSearchQuery("");
     setCurrentPage(1);
   };
 
   const formatCategory = (category: string) => {
-    return category.split('_').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1)
-    ).join(' ');
+    return category
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
   };
 
   return (
@@ -132,7 +141,11 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
           searchQuery={searchQuery}
           count={filteredExercises.length}
           itemName="exercise"
-          filterName={selectedCategory !== 'all' ? formatCategory(selectedCategory) : undefined}
+          filterName={
+            selectedCategory !== "all"
+              ? formatCategory(selectedCategory)
+              : undefined
+          }
         />
 
         <div className="space-y-3">
@@ -160,16 +173,16 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
                 <LuZap className="w-16 h-16 mx-auto" />
               )
             }
-            title={searchQuery ? 'No search results' : 'No exercises found'}
+            title={searchQuery ? "No search results" : "No exercises found"}
             message={
               searchQuery
                 ? `No exercises match "${searchQuery}". Try a different search term.`
-                : 'Try selecting a different category.'
+                : "Try selecting a different category."
             }
             action={
               searchQuery
                 ? {
-                    label: 'Clear search',
+                    label: "Clear search",
                     onClick: clearSearch,
                   }
                 : undefined
@@ -185,7 +198,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
   const [expanded, setExpanded] = useState(false);
   const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  
+
   const handleDelete = () => {
     fetcher.submit(
       { intent: "delete", exerciseId: exercise.id.toString() },
@@ -195,67 +208,73 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
   };
 
   const formatCategory = (category: string) => {
-    return category.split('_').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1)
-    ).join(' ');
+    return category
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
   };
 
   return (
     <>
       <Card>
-        <div className="p-4">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all">
-                {exercise.name}
-              </h3>
-              <div className="mt-1">
-                <StatusBadge variant="info">
-                  {formatCategory(exercise.category)}
-                </StatusBadge>
-              </div>
-              {exercise.target_muscles && (
-                <p className="text-sm text-gray-300 mt-2">
-                  <span className="font-medium text-gray-200">Targets:</span> {exercise.target_muscles}
-                </p>
-              )}
-            </div>
-            <div className="ml-3 flex items-center gap-2">
-              <ActionButtons
-                editUrl={`/exercises/${exercise.id}/edit`}
-                onDelete={() => setShowDeleteConfirm(true)}
-                additionalActions={
-                  <button
-                    onClick={() => setExpanded(!expanded)}
-                    className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-                    aria-label={expanded ? "Collapse details" : "Expand details"}
-                  >
-                    <LuChevronDown 
-                      className={`w-5 h-5 text-gray-400 hover:text-gray-300 transition-all ${expanded ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                }
-              />
-            </div>
+        <div className="flex-1">
+          <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all">
+            {exercise.name}
+          </h3>
+          <div className="mt-1">
+            <StatusBadge variant="info">
+              {formatCategory(exercise.category)}
+            </StatusBadge>
           </div>
-
-          {expanded && (
-            <div className="mt-4 pt-4 border-t border-white/20 space-y-3">
-              {exercise.instructions && (
-                <div>
-                  <h4 className="font-medium text-gray-200 text-sm mb-1">Instructions</h4>
-                  <p className="text-sm text-gray-300 leading-relaxed">{exercise.instructions}</p>
-                </div>
-              )}
-              {exercise.form_tips && (
-                <div>
-                  <h4 className="font-medium text-gray-200 text-sm mb-1">Form Tips</h4>
-                  <p className="text-sm text-gray-300 leading-relaxed">{exercise.form_tips}</p>
-                </div>
-              )}
-            </div>
+          {exercise.target_muscles && (
+            <p className="text-sm text-gray-300 mt-2">
+              <span className="font-medium text-gray-200">Targets:</span>{" "}
+              {exercise.target_muscles}
+            </p>
           )}
         </div>
+        <div className="ml-3 flex items-center gap-2">
+          <ActionButtons
+            editUrl={`/exercises/${exercise.id}/edit`}
+            onDelete={() => setShowDeleteConfirm(true)}
+            additionalActions={
+              <button
+                onClick={() => setExpanded(!expanded)}
+                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                aria-label={expanded ? "Collapse details" : "Expand details"}
+              >
+                <LuChevronDown
+                  className={`w-5 h-5 text-gray-400 hover:text-gray-300 transition-all ${expanded ? "rotate-180" : ""}`}
+                />
+              </button>
+            }
+          />
+        </div>
+
+        {expanded && (
+          <div className="mt-4 pt-4 border-t border-white/20 space-y-3">
+            {exercise.instructions && (
+              <div>
+                <h4 className="font-medium text-gray-200 text-sm mb-1">
+                  Instructions
+                </h4>
+                <p className="text-sm text-gray-300 leading-relaxed">
+                  {exercise.instructions}
+                </p>
+              </div>
+            )}
+            {exercise.form_tips && (
+              <div>
+                <h4 className="font-medium text-gray-200 text-sm mb-1">
+                  Form Tips
+                </h4>
+                <p className="text-sm text-gray-300 leading-relaxed">
+                  {exercise.form_tips}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </Card>
 
       <ConfirmDialog
@@ -271,4 +290,3 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
     </>
   );
 }
-

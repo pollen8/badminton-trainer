@@ -47,7 +47,10 @@ export async function action({ request }: Route.ActionArgs) {
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Users - Exercise Tracker" },
-    { name: "description", content: "Manage users and their health information" },
+    {
+      name: "description",
+      content: "Manage users and their health information",
+    },
   ];
 }
 
@@ -56,13 +59,16 @@ const USERS_PER_PAGE = 10;
 export default function Users({ loaderData }: Route.ComponentProps) {
   const { users } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedLevel, setSelectedLevel] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Filter users by badminton level and search query
   const filteredUsers = users
-    .filter(user => selectedLevel === 'all' || user.badminton_level === selectedLevel)
-    .filter(user => {
+    .filter(
+      (user) =>
+        selectedLevel === "all" || user.badminton_level === selectedLevel
+    )
+    .filter((user) => {
       if (!searchQuery.trim()) return true;
       const query = searchQuery.toLowerCase();
       return (
@@ -73,12 +79,18 @@ export default function Users({ loaderData }: Route.ComponentProps) {
     });
 
   // Get unique badminton levels for filter
-  const levels = ['all', ...new Set(users.map(user => user.badminton_level).filter(Boolean))];
+  const levels = [
+    "all",
+    ...new Set(users.map((user) => user.badminton_level ?? "").filter(Boolean)),
+  ];
 
   // Pagination logic
   const totalPages = Math.ceil(filteredUsers.length / USERS_PER_PAGE);
   const startIndex = (currentPage - 1) * USERS_PER_PAGE;
-  const currentUsers = filteredUsers.slice(startIndex, startIndex + USERS_PER_PAGE);
+  const currentUsers = filteredUsers.slice(
+    startIndex,
+    startIndex + USERS_PER_PAGE
+  );
 
   // Reset to page 1 when level or search changes
   const handleLevelChange = (level: string) => {
@@ -92,22 +104,18 @@ export default function Users({ loaderData }: Route.ComponentProps) {
   };
 
   const clearSearch = () => {
-    setSearchQuery('');
+    setSearchQuery("");
     setCurrentPage(1);
   };
 
   const formatLevel = (level: string) => {
-    if (level === 'all') return 'All Levels';
+    if (level === "all") return "All Levels";
     return level.charAt(0).toUpperCase() + level.slice(1);
   };
 
   return (
     <div className="min-h-screen">
-      <ListHeader
-        title="Users"
-        count={filteredUsers.length}
-        itemName="user"
-      />
+      <ListHeader title="Users" count={filteredUsers.length} itemName="user" />
 
       <SearchBar
         value={searchQuery}
@@ -132,7 +140,9 @@ export default function Users({ loaderData }: Route.ComponentProps) {
           searchQuery={searchQuery}
           count={filteredUsers.length}
           itemName="user"
-          filterName={selectedLevel !== 'all' ? formatLevel(selectedLevel) : undefined}
+          filterName={
+            selectedLevel !== "all" ? formatLevel(selectedLevel) : undefined
+          }
         />
 
         <div className="space-y-3">
@@ -160,16 +170,16 @@ export default function Users({ loaderData }: Route.ComponentProps) {
                 <LuUsers className="w-16 h-16 mx-auto" />
               )
             }
-            title={searchQuery ? 'No search results' : 'No users found'}
+            title={searchQuery ? "No search results" : "No users found"}
             message={
               searchQuery
                 ? `No users match "${searchQuery}". Try a different search term.`
-                : 'No users have been added yet.'
+                : "No users have been added yet."
             }
             action={
               searchQuery
                 ? {
-                    label: 'Clear search',
+                    label: "Clear search",
                     onClick: clearSearch,
                   }
                 : undefined
@@ -185,7 +195,7 @@ function UserCard({ user }: { user: User }) {
   const fetcher = useFetcher();
   const revalidator = useRevalidator();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  
+
   const handleDelete = () => {
     fetcher.submit(
       { intent: "delete", userId: user.id.toString() },
@@ -201,7 +211,7 @@ function UserCard({ user }: { user: User }) {
   }, [fetcher.data?.success, fetcher.state, revalidator]);
 
   const formatLevel = (level?: string) => {
-    if (!level) return 'Not specified';
+    if (!level) return "Not specified";
     return level.charAt(0).toUpperCase() + level.slice(1);
   };
 
@@ -216,60 +226,64 @@ function UserCard({ user }: { user: User }) {
   return (
     <>
       <Card>
-        <div className="p-4">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg">
-                {user.name}
-              </h3>
-              <p className="text-sm text-gray-300 mt-1">{user.email}</p>
-              
-              <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                {user.age && (
-                  <div>
-                    <span className="text-gray-400">Age:</span>
-                    <span className="ml-1 font-medium text-gray-200">{user.age}</span>
-                  </div>
-                )}
-                {user.weight_kg && (
-                  <div>
-                    <span className="text-gray-400">Weight:</span>
-                    <span className="ml-1 font-medium text-gray-200">{user.weight_kg}kg</span>
-                  </div>
-                )}
-                {user.height_cm && (
-                  <div>
-                    <span className="text-gray-400">Height:</span>
-                    <span className="ml-1 font-medium text-gray-200">{user.height_cm}cm</span>
-                  </div>
-                )}
-                {bmi && (
-                  <div>
-                    <span className="text-gray-400">BMI:</span>
-                    <span className="ml-1 font-medium text-gray-200">{bmi}</span>
-                  </div>
-                )}
-                {user.exercise_frequency_per_week && (
-                  <div>
-                    <span className="text-gray-400">Exercise:</span>
-                    <span className="ml-1 font-medium text-gray-200">{user.exercise_frequency_per_week}x/week</span>
-                  </div>
-                )}
-              </div>
+        <div className="flex-1">
+          <h3 className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg">
+            {user.name}
+          </h3>
+          <p className="text-sm text-gray-300 mt-1">{user.email}</p>
 
-              <div className="mt-3">
-                <StatusBadge variant="info">
-                  Badminton: {formatLevel(user.badminton_level)}
-                </StatusBadge>
+          <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+            {user.age && (
+              <div>
+                <span className="text-gray-400">Age:</span>
+                <span className="ml-1 font-medium text-gray-200">
+                  {user.age}
+                </span>
               </div>
-            </div>
-            <div className="ml-3">
-              <ActionButtons
-                editUrl={`/users/${user.id}/edit`}
-                onDelete={() => setShowDeleteConfirm(true)}
-              />
-            </div>
+            )}
+            {user.weight_kg && (
+              <div>
+                <span className="text-gray-400">Weight:</span>
+                <span className="ml-1 font-medium text-gray-200">
+                  {user.weight_kg}kg
+                </span>
+              </div>
+            )}
+            {user.height_cm && (
+              <div>
+                <span className="text-gray-400">Height:</span>
+                <span className="ml-1 font-medium text-gray-200">
+                  {user.height_cm}cm
+                </span>
+              </div>
+            )}
+            {bmi && (
+              <div>
+                <span className="text-gray-400">BMI:</span>
+                <span className="ml-1 font-medium text-gray-200">{bmi}</span>
+              </div>
+            )}
+            {user.exercise_frequency_per_week && (
+              <div>
+                <span className="text-gray-400">Exercise:</span>
+                <span className="ml-1 font-medium text-gray-200">
+                  {user.exercise_frequency_per_week}x/week
+                </span>
+              </div>
+            )}
           </div>
+
+          <div className="mt-3">
+            <StatusBadge variant="info">
+              Badminton: {formatLevel(user.badminton_level)}
+            </StatusBadge>
+          </div>
+        </div>
+        <div className="ml-3">
+          <ActionButtons
+            editUrl={`/users/${user.id}/edit`}
+            onDelete={() => setShowDeleteConfirm(true)}
+          />
         </div>
       </Card>
 

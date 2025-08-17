@@ -1,20 +1,20 @@
 import type { Route } from "./+types/plans";
 import { planQueries } from "~/db/queries";
 import { useState } from "react";
-import { Form, useFetcher } from "react-router";
+import { useFetcher } from "react-router";
 import { LuSearch, LuCalendar } from "react-icons/lu";
-import { 
-  ListHeader, 
-  SearchBar, 
-  FilterButtons, 
-  Card, 
-  StatusBadge, 
-  ActionButtons, 
-  EmptyState, 
-  ConfirmDialog, 
-  SearchResults 
+import {
+  ListHeader,
+  SearchBar,
+  Card,
+  StatusBadge,
+  ActionButtons,
+  EmptyState,
+  ConfirmDialog,
+  SearchResults,
 } from "~/components/list";
 import { Pagination } from "~/components/Pagination";
+import { CardTitle } from "~/components/list/CardTitle";
 
 export function loader() {
   const plans = planQueries.getWithSessionCount();
@@ -50,7 +50,7 @@ const PLANS_PER_PAGE = 6;
 export default function Plans({ loaderData }: Route.ComponentProps) {
   const { plans } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Filter plans by search query
   const filteredPlans = plans
@@ -69,11 +69,13 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
       return dateB.getTime() - dateA.getTime();
     });
 
-
   // Pagination logic
   const totalPages = Math.ceil(filteredPlans.length / PLANS_PER_PAGE);
   const startIndex = (currentPage - 1) * PLANS_PER_PAGE;
-  const currentPlans = filteredPlans.slice(startIndex, startIndex + PLANS_PER_PAGE);
+  const currentPlans = filteredPlans.slice(
+    startIndex,
+    startIndex + PLANS_PER_PAGE
+  );
 
   // Reset to page 1 when search changes
 
@@ -83,44 +85,36 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
   };
 
   const clearSearch = () => {
-    setSearchQuery('');
+    setSearchQuery("");
     setCurrentPage(1);
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
   };
 
   return (
     <div className="min-h-screen">
-      <ListHeader 
-        title="Plans" 
-        count={filteredPlans.length} 
-        itemName="plan" 
-        createUrl="/plans/new" 
-        createLabel="New Plan" 
+      <ListHeader
+        title="Plans"
+        count={filteredPlans.length}
+        itemName="plan"
+        createUrl="/plans/new"
+        createLabel="New Plan"
       />
 
       <div className="glass-card border-b border-white/10">
         <div className="px-4 py-3">
-          <SearchBar 
-            value={searchQuery} 
-            onChange={handleSearchChange} 
-            onClear={clearSearch} 
-            placeholder="Search plans..." 
+          <SearchBar
+            value={searchQuery}
+            onChange={handleSearchChange}
+            onClear={clearSearch}
+            placeholder="Search plans..."
           />
         </div>
       </div>
 
       <main className="px-4 py-4">
-        <SearchResults 
-          searchQuery={searchQuery} 
-          count={filteredPlans.length} 
-          itemName="plan" 
+        <SearchResults
+          searchQuery={searchQuery}
+          count={filteredPlans.length}
+          itemName="plan"
         />
 
         <div className="space-y-3">
@@ -145,13 +139,17 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
                 <LuCalendar className="w-16 h-16 mx-auto" />
               )
             }
-            title={searchQuery ? 'No search results' : 'No plans found'}
+            title={searchQuery ? "No search results" : "No plans found"}
             message={
-              searchQuery 
+              searchQuery
                 ? `No plans match "${searchQuery}". Try a different search term.`
-                : 'Create your first plan to get started.'
+                : "Create your first plan to get started."
             }
-            action={searchQuery ? { label: 'Clear search', onClick: clearSearch } : undefined}
+            action={
+              searchQuery
+                ? { label: "Clear search", onClick: clearSearch }
+                : undefined
+            }
           />
         )}
       </main>
@@ -162,7 +160,7 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
 function PlanCard({ plan }: { plan: any }) {
   const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  
+
   const handleDelete = () => {
     fetcher.submit(
       { intent: "delete", planId: plan.id.toString() },
@@ -172,51 +170,40 @@ function PlanCard({ plan }: { plan: any }) {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
-
 
   return (
     <>
       <Card>
-        <div className="p-4">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <a 
-                  href={`/plans/${plan.id}`}
-                  className="font-semibold bg-gradient-to-r from-indigo-200 to-slate-200 bg-clip-text text-transparent text-lg hover:from-indigo-100 hover:to-slate-100 transition-all"
-                >
-                  {plan.name}
-                </a>
-              </div>
-              <div className="text-sm text-gray-300 mb-2">
-                Created {formatDate(plan.created_at)}
-              </div>
-              {plan.description && (
-                <div className="text-sm text-gray-400 mb-2">
-                  {plan.description}
-                </div>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <StatusBadge variant={plan.published ? "success" : "neutral"}>
-                  {plan.published ? "Published" : "Draft"}
-                </StatusBadge>
-                <StatusBadge variant="neutral">
-                  {plan.session_count} session{plan.session_count !== 1 ? 's' : ''}
-                </StatusBadge>
-              </div>
-            </div>
-            <ActionButtons 
-              onDelete={() => setShowDeleteConfirm(true)} 
-              className="ml-3"
-            />
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-1">
+            <CardTitle href={`/plans/${plan.id}`} label={plan.name} />
+          </div>
+          <div className="text-sm text-gray-300 mb-2">
+            Created {formatDate(plan.created_at)}
+          </div>
+          {plan.description && (
+            <div className="text-sm text-gray-400 mb-2">{plan.description}</div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge variant={plan.published ? "success" : "neutral"}>
+              {plan.published ? "Published" : "Draft"}
+            </StatusBadge>
+            <StatusBadge variant="neutral">
+              {plan.session_count} session
+              {plan.session_count !== 1 ? "s" : ""}
+            </StatusBadge>
           </div>
         </div>
+        <ActionButtons
+          onDelete={() => setShowDeleteConfirm(true)}
+          className="ml-3"
+        />
       </Card>
 
       <ConfirmDialog
@@ -231,4 +218,3 @@ function PlanCard({ plan }: { plan: any }) {
     </>
   );
 }
-
