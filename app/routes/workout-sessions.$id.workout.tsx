@@ -283,18 +283,18 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
         🐱
       </div>
       <div className="text-6xl mb-4">🎉</div>
-      <h2 className="text-3xl font-bold text-green-600 mb-2">Workout Complete!</h2>
-      <p className="text-lg text-gray-600 mb-6">Great job finishing your session!</p>
+      <h2 className="text-3xl font-bold text-green-300 mb-2">Workout Complete!</h2>
+      <p className="text-lg text-gray-300 mb-6">Great job finishing your session!</p>
       <div className="flex gap-4">
         <a
           href="/calendar"
-          className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+          className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105"
         >
           Back to Calendar
         </a>
         <a
           href="/workout-sessions"
-          className="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700 transition-colors"
+          className="bg-gray-700/50 hover:bg-gray-600/50 text-gray-200 px-6 py-3 rounded-xl font-medium transition-colors"
         >
           All Sessions
         </a>
@@ -304,7 +304,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
 
   if (showCompletion) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center">
         <DancingCat />
       </div>
     );
@@ -312,13 +312,13 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
 
   if (!currentExercise) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">No exercises found</h2>
-          <p className="text-gray-600 mb-6">This session doesn't have any exercises yet.</p>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center glass-card p-8">
+          <h2 className="text-2xl font-bold text-gray-200 mb-4">No exercises found</h2>
+          <p className="text-gray-400 mb-6">This session doesn't have any exercises yet.</p>
           <a
             href={`/workout-sessions/${params.id}/edit`}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+            className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105"
           >
             Add Exercises
           </a>
@@ -328,36 +328,36 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900">
       {/* Header with Progress */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <header className="glass-card-light border-b border-white/20 sticky top-0 z-10">
         <div className="px-4 py-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center">
               <a 
                 href="/calendar" 
-                className="mr-3 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="mr-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
                 aria-label="Back to calendar"
               >
                 <LuChevronLeft className="w-5 h-5" />
               </a>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">{session.name}</h1>
-                <p className="text-sm text-gray-600">{session.plan_name}</p>
+                <h1 className="text-xl font-bold text-gray-200">{session.name}</h1>
+                <p className="text-sm text-gray-400">{session.plan_name}</p>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-2xl font-bold text-blue-600">
+              <div className="text-2xl font-bold text-indigo-300">
                 {completedExercises + 1} / {totalExercises}
               </div>
-              <div className="text-xs text-gray-500">Exercises</div>
+              <div className="text-xs text-gray-400">Exercises</div>
             </div>
           </div>
           
           {/* Progress Bar */}
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="w-full bg-gray-700/30 rounded-full h-2">
             <div 
-              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              className="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 rounded-full transition-all duration-300"
               style={{ width: `${((completedExercises) / totalExercises) * 100}%` }}
             />
           </div>
@@ -371,13 +371,13 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
           {/* Rest Timer Overlay */}
           {isResting && (
             <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
-              <div className="bg-white rounded-2xl p-8 text-center shadow-2xl max-w-sm mx-4">
+              <div className="glass-card p-8 text-center shadow-2xl max-w-sm mx-4">
                 <div className="text-6xl mb-4">😴</div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">Rest Time</h3>
-                <div className="text-6xl font-bold text-orange-600 mb-4">
+                <h3 className="text-2xl font-bold text-gray-200 mb-2">Rest Time</h3>
+                <div className="text-6xl font-bold text-orange-300 mb-4">
                   {formatTime(restTimeLeft)}
                 </div>
-                <p className="text-gray-600 mb-6">Take a break before the next exercise</p>
+                <p className="text-gray-300 mb-6">Take a break before the next exercise</p>
                 <button
                   onClick={() => {
                     setIsResting(false);
@@ -387,7 +387,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
                     setActualReps("");
                     setActualDuration("");
                   }}
-                  className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                  className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105"
                 >
                   Skip Rest
                 </button>
@@ -395,15 +395,15 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
             </div>
           )}
           {/* Current Exercise Card */}
-          <div className="bg-white rounded-2xl shadow-lg p-8 mb-6">
+          <div className="glass-card p-8 mb-6">
             <div className="text-center mb-8">
-              <div className="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium mb-4">
+              <div className="inline-block bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-full text-sm font-medium mb-4">
                 Exercise {currentExerciseIndex + 1}
               </div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">{currentExercise.exercise_name}</h2>
+              <h2 className="text-3xl font-bold text-gray-200 mb-2">{currentExercise.exercise_name}</h2>
               <div className="text-lg text-gray-600 mb-6">
                 {currentExercise.category && (
-                  <span className="inline-block bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm mr-2">
+                  <span className="inline-block bg-gray-700/30 text-gray-300 px-3 py-1 rounded-full text-sm mr-2">
                     {currentExercise.category}
                   </span>
                 )}
@@ -415,43 +415,43 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
               {/* Target Info */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
                 {currentExercise.target_reps && (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <div className="text-2xl font-bold text-green-600">{currentExercise.target_reps}</div>
-                    <div className="text-sm text-green-700">Target Reps</div>
+                  <div className="bg-green-500/10 border border-green-400/30 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-green-300">{currentExercise.target_reps}</div>
+                    <div className="text-sm text-green-400">Target Reps</div>
                   </div>
                 )}
                 {currentExercise.target_duration_seconds && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div className="text-2xl font-bold text-blue-600">{currentExercise.target_duration_seconds}s</div>
-                    <div className="text-sm text-blue-700">Duration</div>
+                  <div className="bg-blue-500/10 border border-blue-400/30 rounded-lg p-4">
+                    <div className="text-2xl font-bold text-blue-300">{currentExercise.target_duration_seconds}s</div>
+                    <div className="text-sm text-blue-400">Duration</div>
                   </div>
                 )}
               </div>
 
               {/* Instructions */}
               {currentExercise.instructions && (
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-2">Instructions:</h3>
-                  <p className="text-gray-700">{currentExercise.instructions}</p>
+                <div className="bg-gray-800/30 border border-gray-600/30 rounded-lg p-4">
+                  <h3 className="font-semibold text-gray-200 mb-2">Instructions:</h3>
+                  <p className="text-gray-300">{currentExercise.instructions}</p>
                 </div>
               )}
 
               {/* Form Tips */}
               {currentExercise.form_tips && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-2">💡 Form Tips:</h3>
-                  <p className="text-gray-700">{currentExercise.form_tips}</p>
+                <div className="bg-yellow-500/10 border border-yellow-400/30 rounded-lg p-4">
+                  <h3 className="font-semibold text-gray-200 mb-2">💡 Form Tips:</h3>
+                  <p className="text-gray-300">{currentExercise.form_tips}</p>
                 </div>
               )}
 
               {/* Actual Performance Inputs */}
               {exerciseStarted && (
                 <div className="border-t pt-6">
-                  <h3 className="font-semibold text-gray-900 mb-4">Record Your Performance:</h3>
+                  <h3 className="font-semibold text-gray-200 mb-4">Record Your Performance:</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {currentExercise.target_reps && (
                       <div>
-                        <label htmlFor="actual_reps" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="actual_reps" className="block text-sm font-medium text-gray-300 mb-2">
                           Actual Reps
                         </label>
                         <input
@@ -459,14 +459,14 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
                           id="actual_reps"
                           value={actualReps}
                           onChange={(e) => setActualReps(e.target.value)}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full px-4 py-3 bg-gray-800/30 border border-gray-600/30 rounded-lg text-base text-gray-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                           placeholder={currentExercise.target_reps?.toString()}
                         />
                       </div>
                     )}
                     {currentExercise.target_duration_seconds && (
                       <div>
-                        <label htmlFor="actual_duration" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="actual_duration" className="block text-sm font-medium text-gray-300 mb-2">
                           Actual Duration (seconds)
                         </label>
                         <input
@@ -474,7 +474,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
                           id="actual_duration"
                           value={actualDuration}
                           onChange={(e) => setActualDuration(e.target.value)}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full px-4 py-3 bg-gray-800/30 border border-gray-600/30 rounded-lg text-base text-gray-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                           placeholder={currentExercise.target_duration_seconds?.toString()}
                         />
                       </div>
@@ -488,11 +488,11 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
           {/* Exercise Duration Timer Display */}
           {isDuringExercise && (
             <div className="text-center mb-6">
-              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6">
-                <div className="text-5xl font-bold text-blue-600 mb-2">
+              <div className="bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6">
+                <div className="text-5xl font-bold text-blue-300 mb-2">
                   {formatTime(exerciseTimeLeft)}
                 </div>
-                <div className="text-sm text-blue-700 mb-4">Time Remaining</div>
+                <div className="text-sm text-blue-400 mb-4">Time Remaining</div>
                 <button
                   onClick={() => {
                     setExerciseTimeLeft(0);
@@ -503,7 +503,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
                       setActualDuration(timeCompleted.toString());
                     }
                   }}
-                  className="bg-gray-600 text-white px-6 py-2 rounded-lg font-medium text-sm hover:bg-gray-700 transition-colors"
+                  className="bg-gray-700/50 hover:bg-gray-600/50 text-gray-200 px-6 py-2 rounded-xl font-medium text-sm transition-colors"
                 >
                   Skip Timer
                 </button>
@@ -516,7 +516,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
             {!exerciseStarted ? (
               <button
                 onClick={handleStart}
-                className="bg-blue-600 text-white px-12 py-4 rounded-2xl font-bold text-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 transition-all transform hover:scale-105"
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-12 py-4 rounded-2xl font-bold text-xl focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 transition-all transform hover:scale-105"
               >
                 🚀 Start Exercise
               </button>
@@ -524,7 +524,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
               <button
                 onClick={handleDone}
                 disabled={navigation.state === "submitting"}
-                className="bg-green-600 text-white px-12 py-4 rounded-2xl font-bold text-xl hover:bg-green-700 focus:ring-4 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:scale-105"
+                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white px-12 py-4 rounded-2xl font-bold text-xl focus:ring-4 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:scale-105"
               >
                 {navigation.state === "submitting" ? (
                   <span className="flex items-center justify-center">
@@ -542,8 +542,8 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
 
 
           {actionData?.error && (
-            <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
-              <p className="text-red-800 text-center">{actionData.error}</p>
+            <div className="mt-4 bg-red-500/10 border border-red-400/30 rounded-lg p-4">
+              <p className="text-red-300 text-center">{actionData.error}</p>
             </div>
           )}
         </div>
@@ -553,11 +553,11 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
       </main>
 
       {/* Fixed Mobile Action Button */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 p-4 glass-card-light border-t border-white/20 md:hidden">
         {!exerciseStarted ? (
           <button
             onClick={handleStart}
-            className="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold text-xl hover:bg-blue-700 focus:ring-4 focus:ring-blue-500 focus:ring-offset-2 transition-all"
+            className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white py-4 rounded-2xl font-bold text-xl focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 transition-all"
           >
             🚀 Start Exercise
           </button>
@@ -565,7 +565,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
           <button
             onClick={handleDone}
             disabled={navigation.state === "submitting"}
-            className="w-full bg-green-600 text-white py-4 rounded-2xl font-bold text-xl hover:bg-green-700 focus:ring-4 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white py-4 rounded-2xl font-bold text-xl focus:ring-4 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
             {navigation.state === "submitting" ? (
               <span className="flex items-center justify-center">
@@ -581,11 +581,11 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
         ) : (
           /* Timer display on mobile */
           <div className="text-center">
-            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-2">
-              <div className="text-4xl font-bold text-blue-600 mb-2">
+            <div className="bg-blue-500/10 border border-blue-400/30 rounded-2xl p-4 mb-2">
+              <div className="text-4xl font-bold text-blue-300 mb-2">
                 {formatTime(exerciseTimeLeft)}
               </div>
-              <div className="text-xs text-blue-700 mb-3">Time Remaining</div>
+              <div className="text-xs text-blue-400 mb-3">Time Remaining</div>
               <button
                 onClick={() => {
                   setExerciseTimeLeft(0);
@@ -596,7 +596,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
                     setActualDuration(timeCompleted.toString());
                   }
                 }}
-                className="bg-gray-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-gray-700 transition-colors"
+                className="bg-gray-700/50 hover:bg-gray-600/50 text-gray-200 px-4 py-2 rounded-xl font-medium text-sm transition-colors"
               >
                 Skip Timer
               </button>

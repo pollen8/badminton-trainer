@@ -4,7 +4,7 @@ interface SubmitButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement
   children: React.ReactNode;
   isSubmitting?: boolean;
   loadingText?: string;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'gradient';
   className?: string;
 }
 
@@ -21,7 +21,8 @@ export function SubmitButton({
   
   const variantClasses = {
     primary: "bg-gradient-to-r from-indigo-600 to-indigo-700 text-white hover:from-indigo-500 hover:to-indigo-600 focus:ring-indigo-500 shadow-lg hover:shadow-xl",
-    secondary: "bg-white/10 text-gray-300 border border-white/20 hover:bg-white/20 hover:text-white focus:ring-white/20"
+    secondary: "bg-white/10 text-gray-300 border border-white/20 hover:bg-white/20 hover:text-white focus:ring-white/20",
+    gradient: "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold rounded-xl hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 active:scale-95 transition-all duration-300"
   };
 
   const isDisabled = disabled || isSubmitting;

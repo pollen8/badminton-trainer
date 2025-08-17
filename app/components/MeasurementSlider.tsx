@@ -51,9 +51,9 @@ export function MeasurementSlider({ value, onChange, type, className = "" }: Mea
   const config = getDisplayConfig();
 
   return (
-    <div className={`space-y-8 ${className}`}>
+    <div className={`space-y-12 ${className}`}>
       {/* Unit Toggle */}
-      <div className="flex justify-center">
+      <div className="flex justify-center pt-8">
         <div className="relative inline-flex items-center bg-gray-800/50 rounded-xl border border-gray-600/30 overflow-hidden">
           {/* Sliding background */}
           <div 
@@ -89,17 +89,15 @@ export function MeasurementSlider({ value, onChange, type, className = "" }: Mea
 
       {/* Value Display */}
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-32 h-32 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border-2 border-indigo-400/30 mb-4">
-          <div className="text-center">
-            <div className="text-3xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 bg-clip-text text-transparent">
-              {type === "height" && !useMetric 
-                ? `${Math.floor(config.displayValue / 12)}'${Math.round(config.displayValue % 12)}"` 
-                : Math.round(config.displayValue * 10) / 10
-              }
-            </div>
-            <div className="text-sm text-gray-400 mt-1">
-              {type === "height" && !useMetric ? "" : config.unit}
-            </div>
+        <div className="mb-8">
+          <div className="text-6xl font-bold bg-gradient-to-r from-indigo-100 to-purple-100 bg-clip-text text-transparent mb-2">
+            {type === "height" && !useMetric 
+              ? `${Math.floor(config.displayValue / 12)}'${Math.round(config.displayValue % 12)}"` 
+              : Math.round(config.displayValue * 10) / 10
+            }
+          </div>
+          <div className="text-lg text-gray-300 font-medium">
+            {type === "height" && !useMetric ? "" : config.unit}
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import type { Route } from "./+types/onboarding.plan-selection";
-import { userQueries, planQueries } from "~/db/queries";
+import { userQueries, planQueries, userPlanQueries } from "~/db/queries";
 import { Form, redirect, useActionData } from "react-router";
 import { useUser } from "@clerk/react-router";
 import { LuCheck, LuClock, LuTarget } from "react-icons/lu";
@@ -26,11 +26,20 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    // Update user's current plan
+    // Update user's current plan and create user_plans entry
     const user = userQueries.getByClerkId(clerkId);
     if (user) {
+      // Update user's current plan
       userQueries.update(user.id, {
         current_plan_id: parseInt(planId)
+      });
+
+      // Create entry in user_plans table
+      userPlanQueries.create({
+        user_id: clerkId,
+        plan_id: parseInt(planId),
+        start_date: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+        status: 'not_completed'
       });
     }
 

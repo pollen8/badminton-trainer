@@ -4,7 +4,7 @@ import { Form, redirect, useActionData, useNavigation } from "react-router";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useUser } from "@clerk/react-router";
 import { FormContainer, InputGroup, Input, Select, Option, FormError, SubmitButton } from "~/components/form";
-import { LuUser, LuActivity, LuTrendingUp, LuUsers, LuUserCheck } from "react-icons/lu";
+import { LuUser, LuActivity, LuTrendingUp, LuUsers, LuUserCheck, LuPlay, LuTarget, LuZap, LuTrophy } from "react-icons/lu";
 import { MeasurementSlider } from "~/components/MeasurementSlider";
 
 export function meta({}: Route.MetaArgs) {
@@ -104,13 +104,16 @@ export default function Onboarding() {
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0);
   const [weight, setWeight] = useState(70);
   const [height, setHeight] = useState(170);
   const [gender, setGender] = useState("");
   const [age, setAge] = useState(25);
   const [isDragging, setIsDragging] = useState(false);
   const [buttonPressed, setButtonPressed] = useState<'plus' | 'minus' | null>(null);
+  const [currentBenefit, setCurrentBenefit] = useState(0);
+  const [badmintonLevel, setBadmintonLevel] = useState("beginner");
+  const [exerciseFrequency, setExerciseFrequency] = useState(3);
   const wheelRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -267,6 +270,44 @@ export default function Onboarding() {
     };
   }, []);
 
+  const benefits = [
+    {
+      title: "Smart Recommendations",
+      description: "Get exercise plans tailored to your fitness level",
+      icon: LuTrendingUp,
+      color: "from-green-500/20 to-emerald-600/20",
+      iconColor: "text-green-300",
+      borderColor: "border-green-400/20"
+    },
+    {
+      title: "Perfect Tracking",
+      description: "Monitor progress with metrics that matter to you",
+      icon: LuActivity,
+      color: "from-blue-500/20 to-indigo-600/20",
+      iconColor: "text-blue-300",
+      borderColor: "border-blue-400/20"
+    },
+    {
+      title: "Personalized Goals",
+      description: "Set targets that align with your lifestyle",
+      icon: LuUsers,
+      color: "from-purple-500/20 to-pink-600/20",
+      iconColor: "text-purple-300",
+      borderColor: "border-purple-400/20"
+    }
+  ];
+
+  // Auto-cycle through benefits
+  useEffect(() => {
+    if (currentStep === 0) {
+      const interval = setInterval(() => {
+        setCurrentBenefit(prev => (prev + 1) % benefits.length);
+      }, 3000);
+      
+      return () => clearInterval(interval);
+    }
+  }, [currentStep, benefits.length]);
+
   const getAgeCategory = (age: number) => {
     if (age < 18) {
       return {
@@ -316,6 +357,12 @@ export default function Onboarding() {
 
   const steps = [
     {
+      id: 0,
+      title: "Welcome",
+      icon: LuUser,
+      description: "Let's get started"
+    },
+    {
       id: 1,
       title: "Personal Information",
       icon: LuUser,
@@ -329,26 +376,32 @@ export default function Onboarding() {
     },
     {
       id: 3,
-      title: "Weight",
-      icon: LuActivity,
-      description: "Your current weight"
-    },
-    {
-      id: 4,
       title: "Height",
       icon: LuActivity,
       description: "Your height measurement"
     },
     {
+      id: 4,
+      title: "Weight",
+      icon: LuActivity,
+      description: "Your current weight"
+    },
+    {
       id: 5,
-      title: "Experience Level",
+      title: "Badminton Level",
       icon: LuTrendingUp,
-      description: "Your exercise and badminton experience"
+      description: "Your badminton experience"
+    },
+    {
+      id: 6,
+      title: "Exercise Frequency",
+      icon: LuActivity,
+      description: "How often do you exercise"
     }
   ];
 
-  const nextStep = () => setCurrentStep(prev => Math.min(prev + 1, 5));
-  const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
+  const nextStep = () => setCurrentStep(prev => Math.min(prev + 1, 6));
+  const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 0));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900">
@@ -359,6 +412,75 @@ export default function Onboarding() {
         <div className="max-w-2xl mx-auto">
           <div className="space-y-6">
             <FormError error={actionData?.errors?.form} />
+
+            {currentStep === 0 && (
+              <div className="text-center space-y-8 max-w-2xl mx-auto">
+                {/* Hero Visual */}
+                <div className="relative">
+                  <div 
+                    className="w-32 h-32 mx-auto rounded-full border-4 border-indigo-400/30 flex items-center justify-center mb-8"
+                    style={{
+                      background: 'radial-gradient(circle at center, rgba(99, 102, 241, 0.2) 0%, rgba(67, 56, 202, 0.3) 70%, rgba(55, 48, 163, 0.4) 100%)'
+                    }}
+                  >
+                    <LuTrendingUp className="w-16 h-16 text-indigo-300" />
+                  </div>
+                  
+                  {/* Floating icons */}
+                  <div className="absolute -top-4 -left-8 w-12 h-12 rounded-full bg-gradient-to-br from-purple-500/20 to-indigo-600/20 border border-purple-400/20 flex items-center justify-center">
+                    <LuActivity className="w-6 h-6 text-purple-300" />
+                  </div>
+                  <div className="absolute -top-2 -right-6 w-10 h-10 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-400/20 flex items-center justify-center">
+                    <LuUser className="w-5 h-5 text-blue-300" />
+                  </div>
+                </div>
+
+                {/* Title & Description */}
+                <div className="space-y-4">
+                  <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 bg-clip-text text-transparent">
+                    Let's personalize your experience
+                  </h1>
+                  <p className="text-base text-gray-300 leading-relaxed mt-2">
+                    We'll ask a few quick questions to tailor the app to your fitness goals and preferences.
+                  </p>
+                </div>
+
+                {/* Benefits Slideshow */}
+                <div className="h-32 flex items-center justify-center">
+                  <div className="text-center space-y-4 transition-all duration-500 ease-in-out">
+                    <div className={`w-8 h-8 mx-auto rounded-full bg-gradient-to-br ${benefits[currentBenefit].color} border ${benefits[currentBenefit].borderColor} flex items-center justify-center transition-all duration-500 transform`}>
+                      {React.createElement(benefits[currentBenefit].icon, { 
+                        className: `w-4 h-4 ${benefits[currentBenefit].iconColor} transition-all duration-500` 
+                      })}
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-semibold text-gray-200 transition-all duration-500">
+                        {benefits[currentBenefit].title}
+                      </h3>
+                      <p className="text-gray-400 transition-all duration-500 max-w-md mx-auto">
+                        {benefits[currentBenefit].description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Progress indicators */}
+                <div className="flex justify-center space-x-2">
+                  {benefits.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentBenefit(index)}
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        index === currentBenefit 
+                          ? 'bg-indigo-400 w-6' 
+                          : 'bg-gray-600 hover:bg-gray-500'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+              </div>
+            )}
 
             {currentStep === 1 && (
               <div className="space-y-8">
@@ -375,7 +497,12 @@ export default function Onboarding() {
                     onTouchStart={handleTouchStartWheel}
                   >
                     {/* Background circle */}
-                    <div className="absolute inset-6 rounded-full border-4 border-gray-700/30"></div>
+                    <div 
+                      className="absolute inset-6 rounded-full border-4 border-gray-700/30"
+                      style={{
+                        background: 'radial-gradient(circle at center, rgba(55, 65, 81, 0.4) 0%, rgba(31, 41, 55, 0.6) 50%, rgba(17, 24, 39, 0.8) 100%)'
+                      }}
+                    ></div>
                     
                     {/* Progress arc with shadow and glow effects */}
                     <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 160 160">
@@ -432,23 +559,23 @@ export default function Onboarding() {
                       <defs>
                         {/* Main gradient */}
                         <linearGradient id="ageGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="rgb(99 102 241)" />
-                          <stop offset="50%" stopColor="rgb(124 58 237)" />
-                          <stop offset="100%" stopColor="rgb(139 92 246)" />
+                          <stop offset="0%" stopColor="rgb(34 197 94)" />
+                          <stop offset="50%" stopColor="rgb(59 130 246)" />
+                          <stop offset="100%" stopColor="rgb(168 85 247)" />
                         </linearGradient>
                         
                         {/* Shadow gradient (darker) */}
                         <linearGradient id="ageShadowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="rgb(67 56 202)" />
-                          <stop offset="50%" stopColor="rgb(88 28 135)" />
-                          <stop offset="100%" stopColor="rgb(109 40 217)" />
+                          <stop offset="0%" stopColor="rgb(21 128 61)" />
+                          <stop offset="50%" stopColor="rgb(37 99 235)" />
+                          <stop offset="100%" stopColor="rgb(126 34 206)" />
                         </linearGradient>
                         
                         {/* Highlight gradient (lighter) */}
                         <linearGradient id="ageHighlightGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="rgb(165 180 252)" />
-                          <stop offset="50%" stopColor="rgb(196 181 253)" />
-                          <stop offset="100%" stopColor="rgb(221 214 254)" />
+                          <stop offset="0%" stopColor="rgb(134 239 172)" />
+                          <stop offset="50%" stopColor="rgb(147 197 253)" />
+                          <stop offset="100%" stopColor="rgb(196 181 253)" />
                         </linearGradient>
                       </defs>
                     </svg>
@@ -505,14 +632,24 @@ export default function Onboarding() {
                   <h2 className="text-2xl font-semibold text-gray-100 mb-2">What is your gender?</h2>
                 </div>
 
-                <div className="space-y-6">
+                <div 
+                  className="space-y-6"
+                  style={{
+                    background: 'radial-gradient(circle at center, rgba(0, 0, 0, 0.3) 0%, transparent 70%)'
+                  }}
+                >
                   <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto">
                     {[
                       { 
                         value: "male", 
                         label: "Male",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-blue-500/20 to-blue-600/20 border-2 border-blue-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-blue-300/50">
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-blue-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-blue-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.3) 70%, rgba(29, 78, 216, 0.4) 100%)'
+                            }}
+                          >
                             <div className="w-8 h-8 rounded-full bg-blue-400 relative transition-all duration-300 group-hover:bg-blue-300">
                               <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-blue-300 transition-all duration-300 group-hover:bg-blue-200"></div>
                             </div>
@@ -523,7 +660,12 @@ export default function Onboarding() {
                         value: "female", 
                         label: "Female",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-600/20 border-2 border-pink-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-pink-300/50">
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-pink-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-pink-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(236, 72, 153, 0.2) 0%, rgba(219, 39, 119, 0.3) 70%, rgba(190, 24, 93, 0.4) 100%)'
+                            }}
+                          >
                             <div className="w-8 h-8 rounded-full bg-pink-400 relative transition-all duration-300 group-hover:bg-pink-300">
                               <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-4 bg-pink-300 rounded-b transition-all duration-300 group-hover:bg-pink-200"></div>
                             </div>
@@ -534,7 +676,12 @@ export default function Onboarding() {
                         value: "non-binary", 
                         label: "Non-binary",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-purple-500/20 to-indigo-600/20 border-2 border-purple-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-purple-300/50">
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-purple-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-purple-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(168, 85, 247, 0.2) 0%, rgba(147, 51, 234, 0.3) 70%, rgba(126, 34, 206, 0.4) 100%)'
+                            }}
+                          >
                             <LuUsers className="w-8 h-8 text-purple-300 transition-all duration-300 group-hover:text-purple-200 group-hover:scale-110" />
                           </div>
                         )
@@ -543,7 +690,12 @@ export default function Onboarding() {
                         value: "other", 
                         label: "Other",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-gray-500/20 to-gray-600/20 border-2 border-gray-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-gray-300/50">
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-gray-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-gray-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(107, 114, 128, 0.2) 0%, rgba(75, 85, 99, 0.3) 70%, rgba(55, 65, 81, 0.4) 100%)'
+                            }}
+                          >
                             <LuUserCheck className="w-8 h-8 text-gray-300 transition-all duration-300 group-hover:text-gray-200 group-hover:scale-110" />
                           </div>
                         )
@@ -573,21 +725,6 @@ export default function Onboarding() {
             {currentStep === 3 && (
               <div className="space-y-8">
                 <div className="text-center mb-8">
-                  <h2 className="text-2xl font-semibold text-gray-100 mb-2">What is your current weight?</h2>
-                </div>
-
-                <MeasurementSlider
-                  value={weight}
-                  onChange={setWeight}
-                  type="weight"
-                />
-
-              </div>
-            )}
-
-            {currentStep === 4 && (
-              <div className="space-y-8">
-                <div className="text-center mb-8">
                   <h2 className="text-2xl font-semibold text-gray-100 mb-2">What is your height?</h2>
                 </div>
 
@@ -600,32 +737,232 @@ export default function Onboarding() {
               </div>
             )}
 
-            {currentStep === 5 && (
-              <div className="space-y-6">
-                <div className="text-center mb-6">
-                  <h2 className="text-2xl font-semibold text-gray-100 mb-2">Experience Level</h2>
-                  <p className="text-gray-400">Tell us about your exercise habits and badminton experience</p>
+            {currentStep === 4 && (
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-semibold text-gray-100 mb-2">What is your current weight?</h2>
                 </div>
 
-                <InputGroup label="Exercise Frequency per Week" name="exercise_frequency_per_week" required error={actionData?.errors?.exercise_frequency_per_week}>
-                  <Input
-                    type="number"
-                    id="exercise_frequency_per_week"
-                    name="exercise_frequency_per_week"
-                    placeholder="e.g., 3"
-                    min="0"
-                    max="14"
-                    error={actionData?.errors?.exercise_frequency_per_week}
-                  />
-                </InputGroup>
+                <MeasurementSlider
+                  value={weight}
+                  onChange={setWeight}
+                  type="weight"
+                />
 
-                <InputGroup label="Badminton Level" name="badminton_level" required error={actionData?.errors?.badminton_level}>
-                  <Select id="badminton_level" name="badminton_level" error={actionData?.errors?.badminton_level}>
-                    {badmintonLevels.map(level => (
-                      <Option key={level.value} value={level.value}>{level.label}</Option>
+                {/* BMI Display */}
+                <div className="text-center">
+                  <div className="inline-flex items-center space-x-3 px-6 py-3 rounded-xl bg-gray-800/30 border border-gray-600/30">
+                    <div className="text-sm text-gray-400">BMI:</div>
+                    <div className="text-lg font-semibold text-gray-200">
+                      {((weight / Math.pow(height / 100, 2))).toFixed(1)}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {(() => {
+                        const bmi = weight / Math.pow(height / 100, 2);
+                        if (bmi < 18.5) return "Underweight";
+                        if (bmi < 25) return "Normal";
+                        if (bmi < 30) return "Overweight";
+                        return "Obese";
+                      })()}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {currentStep === 5 && (
+              <div className="space-y-6">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-semibold text-gray-100 mb-2">What's your badminton level?</h2>
+                </div>
+
+                <div 
+                  className="space-y-6"
+                  style={{
+                    background: 'radial-gradient(circle at center, rgba(0, 0, 0, 0.3) 0%, transparent 70%)'
+                  }}
+                >
+                  <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto">
+                    {[
+                      { 
+                        value: "beginner", 
+                        label: "Beginner",
+                        description: "New to the game",
+                        visual: (
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-green-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-green-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(34, 197, 94, 0.2) 0%, rgba(22, 163, 74, 0.3) 70%, rgba(21, 128, 61, 0.4) 100%)'
+                            }}
+                          >
+                            <LuPlay className="w-8 h-8 text-green-300 transition-all duration-300 group-hover:text-green-200 group-hover:scale-110" />
+                          </div>
+                        )
+                      },
+                      { 
+                        value: "intermediate", 
+                        label: "Intermediate",
+                        description: "Some experience",
+                        visual: (
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-blue-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-blue-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.3) 70%, rgba(29, 78, 216, 0.4) 100%)'
+                            }}
+                          >
+                            <LuTarget className="w-8 h-8 text-blue-300 transition-all duration-300 group-hover:text-blue-200 group-hover:scale-110" />
+                          </div>
+                        )
+                      },
+                      { 
+                        value: "advanced", 
+                        label: "Advanced",
+                        description: "Skilled player",
+                        visual: (
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-purple-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-purple-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(168, 85, 247, 0.2) 0%, rgba(147, 51, 234, 0.3) 70%, rgba(126, 34, 206, 0.4) 100%)'
+                            }}
+                          >
+                            <LuZap className="w-8 h-8 text-purple-300 transition-all duration-300 group-hover:text-purple-200 group-hover:scale-110" />
+                          </div>
+                        )
+                      },
+                      { 
+                        value: "professional", 
+                        label: "Professional",
+                        description: "Expert level",
+                        visual: (
+                          <div 
+                            className="w-16 h-16 mx-auto mb-3 rounded-full border-2 border-orange-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-orange-300/50"
+                            style={{
+                              background: 'radial-gradient(circle at center, rgba(251, 146, 60, 0.2) 0%, rgba(249, 115, 22, 0.3) 70%, rgba(234, 88, 12, 0.4) 100%)'
+                            }}
+                          >
+                            <LuTrophy className="w-8 h-8 text-orange-300 transition-all duration-300 group-hover:text-orange-200 group-hover:scale-110" />
+                          </div>
+                        )
+                      },
+                    ].map((option) => (
+                      <label key={option.value} className="cursor-pointer group">
+                        <input
+                          type="radio"
+                          name="badminton_level_radio"
+                          value={option.value}
+                          checked={badmintonLevel === option.value}
+                          onChange={(e) => setBadmintonLevel(e.target.value)}
+                          className="sr-only peer"
+                        />
+                        <div className="p-6 rounded-xl border-2 border-gray-600/30 bg-gray-800/30 hover:bg-gray-700/30 peer-checked:border-indigo-400/50 peer-checked:bg-indigo-500/10 peer-checked:scale-105 peer-checked:shadow-lg peer-checked:shadow-indigo-500/20 transition-all duration-300 ease-out text-center transform hover:scale-102">
+                          {option.visual}
+                          <span className="text-gray-200 font-medium block">{option.label}</span>
+                          <span className="text-gray-400 text-sm">{option.description}</span>
+                        </div>
+                      </label>
                     ))}
-                  </Select>
-                </InputGroup>
+                  </div>
+                </div>
+
+                {/* Hidden input for form submission */}
+                <input type="hidden" name="badminton_level" value={badmintonLevel} />
+
+              </div>
+            )}
+
+            {currentStep === 6 && (
+              <div className="space-y-8">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-semibold text-gray-100 mb-2">How often do you exercise?</h2>
+                  <p className="text-gray-400">Sessions per week</p>
+                </div>
+
+                {/* Visual Frequency Selector */}
+                <div className="flex justify-center">
+                  <div className="relative w-80 h-80 p-6">
+                    {/* Background circle */}
+                    <div 
+                      className="absolute inset-6 rounded-full border-4 border-gray-700/30"
+                      style={{
+                        background: 'radial-gradient(circle at center, rgba(55, 65, 81, 0.4) 0%, rgba(31, 41, 55, 0.6) 50%, rgba(17, 24, 39, 0.8) 100%)'
+                      }}
+                    ></div>
+                    
+                    {/* Progress arc */}
+                    <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 160 160">
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="56"
+                        fill="none"
+                        stroke="url(#frequencyGradient)"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        strokeDasharray={`${(exerciseFrequency / 7) * 352} 352`}
+                        className="transition-all duration-300 ease-out"
+                        style={{
+                          transitionProperty: 'stroke-dasharray',
+                          filter: 'drop-shadow(0 0 8px rgba(34, 197, 94, 0.5))'
+                        }}
+                      />
+                      
+                      <defs>
+                        <linearGradient id="frequencyGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="rgb(34 197 94)" />
+                          <stop offset="50%" stopColor="rgb(59 130 246)" />
+                          <stop offset="100%" stopColor="rgb(168 85 247)" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    
+                    {/* Center content */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="text-5xl font-bold text-white mb-2">{exerciseFrequency}</div>
+                        <div className="text-sm text-gray-300">times per week</div>
+                        <div className="text-xs text-gray-400 mt-1">
+                          {exerciseFrequency === 0 ? "Just starting" :
+                           exerciseFrequency <= 2 ? "Light activity" :
+                           exerciseFrequency <= 4 ? "Moderate routine" :
+                           exerciseFrequency <= 6 ? "Active lifestyle" :
+                           "High intensity"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Slider control */}
+                <div className="max-w-md mx-auto px-4">
+                  <input
+                    type="range"
+                    min="0"
+                    max="7"
+                    step="1"
+                    value={exerciseFrequency}
+                    onChange={(e) => setExerciseFrequency(parseInt(e.target.value))}
+                    className="w-full h-3 bg-gradient-to-r from-gray-700 to-gray-600 rounded-full appearance-none cursor-pointer"
+                    style={{
+                      background: `linear-gradient(to right, 
+                        rgb(34 197 94) 0%, 
+                        rgb(59 130 246) ${(exerciseFrequency / 7) * 100}%, 
+                        rgb(55 65 81) ${(exerciseFrequency / 7) * 100}%, 
+                        rgb(55 65 81) 100%)`
+                    }}
+                  />
+                  
+                  {/* Markers */}
+                  <div className="flex justify-between text-xs text-gray-500 mt-2">
+                    <span>0</span>
+                    <span className="text-gray-400">3.5</span>
+                    <span>7</span>
+                  </div>
+                </div>
+
+
+                {/* Hidden input for form submission */}
+                <input type="hidden" name="exercise_frequency_per_week" value={exerciseFrequency} />
 
               </div>
             )}
@@ -634,7 +971,7 @@ export default function Onboarding() {
           {/* Fixed bottom navigation */}
           <div className="fixed bottom-0 left-0 right-0 p-4">
             <div className="max-w-2xl mx-auto flex justify-between items-center">
-              {currentStep > 1 ? (
+              {currentStep > 0 ? (
                 <button
                   type="button"
                   onClick={prevStep}
@@ -646,14 +983,24 @@ export default function Onboarding() {
                 <div></div>
               )}
               
-              {currentStep < 5 ? (
-                <button
-                  type="button"
-                  onClick={nextStep}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-colors"
-                >
-                  Next
-                </button>
+              {currentStep < 6 ? (
+                currentStep === 0 ? (
+                  <button
+                    type="button"
+                    onClick={nextStep}
+                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 active:scale-95"
+                  >
+                    Get Started
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={nextStep}
+                    className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 active:scale-95"
+                  >
+                    Next
+                  </button>
+                )
               ) : (
                 <Form method="post" className="inline">
                   <input type="hidden" name="clerk_id" value={user?.id || ""} />
@@ -663,7 +1010,9 @@ export default function Onboarding() {
                   <input type="hidden" name="gender" value={gender} />
                   <input type="hidden" name="weight_kg" value={weight} />
                   <input type="hidden" name="height_cm" value={height} />
-                  <SubmitButton isSubmitting={isSubmitting} loadingText="Saving Profile...">
+                  <input type="hidden" name="badminton_level" value={badmintonLevel} />
+                  <input type="hidden" name="exercise_frequency_per_week" value={exerciseFrequency} />
+                  <SubmitButton isSubmitting={isSubmitting} loadingText="Saving Profile..." variant="gradient">
                     Complete Profile
                   </SubmitButton>
                 </Form>
