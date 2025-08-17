@@ -107,7 +107,6 @@ export default function Onboarding() {
   const [currentStep, setCurrentStep] = useState(1);
   const [weight, setWeight] = useState(70);
   const [height, setHeight] = useState(170);
-  const [useKg, setUseKg] = useState(true);
   const [gender, setGender] = useState("");
   const [age, setAge] = useState(25);
   const [isDragging, setIsDragging] = useState(false);
@@ -351,15 +350,6 @@ export default function Onboarding() {
   const nextStep = () => setCurrentStep(prev => Math.min(prev + 1, 5));
   const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
 
-  // Convert between kg and lbs
-  const kgToLbs = (kg: number) => kg * 2.20462;
-  const lbsToKg = (lbs: number) => lbs / 2.20462;
-  
-  const displayWeight = useKg ? weight : kgToLbs(weight);
-  const minWeight = useKg ? 30 : kgToLbs(30);
-  const maxWeight = useKg ? 150 : kgToLbs(150);
-  const stepSize = useKg ? 0.5 : 1;
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900">
 
@@ -522,9 +512,9 @@ export default function Onboarding() {
                         value: "male", 
                         label: "Male",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-blue-500/20 to-blue-600/20 border-2 border-blue-400/30 flex items-center justify-center">
-                            <div className="w-8 h-8 rounded-full bg-blue-400 relative">
-                              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-blue-300"></div>
+                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-blue-500/20 to-blue-600/20 border-2 border-blue-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-blue-300/50">
+                            <div className="w-8 h-8 rounded-full bg-blue-400 relative transition-all duration-300 group-hover:bg-blue-300">
+                              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-blue-300 transition-all duration-300 group-hover:bg-blue-200"></div>
                             </div>
                           </div>
                         )
@@ -533,9 +523,9 @@ export default function Onboarding() {
                         value: "female", 
                         label: "Female",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-600/20 border-2 border-pink-400/30 flex items-center justify-center">
-                            <div className="w-8 h-8 rounded-full bg-pink-400 relative">
-                              <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-4 bg-pink-300 rounded-b"></div>
+                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-pink-500/20 to-rose-600/20 border-2 border-pink-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-pink-300/50">
+                            <div className="w-8 h-8 rounded-full bg-pink-400 relative transition-all duration-300 group-hover:bg-pink-300">
+                              <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-4 bg-pink-300 rounded-b transition-all duration-300 group-hover:bg-pink-200"></div>
                             </div>
                           </div>
                         )
@@ -544,8 +534,8 @@ export default function Onboarding() {
                         value: "non-binary", 
                         label: "Non-binary",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-purple-500/20 to-indigo-600/20 border-2 border-purple-400/30 flex items-center justify-center">
-                            <LuUsers className="w-8 h-8 text-purple-300" />
+                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-purple-500/20 to-indigo-600/20 border-2 border-purple-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-purple-300/50">
+                            <LuUsers className="w-8 h-8 text-purple-300 transition-all duration-300 group-hover:text-purple-200 group-hover:scale-110" />
                           </div>
                         )
                       },
@@ -553,13 +543,13 @@ export default function Onboarding() {
                         value: "other", 
                         label: "Other",
                         visual: (
-                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-gray-500/20 to-gray-600/20 border-2 border-gray-400/30 flex items-center justify-center">
-                            <LuUserCheck className="w-8 h-8 text-gray-300" />
+                          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-gray-500/20 to-gray-600/20 border-2 border-gray-400/30 flex items-center justify-center transition-all duration-300 group-hover:border-gray-300/50">
+                            <LuUserCheck className="w-8 h-8 text-gray-300 transition-all duration-300 group-hover:text-gray-200 group-hover:scale-110" />
                           </div>
                         )
                       },
                     ].map((option) => (
-                      <label key={option.value} className="cursor-pointer">
+                      <label key={option.value} className="cursor-pointer group">
                         <input
                           type="radio"
                           name="gender_radio"
@@ -568,7 +558,7 @@ export default function Onboarding() {
                           onChange={(e) => setGender(e.target.value)}
                           className="sr-only peer"
                         />
-                        <div className="p-6 rounded-xl border-2 border-gray-600/30 bg-gray-800/30 hover:bg-gray-700/30 peer-checked:border-indigo-400/50 peer-checked:bg-indigo-500/10 transition-all duration-200 text-center">
+                        <div className="p-6 rounded-xl border-2 border-gray-600/30 bg-gray-800/30 hover:bg-gray-700/30 peer-checked:border-indigo-400/50 peer-checked:bg-indigo-500/10 peer-checked:scale-105 peer-checked:shadow-lg peer-checked:shadow-indigo-500/20 transition-all duration-300 ease-out text-center transform hover:scale-102">
                           {option.visual}
                           <span className="text-gray-200 font-medium">{option.label}</span>
                         </div>
@@ -586,97 +576,11 @@ export default function Onboarding() {
                   <h2 className="text-2xl font-semibold text-gray-100 mb-2">What is your current weight?</h2>
                 </div>
 
-                <div className="space-y-8">
-                  {/* Unit Toggle */}
-                  <div className="flex justify-center mb-6">
-                    <div className="inline-flex items-center bg-gray-800/50 rounded-xl p-1 border border-gray-600/30">
-                      <button
-                        type="button"
-                        onClick={() => setUseKg(true)}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                          useKg 
-                            ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg' 
-                            : 'text-gray-400 hover:text-gray-200'
-                        }`}
-                      >
-                        KG
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setUseKg(false)}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                          !useKg 
-                            ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg' 
-                            : 'text-gray-400 hover:text-gray-200'
-                        }`}
-                      >
-                        LBS
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Weight Display */}
-                  <div className="text-center">
-                    <div className="inline-flex items-center justify-center w-32 h-32 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border-2 border-indigo-400/30 mb-4">
-                      <div className="text-center">
-                        <div className="text-3xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 bg-clip-text text-transparent">
-                          {Math.round(displayWeight * 10) / 10}
-                        </div>
-                        <div className="text-sm text-gray-400 mt-1">{useKg ? 'kg' : 'lbs'}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Custom Slider */}
-                  <div className="relative px-4">
-                    <input
-                      type="range"
-                      min={minWeight}
-                      max={maxWeight}
-                      step={stepSize}
-                      value={displayWeight}
-                      onChange={(e) => {
-                        const newDisplayWeight = parseFloat(e.target.value);
-                        setWeight(useKg ? newDisplayWeight : lbsToKg(newDisplayWeight));
-                      }}
-                      className="weight-slider w-full h-3 bg-gradient-to-r from-gray-700 to-gray-600 rounded-full appearance-none cursor-pointer"
-                      style={{
-                        background: `linear-gradient(to right, 
-                          rgb(99 102 241) 0%, 
-                          rgb(139 92 246) ${((displayWeight - minWeight) / (maxWeight - minWeight)) * 100}%, 
-                          rgb(55 65 81) ${((displayWeight - minWeight) / (maxWeight - minWeight)) * 100}%, 
-                          rgb(55 65 81) 100%)`
-                      }}
-                    />
-                    
-                    {/* Weight markers */}
-                    <div className="flex justify-between text-xs text-gray-500 mt-2 px-1">
-                      <span>{useKg ? '30kg' : '66lbs'}</span>
-                      <span className="text-gray-400">{useKg ? '90kg' : '198lbs'}</span>
-                      <span>{useKg ? '150kg' : '330lbs'}</span>
-                    </div>
-                  </div>
-
-                  {/* Fine tune buttons */}
-                  <div className="flex items-center justify-center space-x-6">
-                    <button
-                      type="button"
-                      onClick={() => setWeight(prev => Math.max(30, prev - stepSize))}
-                      className="group relative w-14 h-14 rounded-xl bg-gradient-to-br from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 text-white flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 border border-gray-500/30"
-                    >
-                      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/10 to-transparent opacity-50"></div>
-                      <span className="relative text-2xl font-bold leading-none">−</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setWeight(prev => Math.min(150, prev + stepSize))}
-                      className="group relative w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 border border-indigo-400/30"
-                    >
-                      <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-transparent opacity-60"></div>
-                      <span className="relative text-2xl font-bold leading-none">+</span>
-                    </button>
-                  </div>
-                </div>
+                <MeasurementSlider
+                  value={weight}
+                  onChange={setWeight}
+                  type="weight"
+                />
 
               </div>
             )}

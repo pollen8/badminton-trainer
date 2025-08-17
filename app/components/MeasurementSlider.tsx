@@ -54,13 +54,20 @@ export function MeasurementSlider({ value, onChange, type, className = "" }: Mea
     <div className={`space-y-8 ${className}`}>
       {/* Unit Toggle */}
       <div className="flex justify-center">
-        <div className="inline-flex items-center bg-gray-800/50 rounded-xl p-1 border border-gray-600/30">
+        <div className="relative inline-flex items-center bg-gray-800/50 rounded-xl border border-gray-600/30 overflow-hidden">
+          {/* Sliding background */}
+          <div 
+            className={`absolute inset-y-0 w-1/2 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg shadow-lg transition-transform duration-300 ease-out ${
+              useMetric ? 'translate-x-0' : 'translate-x-full'
+            }`}
+          />
+          
           <button
             type="button"
             onClick={() => setUseMetric(true)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`relative z-10 px-6 py-3 text-sm font-medium transition-colors duration-200 ${
               useMetric 
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg' 
+                ? 'text-white' 
                 : 'text-gray-400 hover:text-gray-200'
             }`}
           >
@@ -69,9 +76,9 @@ export function MeasurementSlider({ value, onChange, type, className = "" }: Mea
           <button
             type="button"
             onClick={() => setUseMetric(false)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`relative z-10 px-6 py-3 text-sm font-medium transition-colors duration-200 ${
               !useMetric 
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg' 
+                ? 'text-white' 
                 : 'text-gray-400 hover:text-gray-200'
             }`}
           >
@@ -132,18 +139,17 @@ export function MeasurementSlider({ value, onChange, type, className = "" }: Mea
         <button
           type="button"
           onClick={() => onChange(Math.max(type === "weight" ? 30 : 120, value - config.stepSize))}
-          className="group relative w-14 h-14 rounded-xl bg-gradient-to-br from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 text-white flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 border border-gray-500/30"
+          className="w-12 h-12 rounded-full bg-gradient-to-br from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
         >
-          <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/10 to-transparent opacity-50"></div>
-          <span className="relative text-2xl font-bold leading-none">−</span>
+          <span className="text-xl font-bold leading-none">−</span>
         </button>
+        <div className="w-16"></div>
         <button
           type="button"
           onClick={() => onChange(Math.min(type === "weight" ? 150 : 220, value + config.stepSize))}
-          className="group relative w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 border border-indigo-400/30"
+          className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
         >
-          <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-transparent opacity-60"></div>
-          <span className="relative text-2xl font-bold leading-none">+</span>
+          <span className="text-xl font-bold leading-none">+</span>
         </button>
       </div>
     </div>
