@@ -27,6 +27,11 @@ export default function Navigation({ currentPath }: NavigationProps) {
   const userRole = useUserRole();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
+  // Hide navigation on onboarding pages
+  if (currentPath?.startsWith('/onboarding')) {
+    return null;
+  }
+
   const navItems = [
     {
       path: "/calendar",

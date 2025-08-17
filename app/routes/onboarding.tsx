@@ -1,7 +1,7 @@
 import type { Route } from "./+types/onboarding";
 import { userQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
-import { useState } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useUser } from "@clerk/react-router";
 import { FormContainer, InputGroup, Input, Select, Option, FormError, SubmitButton } from "~/components/form";
 import { LuUser, LuActivity, LuTrendingUp, LuUsers, LuUserCheck } from "react-icons/lu";
@@ -109,6 +109,203 @@ export default function Onboarding() {
   const [height, setHeight] = useState(170);
   const [useKg, setUseKg] = useState(true);
   const [gender, setGender] = useState("");
+  const [age, setAge] = useState(25);
+  const [isDragging, setIsDragging] = useState(false);
+  const [buttonPressed, setButtonPressed] = useState<'plus' | 'minus' | null>(null);
+  const wheelRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const startTimeRef = useRef<number>(0);
+  const buttonPressedRef = useRef<'plus' | 'minus' | null>(null);
+
+  const updateAgeFromPosition = useCallback((clientX: number, clientY: number) => {
+    if (!wheelRef.current) return;
+    
+    const rect = wheelRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    const mouseX = clientX - centerX;
+    const mouseY = clientY - centerY;
+    
+    // Check if position is within the interactive circle (accounting for padding)
+    const distance = Math.sqrt(mouseX * mouseX + mouseY * mouseY);
+    const radius = (rect.width - 48) / 2; // Subtract padding (24px each side)
+    
+    if (distance <= radius) {
+      // Calculate angle from center
+      let angle = Math.atan2(mouseY, mouseX);
+      // Convert to degrees and normalize to 0-360
+      angle = (angle * 180 / Math.PI + 90 + 360) % 360;
+      
+      // Map angle to age (0° = 10 years, 360° = 100 years)
+      const newAge = Math.round(10 + (angle / 360) * 90);
+      setAge(Math.max(10, Math.min(100, newAge)));
+    }
+  }, []);
+
+  const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+    setIsDragging(true);
+    updateAgeFromPosition(event.clientX, event.clientY);
+  };
+
+  const handleMouseMove = useCallback((event: MouseEvent) => {
+    if (isDragging) {
+      updateAgeFromPosition(event.clientX, event.clientY);
+    }
+  }, [isDragging, updateAgeFromPosition]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const handleTouchStartWheel = (event: React.TouchEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(true);
+    const touch = event.touches[0];
+    updateAgeFromPosition(touch.clientX, touch.clientY);
+  };
+
+  const handleTouchMove = useCallback((event: TouchEvent) => {
+    if (isDragging && event.touches.length > 0) {
+      event.preventDefault();
+      const touch = event.touches[0];
+      updateAgeFromPosition(touch.clientX, touch.clientY);
+    }
+  }, [isDragging, updateAgeFromPosition]);
+
+  const handleTouchEndWheel = useCallback((event: TouchEvent) => {
+    event.preventDefault();
+    setIsDragging(false);
+  }, []);
+
+  // Add/remove global mouse and touch event listeners
+  React.useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener('touchmove', handleTouchMove, { passive: false });
+      document.addEventListener('touchend', handleTouchEndWheel, { passive: false });
+      
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener('touchmove', handleTouchMove);
+        document.removeEventListener('touchend', handleTouchEndWheel);
+      };
+    }
+  }, [isDragging, handleMouseMove, handleMouseUp, handleTouchMove, handleTouchEndWheel]);
+
+  const handleButtonPress = (direction: 'plus' | 'minus') => {
+    // Immediate change
+    if (direction === 'plus') {
+      setAge(prev => Math.min(100, prev + 1));
+    } else {
+      setAge(prev => Math.max(10, prev - 1));
+    }
+    
+    setButtonPressed(direction);
+    buttonPressedRef.current = direction;
+    startTimeRef.current = Date.now();
+    
+    // Start accelerating auto-increment after 1 second
+    timeoutRef.current = setTimeout(() => {
+      const startAcceleration = () => {
+        // Check if button is still pressed using ref
+        if (!buttonPressedRef.current) return;
+        
+        const elapsed = Date.now() - startTimeRef.current;
+        // Calculate interval: starts at 300ms, decreases to 100ms over 3 seconds
+        const progress = Math.min((elapsed - 1000) / 3000, 1); // 0 to 1 over 3 seconds
+        const currentInterval = Math.max(100, 300 - (200 * progress)); // 300ms -> 100ms
+        
+        setAge(prev => {
+          if (buttonPressedRef.current === 'plus') {
+            return Math.min(100, prev + 1);
+          } else {
+            return Math.max(10, prev - 1);
+          }
+        });
+        
+        // Schedule next increment with updated interval
+        intervalRef.current = setTimeout(startAcceleration, currentInterval);
+      };
+      
+      startAcceleration();
+    }, 1000); // Start after 1 second
+  };
+
+  const handleButtonRelease = () => {
+    setButtonPressed(null);
+    buttonPressedRef.current = null;
+    
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    
+    if (intervalRef.current) {
+      clearTimeout(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
+
+  const handleTouchStart = (direction: 'plus' | 'minus') => (event: React.TouchEvent) => {
+    event.preventDefault();
+    handleButtonPress(direction);
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    event.preventDefault();
+    handleButtonRelease();
+  };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
+  const getAgeCategory = (age: number) => {
+    if (age < 18) {
+      return {
+        title: "Youth Development",
+        exercises: ["Basic movements", "Sport fundamentals", "Flexibility training"],
+        color: "from-green-500 to-emerald-600",
+        bgColor: "from-green-500/20 to-emerald-600/20"
+      };
+    } else if (age <= 25) {
+      return {
+        title: "Peak Performance",
+        exercises: ["HIIT training", "Heavy lifting", "Competitive sports"],
+        color: "from-blue-500 to-indigo-600",
+        bgColor: "from-blue-500/20 to-indigo-600/20"
+      };
+    } else if (age <= 35) {
+      return {
+        title: "Strength Focus",
+        exercises: ["Compound movements", "Endurance training", "Sport performance"],
+        color: "from-purple-500 to-violet-600",
+        bgColor: "from-purple-500/20 to-violet-600/20"
+      };
+    } else if (age <= 50) {
+      return {
+        title: "Functional Fitness",
+        exercises: ["Functional movements", "Mobility work", "Injury prevention"],
+        color: "from-orange-500 to-amber-600",
+        bgColor: "from-orange-500/20 to-amber-600/20"
+      };
+    } else {
+      return {
+        title: "Active Lifestyle",
+        exercises: ["Low-impact cardio", "Balance training", "Joint mobility"],
+        color: "from-rose-500 to-pink-600",
+        bgColor: "from-rose-500/20 to-pink-600/20"
+      };
+    }
+  };
 
   const badmintonLevels = [
     { value: "", label: "Select your level" },
@@ -168,28 +365,146 @@ export default function Onboarding() {
 
 
       {/* Form */}
-      <main className="px-4 pt-16 pb-24">
+      <main className="px-4 pt-8 pb-24">
         <div className="max-w-2xl mx-auto">
           <div className="space-y-6">
             <FormError error={actionData?.errors?.form} />
 
             {currentStep === 1 && (
-              <div className="space-y-6">
+              <div className="space-y-8">
                 <div className="text-center mb-8">
                   <h2 className="text-2xl font-semibold text-gray-100 mb-2">How old are you?</h2>
                 </div>
 
-                <InputGroup label="Age" name="age" required error={actionData?.errors?.age}>
-                  <Input
-                    type="number"
-                    id="age"
-                    name="age"
-                    placeholder="e.g., 25"
-                    min="1"
-                    max="120"
-                    error={actionData?.errors?.age}
-                  />
-                </InputGroup>
+                {/* Radial Age Slider */}
+                <div className="flex justify-center">
+                  <div 
+                    ref={wheelRef}
+                    className="relative w-80 h-80 cursor-pointer p-6"
+                    onMouseDown={handleMouseDown}
+                    onTouchStart={handleTouchStartWheel}
+                  >
+                    {/* Background circle */}
+                    <div className="absolute inset-6 rounded-full border-4 border-gray-700/30"></div>
+                    
+                    {/* Progress arc with shadow and glow effects */}
+                    <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 160 160">
+                      {/* Shadow/blur layer */}
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="56"
+                        fill="none"
+                        stroke="url(#ageShadowGradient)"
+                        strokeWidth="12"
+                        strokeLinecap="round"
+                        strokeDasharray={`${(age - 10) / 90 * 352} 352`}
+                        className={`transition-all ${buttonPressed ? 'duration-150' : 'duration-300'} ease-out opacity-40`}
+                        style={{
+                          transitionProperty: 'stroke-dasharray',
+                          filter: 'blur(4px)'
+                        }}
+                      />
+                      
+                      {/* Main progress arc */}
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="56"
+                        fill="none"
+                        stroke="url(#ageGradient)"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        strokeDasharray={`${(age - 10) / 90 * 352} 352`}
+                        className={`transition-all ${buttonPressed ? 'duration-150' : 'duration-300'} ease-out`}
+                        style={{
+                          transitionProperty: 'stroke-dasharray',
+                          filter: 'drop-shadow(0 0 8px rgba(99, 102, 241, 0.5))'
+                        }}
+                      />
+                      
+                      {/* Inner highlight */}
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="56"
+                        fill="none"
+                        stroke="url(#ageHighlightGradient)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray={`${(age - 10) / 90 * 352} 352`}
+                        className={`transition-all ${buttonPressed ? 'duration-150' : 'duration-300'} ease-out opacity-60`}
+                        style={{
+                          transitionProperty: 'stroke-dasharray'
+                        }}
+                      />
+                      
+                      <defs>
+                        {/* Main gradient */}
+                        <linearGradient id="ageGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="rgb(99 102 241)" />
+                          <stop offset="50%" stopColor="rgb(124 58 237)" />
+                          <stop offset="100%" stopColor="rgb(139 92 246)" />
+                        </linearGradient>
+                        
+                        {/* Shadow gradient (darker) */}
+                        <linearGradient id="ageShadowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="rgb(67 56 202)" />
+                          <stop offset="50%" stopColor="rgb(88 28 135)" />
+                          <stop offset="100%" stopColor="rgb(109 40 217)" />
+                        </linearGradient>
+                        
+                        {/* Highlight gradient (lighter) */}
+                        <linearGradient id="ageHighlightGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="rgb(165 180 252)" />
+                          <stop offset="50%" stopColor="rgb(196 181 253)" />
+                          <stop offset="100%" stopColor="rgb(221 214 254)" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    
+                    {/* Center content */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="text-center">
+                        <div className="text-4xl font-bold text-white mb-2 transition-all duration-150 ease-out">{age}</div>
+                        <div className="text-sm text-gray-300 mb-1">years old</div>
+                        <div className={`text-xs font-medium bg-gradient-to-r ${getAgeCategory(age).color} bg-clip-text text-transparent`}>
+                          {getAgeCategory(age).title}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Fine tune controls */}
+                <div className="flex items-center justify-center space-x-6">
+                  <button
+                    type="button"
+                    onMouseDown={() => handleButtonPress('minus')}
+                    onMouseUp={handleButtonRelease}
+                    onMouseLeave={handleButtonRelease}
+                    onTouchStart={handleTouchStart('minus')}
+                    onTouchEnd={handleTouchEnd}
+                    className={`w-12 h-12 rounded-full bg-gradient-to-br from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 ${buttonPressed === 'minus' ? 'scale-95' : ''}`}
+                  >
+                    <span className="text-xl font-bold leading-none">−</span>
+                  </button>
+                  <div className="w-16"></div>
+                  <button
+                    type="button"
+                    onMouseDown={() => handleButtonPress('plus')}
+                    onMouseUp={handleButtonRelease}
+                    onMouseLeave={handleButtonRelease}
+                    onTouchStart={handleTouchStart('plus')}
+                    onTouchEnd={handleTouchEnd}
+                    className={`w-12 h-12 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 ${buttonPressed === 'plus' ? 'scale-95' : ''}`}
+                  >
+                    <span className="text-xl font-bold leading-none">+</span>
+                  </button>
+                </div>
+
+                {/* Hidden input for form submission */}
+                <input type="hidden" name="age" value={age} />
 
               </div>
             )}
@@ -440,6 +755,7 @@ export default function Onboarding() {
                   <input type="hidden" name="clerk_id" value={user?.id || ""} />
                   <input type="hidden" name="name" value={user?.fullName || user?.firstName || ""} />
                   <input type="hidden" name="email" value={user?.primaryEmailAddress?.emailAddress || ""} />
+                  <input type="hidden" name="age" value={age} />
                   <input type="hidden" name="gender" value={gender} />
                   <input type="hidden" name="weight_kg" value={weight} />
                   <input type="hidden" name="height_cm" value={height} />
