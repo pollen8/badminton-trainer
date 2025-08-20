@@ -8,7 +8,7 @@ import {
 } from "node_modules/@clerk/react-router/dist/client/ReactRouterClerkProvider";
 import { useState } from "react";
 import { Link } from "react-router";
-import { LuCalendar, LuMenu, LuX, LuChevronDown, LuFileText, LuClock, LuZap, LuUsers } from "react-icons/lu";
+import { LuCalendar, LuMenu, LuX, LuChevronDown, LuFileText, LuClock, LuZap, LuUsers, LuScale } from "react-icons/lu";
 
 interface NavigationProps {
   currentPath?: string;
@@ -37,6 +37,11 @@ export default function Navigation({ currentPath }: NavigationProps) {
       path: "/calendar",
       label: "Calendar",
       icon: LuCalendar,
+    },
+    {
+      path: "/weight",
+      label: "Weight",
+      icon: LuScale,
     },
   ];
 

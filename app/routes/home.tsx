@@ -85,7 +85,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           {/* Welcome Header */}
           <div className="text-center">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 bg-clip-text text-transparent mb-2">
-              Welcome back, {userData?.name || clientUser?.firstName}!
+              Welcome back
             </h1>
             <p className="text-gray-400">Ready to crush your fitness goals?</p>
           </div>
@@ -121,76 +121,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           {currentPlan ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Current Plan Card */}
-              <div className="lg:col-span-2">
-                <div className="glass-card p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-semibold text-gray-200">
-                      Current Plan
-                    </h2>
-                    <Link
-                      to={`/plans/${currentPlan.id}`}
-                      className="text-indigo-400 hover:text-indigo-300 text-sm transition-colors"
-                    >
-                      View Details
-                    </Link>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="text-2xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 bg-clip-text text-transparent">
-                        {currentPlan.name}
-                      </h3>
-                      {currentPlan.description && (
-                        <p className="text-gray-400 mt-2">
-                          {currentPlan.description}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center space-x-6 text-sm text-gray-400">
-                      <div className="flex items-center space-x-2">
-                        <LuCalendar className="w-4 h-4" />
-                        <span>
-                          Started{" "}
-                          {new Date(
-                            userPlans[0]?.start_date || ""
-                          ).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <LuTrendingUp className="w-4 h-4" />
-                        <span>
-                          {userPlans[0]?.status === "completed"
-                            ? "Completed"
-                            : "In Progress"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
 
               {/* Quick Stats */}
-              <div className="space-y-4">
-                <div className="glass-card p-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-indigo-300">
-                      {upcomingSessions.length}
-                    </div>
-                    <div className="text-sm text-gray-400">
-                      Sessions Available
-                    </div>
-                  </div>
-                </div>
-                <div className="glass-card p-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-green-300">
-                      {userData?.exercise_frequency_per_week || 0}
-                    </div>
-                    <div className="text-sm text-gray-400">Weekly Goal</div>
-                  </div>
-                </div>
-              </div>
             </div>
           ) : (
             /* No Current Plan */

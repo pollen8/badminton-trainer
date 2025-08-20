@@ -19,5 +19,6 @@ export default [
   route("workout-sessions/:id/edit", "routes/workout-sessions.$id.edit.tsx"),
   route("workout-sessions/:id/workout", "routes/workout-sessions.$id.workout.tsx"),
   route("calendar", "routes/calendar.tsx"),
+  route("weight", "routes/weight.tsx"),
   route("api/sync-user", "routes/api.sync-user.tsx"),
 ] satisfies RouteConfig;
