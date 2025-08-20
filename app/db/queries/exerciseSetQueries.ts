@@ -9,7 +9,7 @@ export const setQueries = {
       SELECT es.*, e.name as exercise_name, e.category, ws.name as session_name
       FROM exercise_sets es
       JOIN exercises e ON es.exercise_id = e.id
-      JOIN workout_sessions ws ON es.session_id = ws.id
+      JOIN sessions ws ON es.session_id = ws.id
       WHERE e.deleted = FALSE
       ORDER BY es.created_at DESC
     `);
@@ -21,7 +21,7 @@ export const setQueries = {
       SELECT es.*, e.name as exercise_name, e.category, e.instructions, e.form_tips, ws.name as session_name
       FROM exercise_sets es
       JOIN exercises e ON es.exercise_id = e.id
-      JOIN workout_sessions ws ON es.session_id = ws.id
+      JOIN sessions ws ON es.session_id = ws.id
       WHERE es.id = ?
     `);
     return stmt.get(id);

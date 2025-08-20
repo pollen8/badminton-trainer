@@ -39,3 +39,5 @@ Based on the badminton fitness plan, here are engaging feature ideas for the exe
 
 Running tracker
 Beep test
+
+publish plan

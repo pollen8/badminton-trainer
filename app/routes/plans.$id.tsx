@@ -339,7 +339,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
                 </span>
                 <div>
                   <a 
-                    href={`/workout-sessions/${session.id}`}
+                    href={`/sessions/${session.id}`}
                     className="font-semibold text-gray-200 hover:text-indigo-300 transition-colors"
                   >
                     {session.name}
@@ -416,7 +416,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
             </span>
             <div>
               <a 
-                href={`/workout-sessions/${session.id}`}
+                href={`/sessions/${session.id}`}
                 className="font-semibold text-gray-200 hover:text-indigo-300 transition-colors"
               >
                 {session.name}
@@ -432,7 +432,7 @@ function PlanSessionCard({ session, index, planId }: { session: any; index: numb
 
         <div className="ml-3 flex items-center gap-1">
           <a
-            href={`/workout-sessions/${session.id}`}
+            href={`/sessions/${session.id}`}
             className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-3 py-1 rounded-lg font-medium text-xs hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
           >
             View

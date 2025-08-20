@@ -1,4 +1,4 @@
-import type { Route } from "./+types/workout-sessions.$id";
+import type { Route } from "./+types/sessions.$id";
 import { sessionQueries, setQueries, exerciseQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
 import { useState, useEffect } from "react";
@@ -141,7 +141,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   return { error: "Invalid action" };
 }
 
-export default function WorkoutSessionDetails({ loaderData }: Route.ComponentProps) {
+export default function SessionDetails({ loaderData }: Route.ComponentProps) {
   const { session, exerciseSets, allExercises } = loaderData;
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
@@ -206,7 +206,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <a 
-                href="/workout-sessions" 
+                href="/sessions" 
                 className="mr-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-300 hover:text-white"
                 aria-label="Back to workout sessions"
               >
@@ -219,7 +219,7 @@ export default function WorkoutSessionDetails({ loaderData }: Route.ComponentPro
             </div>
             <div className="flex gap-2">
               <a
-                href={`/workout-sessions/${session.id}/edit`}
+                href={`/sessions/${session.id}/edit`}
                 className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg hover:shadow-xl"
               >
                 Edit

@@ -27,7 +27,7 @@ export const planQueries = {
     const stmt = db().prepare(`
       SELECT w.*, COUNT(ws.id) as session_count
       FROM plans w
-      LEFT JOIN workout_sessions ws ON w.id = ws.plan_id
+      LEFT JOIN sessions ws ON w.id = ws.plan_id
       GROUP BY w.id
       ORDER BY w.created_at DESC
     `);
@@ -79,6 +79,13 @@ export const planQueries = {
       `UPDATE plans SET ${fields.join(", ")} WHERE id = ?`
     );
     return stmt.run(...values);
+  },
+
+  togglePublished: (id: number) => {
+    const stmt = db().prepare(
+      `UPDATE plans SET published = NOT published, updated_at = CURRENT_TIMESTAMP WHERE id = ?`
+    );
+    return stmt.run(id);
   },
 
   softDelete: (id: number) => {

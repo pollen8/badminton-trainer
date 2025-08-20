@@ -51,8 +51,8 @@ CREATE TABLE IF NOT EXISTS exercises (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- Workout sessions (individual workout instances)
-CREATE TABLE IF NOT EXISTS workout_sessions (
+-- Sessions (individual workout instances)
+CREATE TABLE IF NOT EXISTS sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   plan_id INTEGER NOT NULL,
   name TEXT NOT NULL,
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS exercise_sets (
   actual_duration_seconds INTEGER,
   completed BOOLEAN DEFAULT FALSE,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (session_id) REFERENCES workout_sessions(id) ON DELETE CASCADE,
+  FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
   FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE
 );
 
@@ -104,7 +104,7 @@ CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users(clerk_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_user ON user_plans(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_plan ON user_plans(plan_id);
 CREATE INDEX IF NOT EXISTS idx_user_plans_status ON user_plans(status);
-CREATE INDEX IF NOT EXISTS idx_sessions_plan ON workout_sessions(plan_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_plan ON sessions(plan_id);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON exercise_sets(session_id);
 CREATE INDEX IF NOT EXISTS idx_progress_exercise ON progress_logs(exercise_id, date);
 CREATE INDEX IF NOT EXISTS idx_user_weight_user ON user_weight(user_id, recorded_at);

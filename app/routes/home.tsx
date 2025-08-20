@@ -8,7 +8,6 @@ import {
 import { useUser } from "@clerk/react-router";
 import { Link } from "react-router";
 
-import { LuCalendar, LuTrendingUp } from "react-icons/lu";
 import { UpcomingSession } from "~/components/home/UpcomingSession";
 
 export function meta({}: Route.MetaArgs) {

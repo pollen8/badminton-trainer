@@ -147,11 +147,11 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                 }`}
                 onClick={() => {
                   if (item.type === "session" && !item.completed_at) {
-                    window.location.href = `/workout-sessions/${item.id}/workout`;
+                    window.location.href = `/sessions/${item.id}/workout`;
                   } else if (item.type === "workout") {
                     window.location.href = `/workouts/${item.id}/edit`;
                   } else {
-                    window.location.href = `/workout-sessions/${item.id}/edit`;
+                    window.location.href = `/sessions/${item.id}/edit`;
                   }
                 }}
                 title={
@@ -237,7 +237,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                   {item.type === "session" && !item.completed_at && (
                     <div className="mt-3">
                       <a
-                        href={`/workout-sessions/${item.id}/workout`}
+                        href={`/sessions/${item.id}/workout`}
                         className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white text-sm font-medium rounded-lg hover:from-green-500 hover:to-green-600 transition-all shadow-lg hover:shadow-xl"
                       >
                         <LuZap className="w-4 h-4 mr-2" />
@@ -250,7 +250,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
               <div className="ml-3 flex gap-2">
                 {item.type === "session" && !item.completed_at && (
                   <a
-                    href={`/workout-sessions/${item.id}/workout`}
+                    href={`/sessions/${item.id}/workout`}
                     className="p-2 hover:bg-green-500/20 rounded-lg transition-colors text-green-400 hover:text-green-300"
                     aria-label="Start workout session"
                   >
@@ -261,7 +261,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                   href={
                     item.type === "workout"
                       ? `/workouts/${item.id}/edit`
-                      : `/workout-sessions/${item.id}/edit`
+                      : `/sessions/${item.id}/edit`
                   }
                   className="p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-400 hover:text-gray-300"
                   aria-label={`Edit ${item.type}`}

@@ -52,7 +52,7 @@ export default function Navigation({ currentPath }: NavigationProps) {
       icon: LuFileText,
     },
     {
-      path: "/workout-sessions",
+      path: "/sessions",
       label: "Sessions",
       icon: LuClock,
     },

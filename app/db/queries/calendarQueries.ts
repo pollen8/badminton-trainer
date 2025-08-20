@@ -14,7 +14,7 @@ export const calendarQueries = {
         ws.created_at as date,
         w.name as plan_name,
         NULL as completed_at
-      FROM workout_sessions ws
+      FROM sessions ws
       JOIN plans w ON ws.plan_id = w.id
       WHERE DATE(ws.created_at) >= ? AND DATE(ws.created_at) <= ?
       

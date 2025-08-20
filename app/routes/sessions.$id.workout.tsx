@@ -1,4 +1,4 @@
-import type { Route } from "./+types/workout-sessions.$id.workout";
+import type { Route } from "./+types/sessions.$id.workout";
 import { sessionQueries, setQueries } from "~/db/queries";
 import { redirect, useActionData, useNavigation } from "react-router";
 import { useState, useEffect } from "react";
@@ -33,7 +33,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (intent === "complete_session") {
       try {
         sessionQueries.complete(sessionId);
-        return redirect(`/workout-sessions/${sessionId}/workout?completed=true`);
+        return redirect(`/sessions/${sessionId}/workout?completed=true`);
       } catch (error) {
         return { error: "Failed to complete session" };
       }
@@ -48,7 +48,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (intent === "complete_session") {
     try {
       sessionQueries.complete(sessionId);
-      return redirect(`/workout-sessions/${sessionId}/workout?completed=true`);
+      return redirect(`/sessions/${sessionId}/workout?completed=true`);
     } catch (error) {
       return { error: "Failed to complete session" };
     }
@@ -293,7 +293,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
           Back to Calendar
         </a>
         <a
-          href="/workout-sessions"
+          href="/sessions"
           className="bg-gray-700/50 hover:bg-gray-600/50 text-gray-200 px-6 py-3 rounded-xl font-medium transition-colors"
         >
           All Sessions
@@ -317,7 +317,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
           <h2 className="text-2xl font-bold text-gray-200 mb-4">No exercises found</h2>
           <p className="text-gray-400 mb-6">This session doesn't have any exercises yet.</p>
           <a
-            href={`/workout-sessions/${params.id}/edit`}
+            href={`/sessions/${params.id}/edit`}
             className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105"
           >
             Add Exercises

@@ -35,7 +35,7 @@ export interface Exercise {
   created_at: string;
 }
 
-export interface WorkoutSession {
+export interface Session {
   id: number;
   plan_id: number;
   name: string;
@@ -88,7 +88,7 @@ export interface ExerciseSetWithExercise extends ExerciseSet {
   exercise: Exercise;
 }
 
-export interface WorkoutSessionWithSets extends WorkoutSession {
+export interface SessionWithSets extends Session {
   sets: ExerciseSetWithExercise[];
 }
 

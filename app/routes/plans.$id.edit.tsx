@@ -162,13 +162,13 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
             <InfoCard title="Manage Sessions">
               <ButtonGroup>
                 <a
-                  href={`/workout-sessions?plan_id=${plan.id}`}
+                  href={`/sessions?plan_id=${plan.id}`}
                   className="flex-1 text-center bg-gradient-to-r from-indigo-600 to-indigo-700 text-white py-2 px-3 rounded-lg text-sm font-medium hover:from-indigo-500 hover:to-indigo-600 transition-all shadow-lg"
                 >
                   View Sessions
                 </a>
                 <a
-                  href={`/workout-sessions/new?plan_id=${plan.id}`}
+                  href={`/sessions/new?plan_id=${plan.id}`}
                   className="flex-1 text-center bg-gradient-to-r from-green-600 to-green-700 text-white py-2 px-3 rounded-lg text-sm font-medium hover:from-green-500 hover:to-green-600 transition-all shadow-lg"
                 >
                   Add Session

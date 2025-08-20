@@ -2,7 +2,7 @@ import type { Route } from "./+types/plans";
 import { planQueries } from "~/db/queries";
 import { useState } from "react";
 import { useFetcher } from "react-router";
-import { LuSearch, LuCalendar } from "react-icons/lu";
+import { LuSearch, LuCalendar, LuEye, LuEyeOff } from "react-icons/lu";
 import {
   ListHeader,
   SearchBar,
@@ -32,6 +32,15 @@ export async function action({ request }: Route.ActionArgs) {
       return { success: true };
     } catch (error) {
       return { error: "Failed to delete plan" };
+    }
+  }
+
+  if (intent === "toggle_published" && planId) {
+    try {
+      planQueries.togglePublished(parseInt(planId as string));
+      return { success: true };
+    } catch (error) {
+      return { error: "Failed to toggle publish status" };
     }
   }
 
@@ -169,6 +178,13 @@ function PlanCard({ plan }: { plan: any }) {
     setShowDeleteConfirm(false);
   };
 
+  const handleTogglePublished = () => {
+    fetcher.submit(
+      { intent: "toggle_published", planId: plan.id.toString() },
+      { method: "post" }
+    );
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
@@ -200,10 +216,28 @@ function PlanCard({ plan }: { plan: any }) {
             </StatusBadge>
           </div>
         </div>
-        <ActionButtons
-          onDelete={() => setShowDeleteConfirm(true)}
-          className="ml-3"
-        />
+        <div className="ml-3 flex items-center gap-2">
+          <button
+            onClick={handleTogglePublished}
+            disabled={fetcher.state === "submitting"}
+            className={`p-2 rounded-lg font-medium text-sm transition-all duration-200 disabled:opacity-50 ${
+              plan.published
+                ? "bg-green-600/20 text-green-300 hover:bg-green-600/30 border border-green-500/30"
+                : "bg-gray-600/20 text-gray-300 hover:bg-gray-600/30 border border-gray-500/30"
+            }`}
+            title={plan.published ? "Unpublish plan" : "Publish plan"}
+          >
+            {plan.published ? (
+              <LuEyeOff className="w-4 h-4" />
+            ) : (
+              <LuEye className="w-4 h-4" />
+            )}
+          </button>
+          <ActionButtons
+            editUrl={`/plans/${plan.id}/edit`}
+            onDelete={() => setShowDeleteConfirm(true)}
+          />
+        </div>
       </Card>
 
       <ConfirmDialog

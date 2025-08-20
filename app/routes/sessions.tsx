@@ -1,4 +1,4 @@
-import type { Route } from "./+types/workout-sessions";
+import type { Route } from "./+types/sessions";
 import { sessionQueries } from "~/db/queries";
 import { useState } from "react";
 import { Form, useFetcher } from "react-router";
@@ -54,7 +54,7 @@ export function meta({}: Route.MetaArgs) {
 
 const SESSIONS_PER_PAGE = 8;
 
-export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
+export default function Sessions({ loaderData }: Route.ComponentProps) {
   const { sessions, planId } = loaderData;
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
@@ -105,12 +105,12 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
         title={planId ? "Workout Sessions" : "All Sessions"}
         count={filteredSessions.length}
         itemName="session"
-        createUrl={`/workout-sessions/new${planId ? `?plan_id=${planId}` : ""}`}
+        createUrl={`/sessions/new${planId ? `?plan_id=${planId}` : ""}`}
         createLabel="New Session"
         additionalActions={
           planId && (
             <a
-              href="/workout-sessions"
+              href="/sessions"
               className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-3 py-2 rounded-lg font-medium text-sm hover:from-gray-500 hover:to-gray-600 transition-all shadow-lg"
             >
               View All
@@ -162,7 +162,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
 
         <div className="space-y-3">
           {currentSessions.map((session: any) => (
-            <WorkoutSessionCard key={session.id} session={session} />
+            <SessionCard key={session.id} session={session} />
           ))}
         </div>
 
@@ -204,7 +204,7 @@ export default function WorkoutSessions({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function WorkoutSessionCard({ session }: { session: any }) {
+function SessionCard({ session }: { session: any }) {
   const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -228,7 +228,7 @@ function WorkoutSessionCard({ session }: { session: any }) {
     <Card>
       <div className="flex-1">
         <CardTitle
-          href={`/workout-sessions/${session.id}`}
+          href={`/sessions/${session.id}`}
           label={session.name}
         />
 
@@ -254,7 +254,7 @@ function WorkoutSessionCard({ session }: { session: any }) {
       </div>
       <div className="ml-3 flex items-center gap-2">
         <ActionButtons
-          editUrl={`/workout-sessions/${session.id}/edit`}
+          editUrl={`/sessions/${session.id}/edit`}
           onDelete={() => setShowDeleteConfirm(true)}
         />
       </div>
