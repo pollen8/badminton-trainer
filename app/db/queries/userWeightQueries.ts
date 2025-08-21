@@ -10,7 +10,7 @@ export const userWeightQueries = {
       .all() as UserWeight[];
   },
 
-  getByUserId: (userId: number, limit = 50) => {
+  getByUserId: (userId: string, limit = 50) => {
     return db()
       .prepare(
         `
@@ -29,7 +29,7 @@ export const userWeightQueries = {
       | undefined;
   },
 
-  getLatestByUserId: (userId: number) => {
+  getLatestByUserId: (userId: string) => {
     return db()
       .prepare(
         `

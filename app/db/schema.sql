@@ -91,11 +91,10 @@ CREATE TABLE IF NOT EXISTS progress_logs (
 -- User weight tracking table
 CREATE TABLE IF NOT EXISTS user_weight (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL,
+  user_id TEXT NOT NULL,
   weight_kg REAL NOT NULL,
   recorded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  notes TEXT,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  notes TEXT
 );
 
 -- User plan sessions (scheduled sessions for a user's selected plan)

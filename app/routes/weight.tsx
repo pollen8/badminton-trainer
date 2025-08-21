@@ -1,8 +1,8 @@
 import type { Route } from "./+types/weight";
 import { useUser } from "@clerk/react-router";
 import { useState } from "react";
-import { useRevalidator } from "react-router";
-import { LuScale, LuTrendingUp, LuPlus, LuActivity } from "react-icons/lu";
+import { useSubmit } from "react-router";
+import { LuScale, LuPlus } from "react-icons/lu";
 import { userQueries, userWeightQueries } from "~/db/queries";
 import { WeightChart } from "~/components/weight/WeightChart";
 import { BMIUnavailableMessage } from "~/components/weight/BMIUnavailableMessage";
@@ -34,9 +34,9 @@ export async function loader(args: Route.LoaderArgs) {
   try {
     const userData = userQueries.getByClerkId(auth.userId);
     const weightHistory = userData
-      ? userWeightQueries.getByUserId(userData.id)
+      ? userWeightQueries.getByUserId(auth.userId)
       : [];
-
+    console.log("weight history", weightHistory);
     return {
       userHeight: userData?.height_cm || null,
       weightHistory: weightHistory || [],
@@ -60,35 +60,21 @@ export async function action(args: Route.ActionArgs) {
   if (!auth?.userId) {
     throw new Error("User not authenticated");
   }
-
+  console.log("action", args);
   const formData = await request.formData();
   const intent = formData.get("intent") as string;
   const weight = formData.get("weight") as string;
-
+  console.log("intent", intent, "weight", weight);
   if (intent === "add_weight" && weight) {
     try {
-      // Get or create user
-      let userData = userQueries.getByClerkId(auth.userId);
-      if (!userData) {
-        const userResult = userQueries.create({
-          clerk_id: auth.userId,
-          name: auth.sessionClaims?.name || "User",
-          email: auth.sessionClaims?.email || "user@example.com",
-        });
-        userData = userQueries.getByClerkId(auth.userId);
-        if (!userData) throw new Error("Failed to create user");
-      }
-
       // Add weight entry
       userWeightQueries.create({
-        user_id: userData.id,
+        user_id: auth.userId,
         weight_kg: parseFloat(weight),
         recorded_at: new Date().toISOString(),
       });
-
       return { success: true };
     } catch (error) {
-      console.error("Error adding weight:", error);
       return { error: "Failed to add weight. Please try again." };
     }
   }
@@ -96,9 +82,23 @@ export async function action(args: Route.ActionArgs) {
   return { error: "Invalid action" };
 }
 
+// BMI calculation helper
+const calculateBMI = (weightKg: number, heightCm: number): number => {
+  const heightM = heightCm / 100;
+  return weightKg / (heightM * heightM);
+};
+
+// BMI category helper
+const getBMICategory = (bmi: number): { label: string; color: string } => {
+  if (bmi < 18.5) return { label: "Underweight", color: "text-blue-400" };
+  if (bmi < 25) return { label: "Normal", color: "text-green-400" };
+  if (bmi < 30) return { label: "Overweight", color: "text-yellow-400" };
+  return { label: "Obese", color: "text-red-400" };
+};
+
 export default function Weight({ loaderData }: Route.ComponentProps) {
   const { user } = useUser();
-  const revalidator = useRevalidator();
+  const submit = useSubmit();
   const [showAddForm, setShowAddForm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showBMI, setShowBMI] = useState(false);
@@ -115,39 +115,13 @@ export default function Weight({ loaderData }: Route.ComponentProps) {
       formData.append("intent", "add_weight");
       formData.append("weight", weightValue.toString());
 
-      const response = await fetch("/weight", {
-        method: "POST",
-        body: formData,
-      });
-
-      const result = await response.json();
-
-      if (result.error) {
-        console.error("Error saving weight:", result.error);
-      } else {
-        setShowAddForm(false);
-        // Revalidate loader data to get updated weight history
-        revalidator.revalidate();
-      }
+      submit(formData, { method: "POST" });
+      setShowAddForm(false);
     } catch (error) {
       console.error("Error saving weight:", error);
     } finally {
       setIsLoading(false);
     }
-  };
-
-  // BMI calculation helper
-  const calculateBMI = (weightKg: number, heightCm: number): number => {
-    const heightM = heightCm / 100;
-    return weightKg / (heightM * heightM);
-  };
-
-  // BMI category helper
-  const getBMICategory = (bmi: number): { label: string; color: string } => {
-    if (bmi < 18.5) return { label: "Underweight", color: "text-blue-400" };
-    if (bmi < 25) return { label: "Normal", color: "text-green-400" };
-    if (bmi < 30) return { label: "Overweight", color: "text-yellow-400" };
-    return { label: "Obese", color: "text-red-400" };
   };
 
   // Calculate stats
@@ -224,6 +198,7 @@ export default function Weight({ loaderData }: Route.ComponentProps) {
           {/* Weight/BMI Chart */}
           {weightHistory.length >= 2 && (
             <WeightChart
+              key={weightHistory.length}
               weightHistory={weightHistory}
               userHeight={userHeight}
               showBMI={showBMI}

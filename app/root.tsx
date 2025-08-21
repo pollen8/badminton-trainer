@@ -59,11 +59,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App({ loaderData }: Route.ComponentProps) {
   const location = useLocation();
-  console.log("loader data", loaderData);
-  console.log(
-    "Clerk publishable key:",
-    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-  );
   return (
     <>
       <ClerkProvider loaderData={loaderData}>

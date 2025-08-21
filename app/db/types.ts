@@ -77,7 +77,7 @@ export interface UserPlan {
 
 export interface UserWeight {
   id: number;
-  user_id: number;
+  user_id: string;
   weight_kg: number;
   recorded_at: string;
   notes?: string;
