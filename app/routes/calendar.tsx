@@ -9,7 +9,20 @@ import {
   LuPencil,
 } from "react-icons/lu";
 
-export function loader({ request }: Route.LoaderArgs) {
+export async function loader(args: Route.LoaderArgs) {
+  const { getAuth } = await import("@clerk/react-router/ssr.server");
+  const auth = await getAuth(args);
+  const { request } = args;
+
+  if (!auth?.userId) {
+    return { 
+      calendarData: [], 
+      currentYear: new Date().getFullYear(), 
+      currentMonth: new Date().getMonth() + 1,
+      user: null
+    };
+  }
+
   const url = new URL(request.url);
   const yearParam = url.searchParams.get("year");
   const monthParam = url.searchParams.get("month");
@@ -18,9 +31,14 @@ export function loader({ request }: Route.LoaderArgs) {
   const year = yearParam ? parseInt(yearParam) : today.getFullYear();
   const month = monthParam ? parseInt(monthParam) : today.getMonth() + 1;
 
-  const calendarData = calendarQueries.getMonthData(year, month);
+  const calendarData = calendarQueries.getMonthData(auth.userId, year, month);
 
-  return { calendarData, currentYear: year, currentMonth: month };
+  return { 
+    calendarData, 
+    currentYear: year, 
+    currentMonth: month,
+    user: auth
+  };
 }
 
 export function meta({}: Route.MetaArgs) {
@@ -34,8 +52,20 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Calendar({ loaderData }: Route.ComponentProps) {
-  const { calendarData, currentYear, currentMonth } = loaderData;
+  const { calendarData, currentYear, currentMonth, user } = loaderData;
   const [view, setView] = useState<"calendar" | "list">("calendar");
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-200 mb-4">
+            Please sign in to view your calendar
+          </h1>
+        </div>
+      </div>
+    );
+  }
 
   // Group data by date
   const dataByDate: Record<string, any[]> = {};
@@ -141,26 +171,26 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                 className={`text-xs px-2 py-1 rounded text-white cursor-pointer hover:opacity-80 transition-opacity ${
                   item.type === "workout"
                     ? "bg-purple-500"
-                    : item.completed_at
+                    : item.completed || item.completed_at
                       ? "bg-green-500"
                       : "bg-blue-500"
                 }`}
                 onClick={() => {
-                  if (item.type === "session" && !item.completed_at) {
-                    window.location.href = `/sessions/${item.id}/workout`;
+                  if (item.type === "session" && !item.completed && !item.completed_at) {
+                    window.location.href = `/sessions/${item.session_id}/workout`;
                   } else if (item.type === "workout") {
                     window.location.href = `/workouts/${item.id}/edit`;
                   } else {
-                    window.location.href = `/sessions/${item.id}/edit`;
+                    window.location.href = `/sessions/${item.session_id}/edit`;
                   }
                 }}
                 title={
-                  item.type === "session" && !item.completed_at
+                  item.type === "session" && !item.completed && !item.completed_at
                     ? "Click to start workout"
                     : "Click to edit"
                 }
               >
-                {item.type === "session" && !item.completed_at && "▶ "}
+                {item.type === "session" && !item.completed && !item.completed_at && "▶ "}
                 {item.name}
               </div>
             ))}
@@ -204,12 +234,12 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                   {item.type === "session" && (
                     <span
                       className={`inline-block px-2 py-1 text-xs font-medium rounded-full border ${
-                        item.completed_at
+                        item.completed || item.completed_at
                           ? "bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-200 border-green-400/30"
                           : "bg-gradient-to-r from-indigo-500/20 to-indigo-600/20 text-indigo-200 border-indigo-400/30"
                       }`}
                     >
-                      {item.completed_at ? "Completed" : "Scheduled"}
+                      {item.completed || item.completed_at ? "Completed" : "Scheduled"}
                     </span>
                   )}
                 </div>
@@ -220,11 +250,11 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                       {new Date(item.date).toLocaleDateString()}
                     </span>
                   </div>
-                  {item.workout_name && (
+                  {item.plan_name && (
                     <div className="flex justify-between">
-                      <span>Workout:</span>
+                      <span>Plan:</span>
                       <span className="font-medium text-gray-200">
-                        {item.workout_name}
+                        {item.plan_name}
                       </span>
                     </div>
                   )}
@@ -234,10 +264,10 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                       <p className="text-gray-300 mt-1">{item.description}</p>
                     </div>
                   )}
-                  {item.type === "session" && !item.completed_at && (
+                  {item.type === "session" && !item.completed && !item.completed_at && (
                     <div className="mt-3">
                       <a
-                        href={`/sessions/${item.id}/workout`}
+                        href={`/sessions/${item.session_id}/workout`}
                         className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white text-sm font-medium rounded-lg hover:from-green-500 hover:to-green-600 transition-all shadow-lg hover:shadow-xl"
                       >
                         <LuZap className="w-4 h-4 mr-2" />
@@ -248,9 +278,9 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                 </div>
               </div>
               <div className="ml-3 flex gap-2">
-                {item.type === "session" && !item.completed_at && (
+                {item.type === "session" && !item.completed && !item.completed_at && (
                   <a
-                    href={`/sessions/${item.id}/workout`}
+                    href={`/sessions/${item.session_id}/workout`}
                     className="p-2 hover:bg-green-500/20 rounded-lg transition-colors text-green-400 hover:text-green-300"
                     aria-label="Start workout session"
                   >
@@ -261,7 +291,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                   href={
                     item.type === "workout"
                       ? `/workouts/${item.id}/edit`
-                      : `/sessions/${item.id}/edit`
+                      : `/sessions/${item.session_id}/edit`
                   }
                   className="p-2 hover:bg-white/10 rounded-lg transition-colors text-gray-400 hover:text-gray-300"
                   aria-label={`Edit ${item.type}`}

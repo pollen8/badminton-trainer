@@ -83,6 +83,16 @@ export interface UserWeight {
   notes?: string;
 }
 
+export interface UserPlanSession {
+  id: number;
+  user_plan_id: number;
+  session_id: number;
+  scheduled_date: string;
+  completed: boolean;
+  completed_at?: string;
+  created_at: string;
+}
+
 // Extended types with relationships
 export interface ExerciseSetWithExercise extends ExerciseSet {
   exercise: Exercise;

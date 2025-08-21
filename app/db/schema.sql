@@ -98,6 +98,20 @@ CREATE TABLE IF NOT EXISTS user_weight (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- User plan sessions (scheduled sessions for a user's selected plan)
+CREATE TABLE IF NOT EXISTS user_plan_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_plan_id INTEGER NOT NULL,
+  session_id INTEGER NOT NULL,
+  scheduled_date DATE NOT NULL,
+  completed BOOLEAN DEFAULT FALSE,
+  completed_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_plan_id) REFERENCES user_plans(id) ON DELETE CASCADE,
+  FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+  UNIQUE(user_plan_id, session_id, scheduled_date)
+);
+
 -- Indexes for better performance
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users(clerk_id);
@@ -108,3 +122,6 @@ CREATE INDEX IF NOT EXISTS idx_sessions_plan ON sessions(plan_id);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON exercise_sets(session_id);
 CREATE INDEX IF NOT EXISTS idx_progress_exercise ON progress_logs(exercise_id, date);
 CREATE INDEX IF NOT EXISTS idx_user_weight_user ON user_weight(user_id, recorded_at);
+CREATE INDEX IF NOT EXISTS idx_user_plan_sessions_user_plan ON user_plan_sessions(user_plan_id);
+CREATE INDEX IF NOT EXISTS idx_user_plan_sessions_date ON user_plan_sessions(scheduled_date);
+CREATE INDEX IF NOT EXISTS idx_user_plan_sessions_completed ON user_plan_sessions(completed);

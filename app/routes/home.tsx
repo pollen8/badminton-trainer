@@ -2,19 +2,109 @@ import type { Route } from "./+types/home";
 import {
   userQueries,
   userPlanQueries,
-  sessionQueries,
   planQueries,
+  sessionQueries,
+  userPlanSessionQueries,
 } from "~/db/queries";
 import { useUser } from "@clerk/react-router";
-import { Link } from "react-router";
+import { redirect, useActionData } from "react-router";
+import { createUserPlanSessions } from "~/utils/scheduling";
 
-import { UpcomingSession } from "~/components/home/UpcomingSession";
+import { WelcomeHeader } from "~/components/home/WelcomeHeader";
+import { PlanSelectionSection } from "~/components/home/PlanSelectionSection";
+import { NoActivePlan } from "~/components/home/NoActivePlan";
+import { SignInPrompt } from "~/components/home/SignInPrompt";
+import { TodaysSessionCard } from "~/components/home/TodaysSessionCard";
 
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Dashboard - Exercise Tracker" },
     { name: "description", content: "Your fitness dashboard" },
   ];
+}
+
+export async function action(args: Route.ActionArgs) {
+  const { getAuth } = await import("@clerk/react-router/ssr.server");
+  const auth = await getAuth(args);
+  const { request } = args;
+
+  if (!auth?.userId) {
+    throw new Error("User not authenticated");
+  }
+
+  const formData = await request.formData();
+  const intent = formData.get("intent") as string;
+  const planId = formData.get("planId") as string;
+
+  if (intent === "select_plan" && planId) {
+    try {
+      // Get or create user
+      let user = userQueries.getByClerkId(auth.userId);
+      if (!user) {
+        // Create user if doesn't exist
+        const userResult = userQueries.create({
+          clerk_id: auth.userId,
+          name: auth.sessionClaims?.name || "User",
+          email: auth.sessionClaims?.email || "user@example.com",
+        });
+        user = userQueries.getByClerkId(auth.userId);
+        if (!user) throw new Error("Failed to create user");
+      }
+
+      // Check if user already has this plan
+      const existingUserPlan = userPlanQueries.getByUserId(auth.userId).find(
+        (up) => up.plan_id === parseInt(planId)
+      );
+
+      if (existingUserPlan) {
+        return { error: "You have already selected this plan" };
+      }
+
+      // Create user_plan entry
+      const userPlanResult = userPlanQueries.create({
+        user_id: auth.userId,
+        plan_id: parseInt(planId),
+        start_date: new Date().toISOString().split('T')[0],
+        status: 'not_completed',
+      });
+
+      // Get the created user_plan ID
+      const userPlan = userPlanQueries.getByUserId(auth.userId).find(
+        (up) => up.plan_id === parseInt(planId)
+      );
+
+      if (!userPlan) {
+        throw new Error("Failed to create user plan");
+      }
+
+      // Get all sessions for this plan
+      const planSessions = sessionQueries.getByPlanId(parseInt(planId));
+
+      if (planSessions.length > 0) {
+        // Create scheduled sessions (3 per week starting from today)
+        const userPlanSessions = createUserPlanSessions(
+          userPlan.id,
+          planSessions,
+          3 // 3 sessions per week
+        );
+
+        // Insert all scheduled sessions
+        userPlanSessionQueries.createMultiple(userPlanSessions);
+      }
+
+      // Update user's current_plan_id
+      userQueries.update(user.id, {
+        current_plan_id: parseInt(planId),
+      });
+
+      return redirect("/");
+    } catch (error) {
+      console.error("Error selecting plan:", error);
+      return { error: "Failed to select plan. Please try again." };
+    }
+  }
+
+  return { error: "Invalid action" };
 }
 
 export async function loader(args: Route.LoaderArgs) {
@@ -27,7 +117,7 @@ export async function loader(args: Route.LoaderArgs) {
       userData: null,
       userPlans: [],
       currentPlan: null,
-      upcomingSessions: [],
+      publishedPlans: [],
     };
   }
 
@@ -37,16 +127,24 @@ export async function loader(args: Route.LoaderArgs) {
     const currentPlan = userData?.current_plan_id
       ? planQueries.getById(userData.current_plan_id)
       : null;
-    const upcomingSessions = currentPlan
-      ? sessionQueries.getByPlanId(currentPlan.id).slice(0, 3)
+    
+    // Get published plans when user has no user_plans
+    const publishedPlans = userPlans.length === 0 
+      ? planQueries.getAll().filter(plan => plan.published)
       : [];
+
+    // Get today's session if user has plans
+    const todaysSession = userPlans.length > 0 
+      ? userPlanSessionQueries.getTodaysSession(auth.userId)
+      : null;
 
     return {
       user: auth,
       userData,
       userPlans,
       currentPlan,
-      upcomingSessions,
+      publishedPlans,
+      todaysSession,
     };
   } catch (error) {
     console.error("Error loading home data:", error);
@@ -55,93 +153,45 @@ export async function loader(args: Route.LoaderArgs) {
       userData: null,
       userPlans: [],
       currentPlan: null,
-      upcomingSessions: [],
+      publishedPlans: [],
+      todaysSession: null,
     };
   }
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { user: clientUser } = useUser();
-  const { user, userData, userPlans, currentPlan, upcomingSessions } =
-    loaderData;
+  const { user, userData, userPlans, currentPlan, publishedPlans, todaysSession } = loaderData;
+  const actionData = useActionData<typeof action>();
 
   if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-200 mb-4">
-            Please sign in to continue
-          </h1>
-        </div>
-      </div>
-    );
+    return <SignInPrompt />;
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900">
       <main className="px-4 py-8">
         <div className="max-w-6xl mx-auto space-y-8">
-          {/* Welcome Header */}
-          <div className="text-center">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 bg-clip-text text-transparent mb-2">
-              Welcome back
-            </h1>
-            <p className="text-gray-400">Ready to crush your fitness goals?</p>
-          </div>
+          <WelcomeHeader />
 
-          {/* Upcoming Sessions */}
-          {upcomingSessions.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-gray-200">
-                  Upcoming Sessions
-                </h2>
-                <Link
-                  to="/calendar"
-                  className="text-indigo-400 hover:text-indigo-300 text-sm transition-colors"
-                >
-                  View calendar
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {upcomingSessions.map((session, index) => (
-                  <UpcomingSession
-                    key={session.id}
-                    session={session}
-                    index={index}
-                  />
-                ))}
-              </div>
+          {/* Today's Session Card - Show when user has a session today */}
+          {todaysSession && (
+            <div className="max-w-2xl mx-auto">
+              <TodaysSessionCard session={todaysSession} />
             </div>
           )}
 
-          {/* Current Plan Section */}
-          {currentPlan ? (
+          {userPlans.length === 0 ? (
+            <PlanSelectionSection 
+              publishedPlans={publishedPlans}
+              actionError={actionData?.error}
+            />
+          ) : currentPlan ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Current Plan Card */}
-
-              {/* Quick Stats */}
+              {/* Current Plan Card - TODO: Create component */}
+              {/* Quick Stats - TODO: Create component */}
             </div>
           ) : (
-            /* No Current Plan */
-            <div className="text-center py-12">
-              <div className="glass-card p-8 max-w-md mx-auto">
-                <h2 className="text-xl font-semibold text-gray-200 mb-4">
-                  No Active Plan
-                </h2>
-                <p className="text-gray-400 mb-6">
-                  Choose a workout plan to get started with your fitness
-                  journey.
-                </p>
-                <Link
-                  to="/plans"
-                  className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25"
-                >
-                  Browse Plans
-                </Link>
-              </div>
-            </div>
+            <NoActivePlan />
           )}
         </div>
       </main>

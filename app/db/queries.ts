@@ -7,6 +7,7 @@ import { setQueries } from "./queries/exerciseSetQueries";
 import { progressQueries } from "./queries/progressQueries";
 import { userQueries } from "./queries/userQueries";
 import { userPlanQueries } from "./queries/userPlanQueries";
+import { userPlanSessionQueries } from "./queries/userPlanSessionQueries";
 import { calendarQueries } from "./queries/calendarQueries";
 
 export {
@@ -18,5 +19,6 @@ export {
   progressQueries,
   userQueries,
   userPlanQueries,
+  userPlanSessionQueries,
   calendarQueries,
 };
