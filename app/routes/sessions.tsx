@@ -33,11 +33,11 @@ export default function Sessions() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadSessions = () => {
+  const loadSessions = async () => {
     try {
       const data = planId
-        ? sessionQueries.getByPlanId(parseInt(planId))
-        : sessionQueries.getWithExerciseCount();
+        ? await sessionQueries.getByPlanId(parseInt(planId))
+        : await sessionQueries.getWithExerciseCount();
       setSessions(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to load sessions:', error);
@@ -46,9 +46,13 @@ export default function Sessions() {
   };
 
   useEffect(() => {
-    setIsLoading(true);
-    loadSessions();
-    setIsLoading(false);
+    const loadData = async () => {
+      setIsLoading(true);
+      await loadSessions();
+      setIsLoading(false);
+    };
+    
+    loadData();
   }, [planId]);
 
   // Filter sessions by search query
@@ -209,14 +213,14 @@ function SessionCard({ session, onUpdate }: { session: any; onUpdate: () => void
   const handleDelete = async () => {
     setIsSubmitting(true);
     try {
-      sessionQueries.softDelete(session.id);
-      onUpdate();
+      await sessionQueries.softDelete(session.id);
+      setShowDeleteConfirm(false);
+      await onUpdate();
     } catch (error) {
       console.error('Failed to delete session:', error);
     } finally {
       setIsSubmitting(false);
     }
-    setShowDeleteConfirm(false);
   };
 
   const formatDate = (dateString: string) => {
