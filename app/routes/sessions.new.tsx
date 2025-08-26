@@ -1,6 +1,6 @@
-import type { Route } from "./+types/sessions.new";
 import { sessionQueries, planQueries } from "~/db/queries";
-import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { LuChevronLeft } from "react-icons/lu";
 import {
   FormContainer,
@@ -15,65 +15,86 @@ import {
   ButtonGroup,
 } from "~/components/form";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "New Workout Session - Exercise Tracker" },
     { name: "description", content: "Create a new workout session" },
   ];
 }
 
-export function loader({ request }: Route.LoaderArgs) {
-  const url = new URL(request.url);
-  const planId = url.searchParams.get("plan_id");
+export default function NewSession() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const preselectedWorkoutId = searchParams.get("plan_id");
+  
+  const [workouts, setWorkouts] = useState<any[]>([]);
+  const [formData, setFormData] = useState({
+    plan_id: preselectedWorkoutId || "",
+    name: "",
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const workouts = planQueries.getAll();
+  useEffect(() => {
+    try {
+      const data = planQueries.getAll();
+      setWorkouts(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Failed to load workouts:', error);
+      setWorkouts([]);
+    }
+  }, []);
 
-  return { workouts, preselectedWorkoutId: planId };
-}
+  useEffect(() => {
+    if (preselectedWorkoutId) {
+      setFormData(prev => ({ ...prev, plan_id: preselectedWorkoutId }));
+    }
+  }, [preselectedWorkoutId]);
 
-export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const planId = formData.get("plan_id") as string;
-  const name = formData.get("name") as string;
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    // Clear error when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
+  };
 
-  // Validation
-  const errors: Record<string, string> = {};
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    // Validation
+    const newErrors: Record<string, string> = {};
+    if (!formData.plan_id?.trim()) {
+      newErrors.plan_id = "Workout plan is required";
+    }
+    if (!formData.name?.trim()) {
+      newErrors.name = "Session name is required";
+    }
 
-  if (!planId?.trim()) {
-    errors.plan_id = "Workout plan is required";
-  }
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setIsSubmitting(false);
+      return;
+    }
 
-  if (!name?.trim()) {
-    errors.name = "Session name is required";
-  }
+    try {
+      sessionQueries.create({
+        plan_id: parseInt(formData.plan_id),
+        name: formData.name.trim(),
+      });
 
-  if (Object.keys(errors).length > 0) {
-    return { errors };
-  }
-
-  try {
-    sessionQueries.create({
-      plan_id: parseInt(planId),
-      name: name.trim(),
-    });
-
-    return redirect("/sessions");
-  } catch (error) {
-    return {
-      errors: {
+      navigate("/sessions");
+    } catch (error) {
+      console.error("Failed to create workout session:", error);
+      setErrors({
         form: "Failed to create workout session. Please try again.",
-      },
-    };
-  }
-}
-
-export default function NewSession({
-  loaderData,
-}: Route.ComponentProps) {
-  const { workouts, preselectedWorkoutId } = loaderData;
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   // Common session types for badminton training
   const sessionTypes = [
@@ -106,18 +127,19 @@ export default function NewSession({
       {/* Form */}
       <main className="px-4 py-6">
         <FormContainer>
-          <Form method="post" className="space-y-6">
-            <FormError error={actionData?.errors?.form} />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <FormError error={errors?.form} />
 
             <InputGroup
               name="plan_id"
               label="Workout Plan *"
-              error={actionData?.errors?.plan_id}
+              error={errors?.plan_id}
             >
               <Select
                 name="plan_id"
-                defaultValue={preselectedWorkoutId || ""}
-                error={actionData?.errors?.plan_id}
+                value={formData.plan_id}
+                onChange={handleInputChange}
+                error={errors?.plan_id}
               >
                 <Option value="">Select a workout plan</Option>
                 {workouts.map((workout: any) => (
@@ -128,11 +150,13 @@ export default function NewSession({
               </Select>
             </InputGroup>
 
-            <InputGroup label="Session Name *" error={actionData?.errors?.name}>
+            <InputGroup label="Session Name *" error={errors?.name}>
               <Input
                 name="name"
+                value={formData.name}
+                onChange={handleInputChange}
                 placeholder="e.g., Monday Morning Explosive Power"
-                error={actionData?.errors?.name}
+                error={errors?.name}
               />
 
               {/* Quick Name Options */}
@@ -144,10 +168,11 @@ export default function NewSession({
                       key={type}
                       type="button"
                       onClick={() => {
-                        const input = document.querySelector(
-                          'input[name="name"]'
-                        ) as HTMLInputElement;
-                        if (input) input.value = type;
+                        setFormData(prev => ({ ...prev, name: type }));
+                        // Clear error when user selects a quick option
+                        if (errors.name) {
+                          setErrors(prev => ({ ...prev, name: '' }));
+                        }
                       }}
                       className="px-3 py-1 bg-white/10 text-gray-300 text-xs rounded-full hover:bg-white/20 hover:text-white transition-all border border-white/20"
                     >
@@ -189,7 +214,7 @@ export default function NewSession({
                 <li>Mark the session as complete when finished</li>
               </ol>
             </InfoCard>
-          </Form>
+          </form>
         </FormContainer>
       </main>
     </div>

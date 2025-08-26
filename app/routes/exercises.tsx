@@ -1,7 +1,5 @@
-import type { Route } from "./+types/exercises";
 import { exerciseQueries } from "~/db/queries";
-import { useState } from "react";
-import { useFetcher } from "react-router";
+import { useState, useEffect } from "react";
 import { LuSearch, LuZap, LuChevronDown } from "react-icons/lu";
 import type { Exercise } from "~/db/types";
 import {
@@ -17,29 +15,7 @@ import {
 } from "~/components/list";
 import { Pagination } from "~/components/Pagination";
 
-export function loader() {
-  const exercises = exerciseQueries.getAll();
-  return { exercises };
-}
-
-export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const intent = formData.get("intent");
-  const exerciseId = formData.get("exerciseId");
-
-  if (intent === "delete" && exerciseId) {
-    try {
-      exerciseQueries.softDelete(parseInt(exerciseId as string));
-      return { success: true };
-    } catch (error) {
-      return { error: "Failed to delete exercise" };
-    }
-  }
-
-  return { error: "Invalid action" };
-}
-
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "Exercises - Exercise Tracker" },
     {
@@ -51,14 +27,31 @@ export function meta({}: Route.MetaArgs) {
 
 const EXERCISES_PER_PAGE = 6;
 
-export default function Exercises({ loaderData }: Route.ComponentProps) {
-  const { exercises } = loaderData;
+export default function Exercises() {
+  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadExercises = async () => {
+    try {
+      const data = await exerciseQueries.getAll();
+      setExercises(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Failed to load exercises:", error);
+      setExercises([]);
+    }
+  };
+
+  useEffect(() => {
+    setIsLoading(true);
+    loadExercises();
+    setIsLoading(false);
+  }, []);
 
   // Filter exercises by category and search query
-  const filteredExercises = exercises
+  const filteredExercises = (exercises || [])
     .filter(
       (ex) => selectedCategory === "all" || ex.category === selectedCategory
     )
@@ -75,7 +68,10 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
     });
 
   // Get unique categories for filter
-  const categories = ["all", ...new Set(exercises.map((ex) => ex.category))];
+  const categories = [
+    "all",
+    ...new Set((exercises || []).map((ex) => ex.category)),
+  ];
 
   // Pagination logic
   const totalPages = Math.ceil(filteredExercises.length / EXERCISES_PER_PAGE);
@@ -148,11 +144,21 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
           }
         />
 
-        <div className="space-y-3">
-          {currentExercises.map((exercise) => (
-            <ExerciseCard key={exercise.id} exercise={exercise} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-8">
+            <div className="text-gray-400">Loading exercises...</div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {currentExercises.map((exercise) => (
+              <ExerciseCard
+                key={exercise.id}
+                exercise={exercise}
+                onUpdate={loadExercises}
+              />
+            ))}
+          </div>
+        )}
 
         {totalPages > 1 && (
           <div className="mt-8 mb-6">
@@ -194,16 +200,27 @@ export default function Exercises({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function ExerciseCard({ exercise }: { exercise: Exercise }) {
+function ExerciseCard({
+  exercise,
+  onUpdate,
+}: {
+  exercise: Exercise;
+  onUpdate: () => void;
+}) {
   const [expanded, setExpanded] = useState(false);
-  const fetcher = useFetcher();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleDelete = () => {
-    fetcher.submit(
-      { intent: "delete", exerciseId: exercise.id.toString() },
-      { method: "post" }
-    );
+  const handleDelete = async () => {
+    setIsSubmitting(true);
+    try {
+      exerciseQueries.softDelete(exercise.id);
+      onUpdate();
+    } catch (error) {
+      console.error("Failed to delete exercise:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
     setShowDeleteConfirm(false);
   };
 
@@ -285,7 +302,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
         confirmVariant="danger"
         onConfirm={handleDelete}
         onCancel={() => setShowDeleteConfirm(false)}
-        isLoading={fetcher.state === "submitting"}
+        isLoading={isSubmitting}
       />
     </>
   );

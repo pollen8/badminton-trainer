@@ -1,7 +1,6 @@
-import type { Route } from "./+types/sessions";
 import { sessionQueries } from "~/db/queries";
-import { useState } from "react";
-import { Form, useFetcher } from "react-router";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import { LuSearch, LuX, LuClock } from "react-icons/lu";
 import {
   ListHeader,
@@ -17,35 +16,7 @@ import {
 import { Pagination } from "~/components/Pagination";
 import { CardTitle } from "~/components/list/CardTitle";
 
-export function loader({ request }: Route.LoaderArgs) {
-  const url = new URL(request.url);
-  const planId = url.searchParams.get("plan_id");
-
-  const sessions = planId
-    ? sessionQueries.getByPlanId(parseInt(planId))
-    : sessionQueries.getWithExerciseCount();
-
-  return { sessions, planId };
-}
-
-export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const intent = formData.get("intent");
-  const sessionId = formData.get("sessionId");
-
-  if (intent === "delete" && sessionId) {
-    try {
-      sessionQueries.softDelete(parseInt(sessionId as string));
-      return { success: true };
-    } catch (error) {
-      return { error: "Failed to delete workout session" };
-    }
-  }
-
-  return { error: "Invalid action" };
-}
-
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "Workout Sessions - Exercise Tracker" },
     { name: "description", content: "View and manage your workout sessions" },
@@ -54,13 +25,34 @@ export function meta({}: Route.MetaArgs) {
 
 const SESSIONS_PER_PAGE = 8;
 
-export default function Sessions({ loaderData }: Route.ComponentProps) {
-  const { sessions, planId } = loaderData;
+export default function Sessions() {
+  const [searchParams] = useSearchParams();
+  const planId = searchParams.get("plan_id");
+  const [sessions, setSessions] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadSessions = () => {
+    try {
+      const data = planId
+        ? sessionQueries.getByPlanId(parseInt(planId))
+        : sessionQueries.getWithExerciseCount();
+      setSessions(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Failed to load sessions:', error);
+      setSessions([]);
+    }
+  };
+
+  useEffect(() => {
+    setIsLoading(true);
+    loadSessions();
+    setIsLoading(false);
+  }, [planId]);
 
   // Filter sessions by search query
-  const filteredSessions = sessions.filter((session: any) => {
+  const filteredSessions = (sessions || []).filter((session: any) => {
     if (!searchQuery.trim()) return true;
     const query = searchQuery.toLowerCase();
     return (
@@ -160,11 +152,17 @@ export default function Sessions({ loaderData }: Route.ComponentProps) {
           filterName={undefined}
         />
 
-        <div className="space-y-3">
-          {currentSessions.map((session: any) => (
-            <SessionCard key={session.id} session={session} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-8">
+            <div className="text-gray-400">Loading sessions...</div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {currentSessions.map((session: any) => (
+              <SessionCard key={session.id} session={session} onUpdate={loadSessions} />
+            ))}
+          </div>
+        )}
 
         {/* Pagination */}
         <Pagination
@@ -204,15 +202,20 @@ export default function Sessions({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function SessionCard({ session }: { session: any }) {
-  const fetcher = useFetcher();
+function SessionCard({ session, onUpdate }: { session: any; onUpdate: () => void }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleDelete = () => {
-    fetcher.submit(
-      { intent: "delete", sessionId: session.id.toString() },
-      { method: "post" }
-    );
+  const handleDelete = async () => {
+    setIsSubmitting(true);
+    try {
+      sessionQueries.softDelete(session.id);
+      onUpdate();
+    } catch (error) {
+      console.error('Failed to delete session:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
     setShowDeleteConfirm(false);
   };
 
@@ -267,7 +270,7 @@ function SessionCard({ session }: { session: any }) {
         confirmVariant="danger"
         onConfirm={handleDelete}
         onCancel={() => setShowDeleteConfirm(false)}
-        isLoading={fetcher.state === "submitting"}
+        isLoading={isSubmitting}
       />
     </Card>
   );

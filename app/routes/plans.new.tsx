@@ -1,6 +1,6 @@
-import type { Route } from "./+types/plans.new";
 import { planQueries } from "~/db/queries";
-import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { useState } from "react";
+import { useNavigate } from "react-router";
 import { LuChevronLeft } from "react-icons/lu";
 import {
   FormContainer,
@@ -13,52 +13,72 @@ import {
   Checkbox,
 } from "~/components/form";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "New Plan - Exercise Tracker" },
     { name: "description", content: "Create a new plan plan" },
   ];
 }
 
-export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const name = formData.get("name") as string;
-  const description = formData.get("description") as string;
-  const published = formData.get("published") === "on";
-  console.log("published", published);
-  // Validation
-  const errors: Record<string, string> = {};
-
-  if (!name?.trim()) {
-    errors.name = "Plan name is required";
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { errors };
-  }
-
-  try {
-    planQueries.create({
-      name: name.trim(),
-      description: description?.trim() || undefined,
-      published,
-    });
-
-    return redirect("/plans");
-  } catch (error) {
-    console.error("Failed to create plan:", error);
-    return {
-      errors: {
-        form: "Failed to create plan. Please try again.",
-      },
-    };
-  }
-}
-
 export default function NewPlan() {
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    published: false,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value, type } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
+    }));
+    // Clear error when user starts typing
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    // Validation
+    const newErrors: Record<string, string> = {};
+    if (!formData.name?.trim()) {
+      newErrors.name = "Plan name is required";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      const res = await planQueries.create({
+        name: formData.name.trim(),
+        description: formData.description?.trim() || undefined,
+        published: formData.published,
+      });
+      console.log("Created plan", res);
+      navigate("/plans");
+    } catch (error) {
+      console.error("Failed to create plan:", error);
+      setErrors({
+        form: "Failed to create plan. Please try again.",
+      });
+    } finally {
+      console.log("fainlly done");
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen">
@@ -81,21 +101,23 @@ export default function NewPlan() {
       {/* Form */}
       <main className="px-4 py-6">
         <FormContainer>
-          <Form method="post" className="space-y-6">
-            <FormError error={actionData?.errors?.form} />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <FormError error={errors?.form} />
 
             <InputGroup
               label="Plan Name"
               name="name"
               required
-              error={actionData?.errors?.name}
+              error={errors?.name}
             >
               <Input
                 type="text"
                 id="name"
                 name="name"
+                value={formData.name}
+                onChange={handleInputChange}
                 placeholder="e.g., Badminton Training Week 1"
-                error={actionData?.errors?.name}
+                error={errors?.name}
               />
             </InputGroup>
 
@@ -107,6 +129,8 @@ export default function NewPlan() {
               <Textarea
                 id="description"
                 name="description"
+                value={formData.description}
+                onChange={handleInputChange}
                 rows={4}
                 placeholder="Describe your plan goals and structure..."
               />
@@ -116,6 +140,8 @@ export default function NewPlan() {
               <Checkbox
                 id="published"
                 name="published"
+                checked={formData.published}
+                onChange={handleInputChange}
                 label="Make this plan available to users"
                 helpText="Published plans can be selected by users for their workout tracking"
               />
@@ -145,7 +171,7 @@ export default function NewPlan() {
                 Create Plan
               </SubmitButton>
             </div>
-          </Form>
+          </form>
         </FormContainer>
       </main>
     </div>

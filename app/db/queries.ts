@@ -1,14 +1,14 @@
-import { getDatabase } from "./database";
-import { exerciseQueries } from "./queries/exerciseQueries";
-import { userWeightQueries } from "./queries/userWeightQueries";
-import { planQueries } from "./queries/planQueries";
-import { sessionQueries } from "./queries/sessionQueries";
-import { setQueries } from "./queries/exerciseSetQueries";
-import { progressQueries } from "./queries/progressQueries";
-import { userQueries } from "./queries/userQueries";
-import { userPlanQueries } from "./queries/userPlanQueries";
-import { userPlanSessionQueries } from "./queries/userPlanSessionQueries";
-import { calendarQueries } from "./queries/calendarQueries";
+// Import all Tauri-compatible query modules
+import { userQueries } from "./queries/userQueries-tauri";
+import { planQueries } from "./queries/planQueries-tauri";
+import { sessionQueries } from "./queries/sessionQueries-tauri";
+import { userPlanQueries } from "./queries/userPlanQueries-tauri";
+import { userPlanSessionQueries } from "./queries/userPlanSessionQueries-tauri";
+import { setQueries } from "./queries/exerciseSetQueries-tauri";
+import { exerciseQueries } from "./queries/exerciseQueries-tauri";
+import { userWeightQueries } from "./queries/userWeightQueries-tauri";
+import { progressQueries } from "./queries/progressQueries-tauri";
+import { calendarQueries } from "./queries/calendarQueries-tauri";
 
 export {
   exerciseQueries,

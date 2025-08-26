@@ -18,6 +18,18 @@ export const userPlanSessionQueries = {
       .all(userPlanId) as UserPlanSession[];
   },
 
+  getByUserId: (userId: string) => {
+    return db()
+      .prepare(`
+        SELECT ups.*
+        FROM user_plan_sessions ups
+        JOIN user_plans up ON ups.user_plan_id = up.id
+        WHERE up.user_id = ?
+        ORDER BY ups.scheduled_date ASC
+      `)
+      .all(userId) as UserPlanSession[];
+  },
+
   getUpcoming: (userPlanId: number, limit = 10) => {
     return db()
       .prepare(
@@ -154,5 +166,46 @@ export const userPlanSessionQueries = {
         LIMIT 1
       `)
       .get(userId, todayStr);
+  },
+
+  getOverdueSessions: (userId: string, limit = 5) => {
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    
+    return db()
+      .prepare(`
+        SELECT 
+          ups.*,
+          s.name as session_name,
+          p.name as plan_name,
+          (julianday('now') - julianday(ups.scheduled_date)) as days_overdue
+        FROM user_plan_sessions ups
+        JOIN user_plans up ON ups.user_plan_id = up.id
+        JOIN sessions s ON ups.session_id = s.id
+        JOIN plans p ON up.plan_id = p.id
+        WHERE up.user_id = ? 
+        AND ups.scheduled_date < ?
+        AND ups.completed = 0
+        ORDER BY ups.scheduled_date ASC
+        LIMIT ?
+      `)
+      .all(userId, todayStr, limit);
+  },
+
+  checkPlanCompletion: (userId: string, userPlanId: number) => {
+    return db()
+      .prepare(`
+        SELECT 
+          COUNT(*) as total_sessions,
+          COUNT(CASE WHEN completed = 1 THEN 1 END) as completed_sessions,
+          up.plan_id,
+          p.name as plan_name
+        FROM user_plan_sessions ups
+        JOIN user_plans up ON ups.user_plan_id = up.id
+        JOIN plans p ON up.plan_id = p.id
+        WHERE up.user_id = ? AND ups.user_plan_id = ?
+        GROUP BY ups.user_plan_id
+      `)
+      .get(userId, userPlanId);
   },
 };

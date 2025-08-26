@@ -7,24 +7,17 @@ import {
   ScrollRestoration,
   useLocation,
 } from "react-router";
-import { getAuth, rootAuthLoader } from "@clerk/react-router/ssr.server";
-
-import { ClerkProvider } from "@clerk/react-router";
-
 import type { Route } from "./+types/root";
 import "./app.css";
 import Navigation from "./components/Navigation";
-import { UserSync } from "./components/UserSync";
 
-export async function loader(args: Route.LoaderArgs) {
-  // Use `getAuth()` to get the user's ID
-  const user = await getAuth(args);
-  const userRole = user?.sessionClaims?.metadata?.role;
-  console.log(userRole);
-
-  // Get the auth data from rootAuthLoader
-  return await rootAuthLoader(args);
+export async function clientLoader(args: Route.LoaderArgs) {
+  // Simple loader for Tauri - no auth needed
+  return {};
 }
+
+// Disable hydration for client-only routing
+clientLoader.hydrate = false;
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -61,11 +54,8 @@ export default function App({ loaderData }: Route.ComponentProps) {
   const location = useLocation();
   return (
     <>
-      <ClerkProvider loaderData={loaderData}>
-        <UserSync />
-        <Navigation currentPath={location.pathname} />
-        <Outlet />
-      </ClerkProvider>
+      <Navigation currentPath={location.pathname} />
+      <Outlet />
     </>
   );
 }

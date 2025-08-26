@@ -1,5 +1,6 @@
 import type { Route } from "./+types/sessions.$id.workout";
-import { sessionQueries, setQueries } from "~/db/queries";
+import { sessionQueries, setQueries, userPlanQueries } from "~/db/queries";
+import { userPlanSessionQueries } from "~/db/queries/userPlanSessionQueries-tauri";
 import { redirect, useActionData, useNavigation } from "react-router";
 import { useState, useEffect } from "react";
 import { LuChevronLeft, LuLoaderCircle } from "react-icons/lu";
@@ -26,30 +27,45 @@ export function loader({ params }: Route.LoaderArgs) {
 export async function action({ request, params }: Route.ActionArgs) {
   const sessionId = parseInt(params.id);
   
-  if (request.method === "GET") {
-    const url = new URL(request.url);
-    const intent = url.searchParams.get("intent");
-    
-    if (intent === "complete_session") {
-      try {
-        sessionQueries.complete(sessionId);
-        return redirect(`/sessions/${sessionId}/workout?completed=true`);
-      } catch (error) {
-        return { error: "Failed to complete session" };
-      }
-    }
-    
-    return null;
-  }
-  
   const formData = await request.formData();
   const intent = formData.get("intent") as string;
   
   if (intent === "complete_session") {
     try {
-      sessionQueries.complete(sessionId);
-      return redirect(`/sessions/${sessionId}/workout?completed=true`);
+      const { getAuth } = await import("@clerk/react-router/ssr.server");
+      const auth = await getAuth({ request });
+      
+      if (!auth?.userId) {
+        return { error: "User not authenticated" };
+      }
+
+      // Step 1: Mark the user_plan_session as completed
+      const userPlanSessions = await userPlanSessionQueries.getByUserId(auth.userId);
+      const relevantUserPlanSession = userPlanSessions.find(ups => 
+        ups.session_id === sessionId && !ups.completed
+      );
+      
+      if (relevantUserPlanSession) {
+        await userPlanSessionQueries.markCompleted(relevantUserPlanSession.id);
+        
+        // Step 2: Check if all sessions in the plan are now completed
+        const completionStats = await userPlanSessionQueries.checkPlanCompletion(auth.userId, relevantUserPlanSession.user_plan_id);
+        
+        if (completionStats && completionStats.total_sessions === completionStats.completed_sessions) {
+          // Step 3: All sessions complete - mark the user_plan as completed
+          userPlanQueries.complete(relevantUserPlanSession.user_plan_id);
+          // Step 4: Redirect to plan completion congratulations
+          return redirect(`/congratulations?userPlanId=${relevantUserPlanSession.user_plan_id}`);
+        } else {
+          // Step 3: Only session complete - show session completion message
+          return redirect(`/sessions/${sessionId}/workout?sessionCompleted=true`);
+        }
+      }
+      
+      // Fallback - no user_plan_session found, just show session completion
+      return redirect(`/sessions/${sessionId}/workout?sessionCompleted=true`);
     } catch (error) {
+      console.error("Error completing session:", error);
       return { error: "Failed to complete session" };
     }
   }
@@ -93,7 +109,8 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       const wasCompleted = url.searchParams.get('completed') === 'true';
-      if (wasCompleted || session.completed_at) {
+      const sessionCompleted = url.searchParams.get('sessionCompleted') === 'true';
+      if (wasCompleted || sessionCompleted || session.completed_at) {
         setShowCompletion(true);
       }
     } else if (session.completed_at) {
@@ -188,41 +205,30 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
           body: exerciseForm,
         }).then(() => {
           // Then complete session using form submission to ensure proper redirect handling
-          const sessionForm = new FormData();
-          sessionForm.append("intent", "complete_session");
-          
           const form = document.createElement('form');
           form.method = 'POST';
           form.action = window.location.pathname;
-          form.appendChild(sessionForm);
           
-          for (const [key, value] of sessionForm.entries()) {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = key;
-            input.value = value as string;
-            form.appendChild(input);
-          }
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'intent';
+          input.value = 'complete_session';
+          form.appendChild(input);
           
           document.body.appendChild(form);
           form.submit();
         });
       } else {
         // Complete session using form submission to ensure proper redirect handling
-        const sessionForm = new FormData();
-        sessionForm.append("intent", "complete_session");
-        
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = window.location.pathname;
         
-        for (const [key, value] of sessionForm.entries()) {
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = key;
-          input.value = value as string;
-          form.appendChild(input);
-        }
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'intent';
+        input.value = 'complete_session';
+        form.appendChild(input);
         
         document.body.appendChild(form);
         form.submit();
@@ -277,26 +283,28 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const DancingCat = () => (
+  const SessionComplete = () => (
     <div className="flex flex-col items-center justify-center py-12 text-center">
-      <div className="text-8xl animate-bounce mb-6">
-        🐱
+      <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mb-6 animate-bounce shadow-lg">
+        <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+        </svg>
       </div>
-      <div className="text-6xl mb-4">🎉</div>
-      <h2 className="text-3xl font-bold text-green-300 mb-2">Workout Complete!</h2>
-      <p className="text-lg text-gray-300 mb-6">Great job finishing your session!</p>
-      <div className="flex gap-4">
+      <h2 className="text-3xl font-bold text-green-300 mb-2">Session Complete!</h2>
+      <p className="text-lg text-gray-300 mb-2">Great work finishing this workout!</p>
+      <p className="text-sm text-gray-400 mb-6">{session.name}</p>
+      <div className="flex flex-col sm:flex-row gap-4">
         <a
-          href="/calendar"
+          href="/"
           className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105"
         >
-          Back to Calendar
+          Back to Home
         </a>
         <a
-          href="/sessions"
+          href="/calendar"
           className="bg-gray-700/50 hover:bg-gray-600/50 text-gray-200 px-6 py-3 rounded-xl font-medium transition-colors"
         >
-          All Sessions
+          View Calendar
         </a>
       </div>
     </div>
@@ -305,7 +313,7 @@ export default function SessionWorkout({ loaderData, params }: Route.ComponentPr
   if (showCompletion) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center">
-        <DancingCat />
+        <SessionComplete />
       </div>
     );
   }

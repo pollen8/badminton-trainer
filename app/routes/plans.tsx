@@ -1,8 +1,12 @@
-import type { Route } from "./+types/plans";
 import { planQueries } from "~/db/queries";
-import { useState } from "react";
-import { useFetcher } from "react-router";
-import { LuSearch, LuCalendar, LuEye, LuEyeOff } from "react-icons/lu";
+import { useState, useEffect } from "react";
+import {
+  LuSearch,
+  LuCalendar,
+  LuEye,
+  LuEyeOff,
+  LuRefreshCw,
+} from "react-icons/lu";
 import {
   ListHeader,
   SearchBar,
@@ -16,38 +20,7 @@ import {
 import { Pagination } from "~/components/Pagination";
 import { CardTitle } from "~/components/list/CardTitle";
 
-export function loader() {
-  const plans = planQueries.getWithSessionCount();
-  return { plans };
-}
-
-export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const intent = formData.get("intent");
-  const planId = formData.get("planId");
-
-  if (intent === "delete" && planId) {
-    try {
-      planQueries.softDelete(parseInt(planId as string));
-      return { success: true };
-    } catch (error) {
-      return { error: "Failed to delete plan" };
-    }
-  }
-
-  if (intent === "toggle_published" && planId) {
-    try {
-      planQueries.togglePublished(parseInt(planId as string));
-      return { success: true };
-    } catch (error) {
-      return { error: "Failed to toggle publish status" };
-    }
-  }
-
-  return { error: "Invalid action" };
-}
-
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "Plans - Exercise Tracker" },
     { name: "description", content: "View and manage your workout plans" },
@@ -56,13 +29,51 @@ export function meta({}: Route.MetaArgs) {
 
 const PLANS_PER_PAGE = 6;
 
-export default function Plans({ loaderData }: Route.ComponentProps) {
-  const { plans } = loaderData;
+export default function Plans() {
+  const [plans, setPlans] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  console.log(">> plans", plans);
+  const loadPlans = async () => {
+    try {
+      const data = await planQueries.getWithSessionCount();
+      setPlans(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Failed to load plans:", error);
+      setPlans([]);
+    }
+  };
+
+  useEffect(() => {
+    setIsLoading(true);
+    loadPlans();
+    setIsLoading(false);
+  }, []);
+
+  // // Reload plans when the page comes back into focus (e.g., after navigating back from another route)
+  // useEffect(() => {
+  //   const handleFocus = () => {
+  //     loadPlans();
+  //   };
+
+  //   const handleVisibilityChange = () => {
+  //     if (!document.hidden) {
+  //       loadPlans();
+  //     }
+  //   };
+
+  //   window.addEventListener("focus", handleFocus);
+  //   document.addEventListener("visibilitychange", handleVisibilityChange);
+
+  //   return () => {
+  //     window.removeEventListener("focus", handleFocus);
+  //     document.removeEventListener("visibilitychange", handleVisibilityChange);
+  //   };
+  // }, []);
 
   // Filter plans by search query
-  const filteredPlans = plans
+  const filteredPlans = (plans || [])
     .filter((plan: any) => {
       if (!searchQuery.trim()) return true;
       const query = searchQuery.toLowerCase();
@@ -98,6 +109,12 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
     setCurrentPage(1);
   };
 
+  const handleRefresh = () => {
+    setIsLoading(true);
+    loadPlans();
+    setIsLoading(false);
+  };
+
   return (
     <div className="min-h-screen">
       <ListHeader
@@ -106,6 +123,18 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
         itemName="plan"
         createUrl="/plans/new"
         createLabel="New Plan"
+        additionalActions={
+          <button
+            onClick={handleRefresh}
+            disabled={isLoading}
+            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Refresh plans"
+          >
+            <LuRefreshCw
+              className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`}
+            />
+          </button>
+        }
       />
 
       <div className="glass-card border-b border-white/10">
@@ -126,11 +155,17 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
           itemName="plan"
         />
 
-        <div className="space-y-3">
-          {currentPlans.map((plan: any) => (
-            <PlanCard key={plan.id} plan={plan} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-8">
+            <div className="text-gray-400">Loading plans...</div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {currentPlans.map((plan: any) => (
+              <PlanCard key={plan.id} plan={plan} onUpdate={loadPlans} />
+            ))}
+          </div>
+        )}
 
         <Pagination
           currentPage={currentPage}
@@ -166,23 +201,33 @@ export default function Plans({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function PlanCard({ plan }: { plan: any }) {
-  const fetcher = useFetcher();
+function PlanCard({ plan, onUpdate }: { plan: any; onUpdate: () => void }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleDelete = () => {
-    fetcher.submit(
-      { intent: "delete", planId: plan.id.toString() },
-      { method: "post" }
-    );
+  const handleDelete = async () => {
+    setIsSubmitting(true);
+    try {
+      await planQueries.softDelete(plan.id);
+      onUpdate();
+    } catch (error) {
+      console.error("Failed to delete plan:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
     setShowDeleteConfirm(false);
   };
 
-  const handleTogglePublished = () => {
-    fetcher.submit(
-      { intent: "toggle_published", planId: plan.id.toString() },
-      { method: "post" }
-    );
+  const handleTogglePublished = async () => {
+    setIsSubmitting(true);
+    try {
+      planQueries.togglePublished(plan.id);
+      onUpdate();
+    } catch (error) {
+      console.error("Failed to toggle publish status:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -219,7 +264,7 @@ function PlanCard({ plan }: { plan: any }) {
         <div className="ml-3 flex items-center gap-2">
           <button
             onClick={handleTogglePublished}
-            disabled={fetcher.state === "submitting"}
+            disabled={isSubmitting}
             className={`p-2 rounded-lg font-medium text-sm transition-all duration-200 disabled:opacity-50 ${
               plan.published
                 ? "bg-green-600/20 text-green-300 hover:bg-green-600/30 border border-green-500/30"
@@ -247,7 +292,7 @@ function PlanCard({ plan }: { plan: any }) {
         confirmLabel="Delete"
         onConfirm={handleDelete}
         onCancel={() => setShowDeleteConfirm(false)}
-        isLoading={fetcher.state === "submitting"}
+        isLoading={isSubmitting}
       />
     </>
   );

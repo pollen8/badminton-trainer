@@ -1,7 +1,5 @@
-import type { Route } from "./+types/users";
 import { userQueries } from "~/db/queries";
 import { useState, useEffect } from "react";
-import { useFetcher, useRevalidator } from "react-router";
 import { LuUsers, LuSearch } from "react-icons/lu";
 import type { User } from "~/db/types";
 import {
@@ -17,34 +15,7 @@ import {
 } from "~/components/list";
 import { Pagination } from "~/components/Pagination";
 
-export function loader() {
-  const users = userQueries.getAll();
-  return { users };
-}
-
-export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const intent = formData.get("intent");
-  const userId = formData.get("userId");
-
-  console.log("Users action called with intent:", intent, "userId:", userId);
-
-  if (intent === "delete" && userId) {
-    try {
-      console.log("Attempting to delete user with ID:", userId);
-      userQueries.delete(parseInt(userId as string));
-      console.log("User deleted successfully");
-      return { success: true };
-    } catch (error) {
-      console.error("Error deleting user:", error);
-      return { error: "Failed to delete user" };
-    }
-  }
-
-  return { error: "Invalid action" };
-}
-
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "Users - Exercise Tracker" },
     {
@@ -56,14 +27,31 @@ export function meta({}: Route.MetaArgs) {
 
 const USERS_PER_PAGE = 10;
 
-export default function Users({ loaderData }: Route.ComponentProps) {
-  const { users } = loaderData;
+export default function Users() {
+  const [users, setUsers] = useState<User[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadUsers = () => {
+    try {
+      const data = userQueries.getAll();
+      setUsers(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Failed to load users:', error);
+      setUsers([]);
+    }
+  };
+
+  useEffect(() => {
+    setIsLoading(true);
+    loadUsers();
+    setIsLoading(false);
+  }, []);
 
   // Filter users by badminton level and search query
-  const filteredUsers = users
+  const filteredUsers = (users || [])
     .filter(
       (user) =>
         selectedLevel === "all" || user.badminton_level === selectedLevel
@@ -81,7 +69,7 @@ export default function Users({ loaderData }: Route.ComponentProps) {
   // Get unique badminton levels for filter
   const levels = [
     "all",
-    ...new Set(users.map((user) => user.badminton_level ?? "").filter(Boolean)),
+    ...new Set((users || []).map((user) => user.badminton_level ?? "").filter(Boolean)),
   ];
 
   // Pagination logic
@@ -145,11 +133,17 @@ export default function Users({ loaderData }: Route.ComponentProps) {
           }
         />
 
-        <div className="space-y-3">
-          {currentUsers.map((user) => (
-            <UserCard key={user.id} user={user} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-8">
+            <div className="text-gray-400">Loading users...</div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {currentUsers.map((user) => (
+              <UserCard key={user.id} user={user} onUpdate={loadUsers} />
+            ))}
+          </div>
+        )}
 
         {totalPages > 1 && (
           <div className="mt-8 mb-6">
@@ -191,24 +185,24 @@ export default function Users({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function UserCard({ user }: { user: User }) {
-  const fetcher = useFetcher();
-  const revalidator = useRevalidator();
+function UserCard({ user, onUpdate }: { user: User; onUpdate: () => void }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleDelete = () => {
-    fetcher.submit(
-      { intent: "delete", userId: user.id.toString() },
-      { method: "post" }
-    );
+  const handleDelete = async () => {
+    setIsSubmitting(true);
+    try {
+      console.log("Attempting to delete user with ID:", user.id);
+      userQueries.delete(user.id);
+      console.log("User deleted successfully");
+      onUpdate();
+    } catch (error) {
+      console.error("Error deleting user:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
     setShowDeleteConfirm(false);
   };
-
-  useEffect(() => {
-    if (fetcher.data?.success && fetcher.state === "idle") {
-      revalidator.revalidate();
-    }
-  }, [fetcher.data?.success, fetcher.state, revalidator]);
 
   const formatLevel = (level?: string) => {
     if (!level) return "Not specified";
@@ -295,7 +289,7 @@ function UserCard({ user }: { user: User }) {
         confirmVariant="danger"
         onConfirm={handleDelete}
         onCancel={() => setShowDeleteConfirm(false)}
-        isLoading={fetcher.state === "submitting"}
+        isLoading={isSubmitting}
       />
     </>
   );
