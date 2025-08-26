@@ -1,97 +1,128 @@
-import type { Route } from "./+types/exercises.$id.edit";
 import { exerciseQueries } from "~/db/queries";
-import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { useParams, useNavigate } from "react-router";
+import { useState, useEffect } from "react";
 import { LuChevronLeft } from "react-icons/lu";
 import { FormContainer, InputGroup, Input, Select, Option, Textarea, FormError, SubmitButton } from "~/components/form";
 
-export function meta({ params }: Route.MetaArgs) {
+export function meta() {
   return [
     { title: `Edit Exercise - Exercise Tracker` },
     { name: "description", content: "Edit exercise details" },
   ];
 }
 
-export function loader({ params }: Route.LoaderArgs) {
-  const exerciseId = parseInt(params.id);
-  if (isNaN(exerciseId)) {
-    throw new Response("Invalid exercise ID", { status: 400 });
-  }
+export default function EditExercise() {
+  const params = useParams();
+  const navigate = useNavigate();
+  const [exercise, setExercise] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [actionData, setActionData] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const exercise = exerciseQueries.getById(exerciseId);
-  if (!exercise) {
-    throw new Response("Exercise not found", { status: 404 });
-  }
+  // Load exercise data
+  useEffect(() => {
+    const loadExercise = async () => {
+      const exerciseId = parseInt(params.id!);
+      if (isNaN(exerciseId)) {
+        setLoading(false);
+        return;
+      }
 
-  return { exercise };
-}
-
-export async function action({ request, params }: Route.ActionArgs) {
-  const exerciseId = parseInt(params.id);
-  if (isNaN(exerciseId)) {
-    throw new Response("Invalid exercise ID", { status: 400 });
-  }
-
-  const formData = await request.formData();
-  const name = formData.get("name") as string;
-  const category = formData.get("category") as string;
-  const instructions = formData.get("instructions") as string;
-  const formTips = formData.get("form_tips") as string;
-  const targetMuscles = formData.get("target_muscles") as string;
-
-  // Validation
-  const errors: Record<string, string> = {};
-  
-  if (!name?.trim()) {
-    errors.name = "Exercise name is required";
-  }
-  
-  if (!category?.trim()) {
-    errors.category = "Category is required";
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { errors };
-  }
-
-  try {
-    // Verify exercise exists
-    const existingExercise = exerciseQueries.getById(exerciseId);
-    if (!existingExercise) {
-      throw new Response("Exercise not found", { status: 404 });
-    }
-
-    // Update the exercise
-    exerciseQueries.update(exerciseId, {
-      name: name.trim(),
-      category: category.trim(),
-      instructions: instructions?.trim() || undefined,
-      form_tips: formTips?.trim() || undefined,
-      target_muscles: targetMuscles?.trim() || undefined,
-    });
-
-    return redirect("/exercises");
-  } catch (error) {
-    return { 
-      errors: { 
-        form: "Failed to update exercise. Please try again." 
-      } 
+      try {
+        const exerciseData = await exerciseQueries.getById(exerciseId);
+        if (!exerciseData) {
+          setExercise(null);
+        } else {
+          setExercise(exerciseData);
+        }
+      } catch (error) {
+        console.error('Error loading exercise:', error);
+        setExercise(null);
+      } finally {
+        setLoading(false);
+      }
     };
-  }
-}
 
-export default function EditExercise({ loaderData }: Route.ComponentProps) {
-  const { exercise } = loaderData;
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+    loadExercise();
+  }, [params.id]);
+
+  const handleFormSubmit = async (formData: FormData) => {
+    const exerciseId = parseInt(params.id!);
+    setIsSubmitting(true);
+    setActionData(null);
+
+    try {
+      const name = formData.get("name") as string;
+      const category = formData.get("category") as string;
+      const instructions = formData.get("instructions") as string;
+      const formTips = formData.get("form_tips") as string;
+      const targetMuscles = formData.get("target_muscles") as string;
+
+      // Validation
+      const errors: Record<string, string> = {};
+      
+      if (!name?.trim()) {
+        errors.name = "Exercise name is required";
+      }
+      
+      if (!category?.trim()) {
+        errors.category = "Category is required";
+      }
+
+      if (Object.keys(errors).length > 0) {
+        setActionData({ errors });
+        return;
+      }
+
+      // Verify exercise exists
+      const existingExercise = await exerciseQueries.getById(exerciseId);
+      if (!existingExercise) {
+        setActionData({ errors: { form: "Exercise not found" } });
+        return;
+      }
+
+      // Update the exercise
+      await exerciseQueries.update(exerciseId, {
+        name: name.trim(),
+        category: category.trim(),
+        instructions: instructions?.trim() || undefined,
+        form_tips: formTips?.trim() || undefined,
+        target_muscles: targetMuscles?.trim() || undefined,
+      });
+
+      // Navigate back to exercises list
+      navigate("/exercises");
+    } catch (error) {
+      setActionData({ 
+        errors: { 
+          form: "Failed to update exercise. Please try again." 
+        } 
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!exercise) {
+    return <div className="min-h-screen flex items-center justify-center">Exercise not found</div>;
+  }
 
   const categories = [
-    { value: "explosive_power", label: "Explosive Power" },
-    { value: "core_strength", label: "Core Strength" },
-    { value: "recovery", label: "Recovery" },
-    { value: "cardio", label: "Cardio" },
-    { value: "strength", label: "Strength" },
-    { value: "flexibility", label: "Flexibility" },
+    { value: "Agility", label: "Agility" },
+    { value: "Power", label: "Power" },
+    { value: "Core", label: "Core" },
+    { value: "Upper Body", label: "Upper Body" },
+    { value: "Grip", label: "Grip" },
+    { value: "Lower Body", label: "Lower Body" },
+    { value: "Balance", label: "Balance" },
+    { value: "Cardio", label: "Cardio" },
+    { value: "Mobility", label: "Mobility" },
+    { value: "Sport-Specific", label: "Sport-Specific" },
+    { value: "Stretching", label: "Stretching" },
   ];
 
   return (
@@ -113,7 +144,11 @@ export default function EditExercise({ loaderData }: Route.ComponentProps) {
       {/* Form */}
       <main className="px-4 py-6">
         <FormContainer>
-          <Form method="post" className="space-y-6">
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            const formData = new FormData(e.currentTarget);
+            handleFormSubmit(formData);
+          }} className="space-y-6">
             <FormError error={actionData?.errors?.form} />
 
             <InputGroup label="Exercise Name" name="name" required error={actionData?.errors?.name}>
@@ -171,7 +206,7 @@ export default function EditExercise({ loaderData }: Route.ComponentProps) {
                 Update Exercise
               </SubmitButton>
             </div>
-          </Form>
+          </form>
         </FormContainer>
       </main>
     </div>

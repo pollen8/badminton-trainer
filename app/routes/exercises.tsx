@@ -214,14 +214,14 @@ function ExerciseCard({
   const handleDelete = async () => {
     setIsSubmitting(true);
     try {
-      exerciseQueries.softDelete(exercise.id);
+      await exerciseQueries.softDelete(exercise.id);
+      setShowDeleteConfirm(false);
       onUpdate();
     } catch (error) {
       console.error("Failed to delete exercise:", error);
     } finally {
       setIsSubmitting(false);
     }
-    setShowDeleteConfirm(false);
   };
 
   const formatCategory = (category: string) => {

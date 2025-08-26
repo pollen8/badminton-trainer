@@ -36,13 +36,17 @@ export default function NewSession() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    try {
-      const data = planQueries.getAll();
-      setWorkouts(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error('Failed to load workouts:', error);
-      setWorkouts([]);
-    }
+    const loadPlans = async () => {
+      try {
+        const data = await planQueries.getAll();
+        setWorkouts(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error('Failed to load workouts:', error);
+        setWorkouts([]);
+      }
+    };
+
+    loadPlans();
   }, []);
 
   useEffect(() => {
@@ -80,7 +84,7 @@ export default function NewSession() {
     }
 
     try {
-      sessionQueries.create({
+      await sessionQueries.create({
         plan_id: parseInt(formData.plan_id),
         name: formData.name.trim(),
       });
