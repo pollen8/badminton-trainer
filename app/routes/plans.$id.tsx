@@ -111,7 +111,7 @@ export default function PlanDetails() {
           return;
         }
 
-        sessionQueries.update(parseInt(sessionId), {
+        await sessionQueries.update(parseInt(sessionId), {
           plan_id: planId,
           name: name.trim(),
         });
@@ -123,7 +123,7 @@ export default function PlanDetails() {
 
       if (intent === "delete_session") {
         const sessionId = formData.get("session_id") as string;
-        sessionQueries.softDelete(parseInt(sessionId));
+        await sessionQueries.softDelete(parseInt(sessionId));
 
         const updatedSessions = await sessionQueries.getByPlanId(planId);
         setSessions(updatedSessions);
@@ -572,11 +572,11 @@ function PlanSessionCard({
         message={`Are you sure you want to remove "${session.name}" from this plan? This action cannot be undone.`}
         confirmLabel="Delete"
         confirmVariant="danger"
-        onConfirm={() => {
+        onConfirm={async () => {
           const formData = new FormData();
           formData.set("intent", "delete_session");
           formData.set("session_id", session.id.toString());
-          onFormSubmit(formData);
+          await onFormSubmit(formData);
           setShowDeleteConfirm(false);
         }}
         onCancel={() => setShowDeleteConfirm(false)}

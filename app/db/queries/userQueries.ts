@@ -20,19 +20,13 @@ export const userQueries = {
       .get(email) as User;
   },
 
-  getByClerkId: (clerkId: string) => {
-    return db()
-      .prepare("SELECT * FROM users WHERE clerk_id = ?")
-      .get(clerkId) as User;
-  },
 
   create: (user: Omit<User, "id" | "created_at" | "updated_at">) => {
     const stmt = db().prepare(`
-      INSERT INTO users (clerk_id, name, email, age, weight_kg, height_cm, exercise_frequency_per_week, badminton_level, current_plan_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO users (name, email, age, weight_kg, height_cm, exercise_frequency_per_week, badminton_level, current_plan_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `);
     return stmt.run(
-      user.clerk_id,
       user.name,
       user.email,
       user.age,
@@ -51,10 +45,6 @@ export const userQueries = {
     const fields = [];
     const values = [];
 
-    if (user.clerk_id !== undefined) {
-      fields.push("clerk_id = ?");
-      values.push(user.clerk_id);
-    }
     if (user.name !== undefined) {
       fields.push("name = ?");
       values.push(user.name);

@@ -2,7 +2,6 @@
 
 export interface User {
   id: number;
-  clerk_id: string;
   name: string;
   email: string;
   age?: number;

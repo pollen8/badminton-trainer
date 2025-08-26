@@ -10,19 +10,11 @@ import {
 } from "react-icons/lu";
 
 export async function loader(args: Route.LoaderArgs) {
-  const { getAuth } = await import("@clerk/react-router/ssr.server");
-  const auth = await getAuth(args);
   const { request } = args;
 
-  if (!auth?.userId) {
-    return { 
-      calendarData: [], 
-      currentYear: new Date().getFullYear(), 
-      currentMonth: new Date().getMonth() + 1,
-      user: null
-    };
-  }
-
+  // For now, we'll use a hardcoded user ID since we removed authentication
+  const userId = "1";
+  
   const url = new URL(request.url);
   const yearParam = url.searchParams.get("year");
   const monthParam = url.searchParams.get("month");
@@ -31,13 +23,13 @@ export async function loader(args: Route.LoaderArgs) {
   const year = yearParam ? parseInt(yearParam) : today.getFullYear();
   const month = monthParam ? parseInt(monthParam) : today.getMonth() + 1;
 
-  const calendarData = calendarQueries.getMonthData(auth.userId, year, month);
+  const calendarData = calendarQueries.getMonthData(userId, year, month);
 
   return { 
     calendarData, 
     currentYear: year, 
     currentMonth: month,
-    user: auth
+    user: null
   };
 }
 

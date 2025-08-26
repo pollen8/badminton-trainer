@@ -12,13 +12,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader(args: Route.LoaderArgs) {
-  const { getAuth } = await import("@clerk/react-router/ssr.server");
-  const auth = await getAuth(args);
   const { request } = args;
-
-  if (!auth?.userId) {
-    return redirect("/");
-  }
 
   const url = new URL(request.url);
   const userPlanId = url.searchParams.get("userPlanId");
@@ -30,12 +24,14 @@ export async function loader(args: Route.LoaderArgs) {
   try {
     // Get the user plan details
     const userPlan = userPlanQueries.getById(parseInt(userPlanId));
-    if (!userPlan || userPlan.user_id !== auth.userId) {
+    const userId = "1"; // Hardcoded user ID since we removed authentication
+    
+    if (!userPlan || userPlan.user_id !== userId) {
       return redirect("/");
     }
 
     // Get completion stats
-    const completionStats = await userPlanSessionQueries.checkPlanCompletion(auth.userId, parseInt(userPlanId));
+    const completionStats = await userPlanSessionQueries.checkPlanCompletion(userId, parseInt(userPlanId));
     
     if (!completionStats || completionStats.total_sessions !== completionStats.completed_sessions) {
       // Plan is not actually complete, redirect to home

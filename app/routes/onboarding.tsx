@@ -2,7 +2,6 @@ import type { Route } from "./+types/onboarding";
 import { userQueries } from "~/db/queries";
 import { Form, redirect, useActionData, useNavigation } from "react-router";
 import React, { useState, useRef, useCallback, useEffect } from "react";
-import { useUser } from "@clerk/react-router";
 import { FormContainer, InputGroup, Input, Select, Option, FormError, SubmitButton } from "~/components/form";
 import { LuUser, LuActivity, LuTrendingUp, LuUsers, LuUserCheck, LuPlay, LuTarget, LuZap, LuTrophy } from "react-icons/lu";
 import { MeasurementSlider } from "~/components/MeasurementSlider";
@@ -22,7 +21,6 @@ export function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
-  const clerkId = formData.get("clerk_id") as string;
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
   const age = formData.get("age") as string;
@@ -75,19 +73,16 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    // Update the user with complete profile information
-    const existingUser = userQueries.getByClerkId(clerkId);
-    if (existingUser) {
-      userQueries.update(existingUser.id, {
-        name: name.trim(),
-        email: email.trim(),
-        age: parseInt(age),
-        weight_kg: parseFloat(weight_kg),
-        height_cm: parseFloat(height_cm),
-        exercise_frequency_per_week: parseInt(exercise_frequency_per_week),
-        badminton_level: badminton_level as any,
-      });
-    }
+    // Create a new user with complete profile information
+    userQueries.create({
+      name: name.trim(),
+      email: email.trim(),
+      age: parseInt(age),
+      weight_kg: parseFloat(weight_kg),
+      height_cm: parseFloat(height_cm),
+      exercise_frequency_per_week: parseInt(exercise_frequency_per_week),
+      badminton_level: badminton_level as any,
+    });
 
     return redirect("/onboarding/plan-selection");
   } catch (error) {
@@ -100,7 +95,6 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Onboarding() {
-  const { user } = useUser();
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
@@ -1003,9 +997,8 @@ export default function Onboarding() {
                 )
               ) : (
                 <Form method="post" className="inline">
-                  <input type="hidden" name="clerk_id" value={user?.id || ""} />
-                  <input type="hidden" name="name" value={user?.fullName || user?.firstName || ""} />
-                  <input type="hidden" name="email" value={user?.primaryEmailAddress?.emailAddress || ""} />
+                  <input type="hidden" name="name" value="" />
+                  <input type="hidden" name="email" value="" />
                   <input type="hidden" name="age" value={age} />
                   <input type="hidden" name="gender" value={gender} />
                   <input type="hidden" name="weight_kg" value={weight} />

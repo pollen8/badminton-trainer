@@ -21,5 +21,4 @@ export default [
   route("calendar", "routes/calendar.tsx"),
   route("weight", "routes/weight.tsx"),
   route("admin/migrations", "routes/admin.migrations.tsx"),
-  route("api/sync-user", "routes/api.sync-user.tsx"),
 ] satisfies RouteConfig;

@@ -1,7 +1,6 @@
 import type { Route } from "./+types/onboarding.plan-selection";
 import { userQueries, planQueries, userPlanQueries } from "~/db/queries";
 import { Form, redirect, useActionData } from "react-router";
-import { useUser } from "@clerk/react-router";
 import { LuCheck, LuClock, LuTarget } from "react-icons/lu";
 
 export function meta({}: Route.MetaArgs) {
@@ -19,29 +18,22 @@ export function loader() {
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const planId = formData.get("plan_id") as string;
-  const clerkId = formData.get("clerk_id") as string;
-
-  if (!planId || !clerkId) {
+  if (!planId) {
     return { error: "Please select a plan" };
   }
 
   try {
-    // Update user's current plan and create user_plans entry
-    const user = userQueries.getByClerkId(clerkId);
-    if (user) {
-      // Update user's current plan
-      userQueries.update(user.id, {
-        current_plan_id: parseInt(planId)
-      });
-
-      // Create entry in user_plans table
-      userPlanQueries.create({
-        user_id: clerkId,
-        plan_id: parseInt(planId),
-        start_date: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
-        status: 'not_completed'
-      });
-    }
+    // For now, we'll create a basic user plan without user authentication
+    // In a real app, you'd want to handle user sessions properly
+    const userId = "1"; // Temporary hardcoded user ID
+    
+    // Create entry in user_plans table
+    userPlanQueries.create({
+      user_id: userId,
+      plan_id: parseInt(planId),
+      start_date: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+      status: 'not_completed'
+    });
 
     return redirect("/");
   } catch (error) {
@@ -51,7 +43,6 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function PlanSelection({ loaderData }: Route.ComponentProps) {
   const { plans } = loaderData;
-  const { user } = useUser();
   const actionData = useActionData<typeof action>();
 
   return (
@@ -80,7 +71,6 @@ export default function PlanSelection({ loaderData }: Route.ComponentProps) {
           )}
 
           <Form method="post">
-            <input type="hidden" name="clerk_id" value={user?.id || ""} />
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {plans.map((plan) => (

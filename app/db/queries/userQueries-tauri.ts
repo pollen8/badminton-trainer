@@ -20,19 +20,13 @@ export const userQueries = {
     return results[0] || null;
   },
 
-  getByClerkId: async (clerkId: string): Promise<User | null> => {
-    const db = await getTauriDatabase();
-    const results = await db.select("SELECT * FROM users WHERE clerk_id = ?", [clerkId]) as User[];
-    return results[0] || null;
-  },
 
   create: async (user: Omit<User, "id" | "created_at" | "updated_at">) => {
     const db = await getTauriDatabase();
     return await db.execute(`
-      INSERT INTO users (clerk_id, name, email, age, weight_kg, height_cm, exercise_frequency_per_week, badminton_level, current_plan_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO users (name, email, age, weight_kg, height_cm, exercise_frequency_per_week, badminton_level, current_plan_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `, [
-      user.clerk_id,
       user.name,
       user.email,
       user.age || null,
@@ -51,10 +45,6 @@ export const userQueries = {
     const fields = [];
     const values = [];
 
-    if (user.clerk_id !== undefined) {
-      fields.push("clerk_id = ?");
-      values.push(user.clerk_id);
-    }
     if (user.name !== undefined) {
       fields.push("name = ?");
       values.push(user.name);

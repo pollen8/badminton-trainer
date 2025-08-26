@@ -1,7 +1,4 @@
-import type { Route } from "./+types/weight";
-import { useUser } from "@clerk/react-router";
-import { useState } from "react";
-import { useSubmit } from "react-router";
+import { useState, useEffect } from "react";
 import { LuScale, LuPlus } from "react-icons/lu";
 import { userQueries, userWeightQueries } from "~/db/queries";
 import { WeightChart } from "~/components/weight/WeightChart";
@@ -11,75 +8,13 @@ import { WeightEmptyState } from "~/components/weight/WeightEmptyState";
 import { CurrentWeightCard } from "~/components/weight/CurrentWeightCard";
 import { WeightChangeCard } from "~/components/weight/WeightChangeCard";
 import { MeasurementsCountCard } from "~/components/weight/MeasurementsCountCard";
+import { type User, type UserWeight } from "~/db/types";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "Weight Tracking - Exercise Tracker" },
     { name: "description", content: "Track your weight progress over time" },
   ];
-}
-
-export async function loader(args: Route.LoaderArgs) {
-  const { getAuth } = await import("@clerk/react-router/ssr.server");
-  const auth = await getAuth(args);
-
-  if (!auth?.userId) {
-    return {
-      userHeight: null,
-      weightHistory: [],
-      user: null,
-    };
-  }
-
-  try {
-    const userData = userQueries.getByClerkId(auth.userId);
-    const weightHistory = userData
-      ? userWeightQueries.getByUserId(auth.userId)
-      : [];
-    console.log("weight history", weightHistory);
-    return {
-      userHeight: userData?.height_cm || null,
-      weightHistory: weightHistory || [],
-      user: userData,
-    };
-  } catch (error) {
-    console.error("Error loading user data:", error);
-    return {
-      userHeight: null,
-      weightHistory: [],
-      user: null,
-    };
-  }
-}
-
-export async function action(args: Route.ActionArgs) {
-  const { getAuth } = await import("@clerk/react-router/ssr.server");
-  const auth = await getAuth(args);
-  const { request } = args;
-
-  if (!auth?.userId) {
-    throw new Error("User not authenticated");
-  }
-  console.log("action", args);
-  const formData = await request.formData();
-  const intent = formData.get("intent") as string;
-  const weight = formData.get("weight") as string;
-  console.log("intent", intent, "weight", weight);
-  if (intent === "add_weight" && weight) {
-    try {
-      // Add weight entry
-      userWeightQueries.create({
-        user_id: auth.userId,
-        weight_kg: parseFloat(weight),
-        recorded_at: new Date().toISOString(),
-      });
-      return { success: true };
-    } catch (error) {
-      return { error: "Failed to add weight. Please try again." };
-    }
-  }
-
-  return { error: "Invalid action" };
 }
 
 // BMI calculation helper
@@ -96,29 +31,62 @@ const getBMICategory = (bmi: number): { label: string; color: string } => {
   return { label: "Obese", color: "text-red-400" };
 };
 
-export default function Weight({ loaderData }: Route.ComponentProps) {
-  const { user } = useUser();
-  const submit = useSubmit();
+export default function Weight() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showBMI, setShowBMI] = useState(false);
+  const [userHeight, setUserHeight] = useState<number | null>(null);
+  const [weightHistory, setWeightHistory] = useState<UserWeight[]>([]);
+  const [user, setUserData] = useState<User | null>(null);
 
-  const { userHeight, weightHistory } = loaderData;
+  // Load user data and weight history
+  useEffect(() => {
+    const loadData = async () => {
+      // For now, we'll use a hardcoded user ID since we removed authentication
+      const userId = 1;
+
+      try {
+        const userDataResult = await userQueries.getById(userId);
+        const weightHistoryResult = userDataResult
+          ? await userWeightQueries.getByUserId(userId.toString())
+          : [];
+
+        setUserData(userDataResult);
+        setUserHeight(userDataResult?.height_cm || null);
+        setWeightHistory(weightHistoryResult || []);
+        console.log("weight history", weightHistoryResult);
+      } catch (error) {
+        console.error("Error loading user data:", error);
+        setUserHeight(null);
+        setWeightHistory([]);
+        setUserData(null);
+      }
+    };
+
+    loadData();
+  }, []);
 
   const saveWeightEntry = async (weightValue: number) => {
-    if (!user?.id) return;
+    const userId = 1; // Use the same hardcoded user ID
 
     setIsLoading(true);
 
     try {
-      const formData = new FormData();
-      formData.append("intent", "add_weight");
-      formData.append("weight", weightValue.toString());
+      // Add weight entry directly to database
+      await userWeightQueries.create({
+        user_id: userId,
+        weight_kg: weightValue,
+        recorded_at: new Date().toISOString(),
+      });
 
-      submit(formData, { method: "POST" });
+      // Reload weight history
+      const updatedWeightHistory = await userWeightQueries.getByUserId(userId.toString());
+      setWeightHistory(updatedWeightHistory || []);
+
       setShowAddForm(false);
     } catch (error) {
       console.error("Error saving weight:", error);
+      // You could add error state handling here if needed
     } finally {
       setIsLoading(false);
     }

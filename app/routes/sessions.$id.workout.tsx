@@ -32,15 +32,11 @@ export async function action({ request, params }: Route.ActionArgs) {
   
   if (intent === "complete_session") {
     try {
-      const { getAuth } = await import("@clerk/react-router/ssr.server");
-      const auth = await getAuth({ request });
-      
-      if (!auth?.userId) {
-        return { error: "User not authenticated" };
-      }
+      // For now, we'll use a hardcoded user ID since we removed authentication
+      const userId = "1";
 
       // Step 1: Mark the user_plan_session as completed
-      const userPlanSessions = await userPlanSessionQueries.getByUserId(auth.userId);
+      const userPlanSessions = await userPlanSessionQueries.getByUserId(userId);
       const relevantUserPlanSession = userPlanSessions.find(ups => 
         ups.session_id === sessionId && !ups.completed
       );
@@ -49,7 +45,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         await userPlanSessionQueries.markCompleted(relevantUserPlanSession.id);
         
         // Step 2: Check if all sessions in the plan are now completed
-        const completionStats = await userPlanSessionQueries.checkPlanCompletion(auth.userId, relevantUserPlanSession.user_plan_id);
+        const completionStats = await userPlanSessionQueries.checkPlanCompletion(userId, relevantUserPlanSession.user_plan_id);
         
         if (completionStats && completionStats.total_sessions === completionStats.completed_sessions) {
           // Step 3: All sessions complete - mark the user_plan as completed
