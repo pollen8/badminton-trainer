@@ -1,5 +1,6 @@
 import { getTauriDatabase } from "./tauri-database";
 import { migrateBadmintonExercises } from "./migrations/001-populate-badminton-exercises";
+import { createAgeBasedPlans } from "./migrations/002-create-age-based-plans";
 
 /**
  * Migration runner - executes all pending migrations
@@ -30,6 +31,10 @@ export async function runMigrations() {
       {
         name: "001-populate-badminton-exercises",
         execute: migrateBadmintonExercises
+      },
+      {
+        name: "002-create-age-based-plans",
+        execute: createAgeBasedPlans
       }
     ];
     
@@ -73,11 +78,14 @@ export async function resetMigrations() {
   console.log("Resetting migrations table...");
   
   try {
+    console.log("Getting Tauri database connection...");
     const db = await getTauriDatabase();
+    console.log("Database connection established, executing DELETE...");
     await db.execute("DELETE FROM migrations");
     console.log("Migrations table reset successfully");
   } catch (error) {
     console.error("Failed to reset migrations:", error);
+    console.error("Reset error details:", JSON.stringify(error, Object.getOwnPropertyNames(error)));
     throw error;
   }
 }
@@ -104,8 +112,8 @@ export async function getMigrationStatus() {
     
     return {
       executed: executed,
-      total: 1, // Update this as you add more migrations
-      pending: executed.length < 1
+      total: 2, // Update this as you add more migrations
+      pending: executed.length < 2
     };
   } catch (error) {
     console.error("Failed to get migration status:", error);

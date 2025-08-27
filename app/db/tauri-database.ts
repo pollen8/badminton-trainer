@@ -22,7 +22,6 @@ async function initializeSchema() {
     const schemaSQL = `
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        clerk_id TEXT UNIQUE,
         name TEXT NOT NULL,
         email TEXT,
         age INTEGER,
@@ -42,6 +41,7 @@ async function initializeSchema() {
         description TEXT,
         published BOOLEAN DEFAULT FALSE,
         duration_weeks INTEGER NOT NULL DEFAULT 4,
+        deleted BOOLEAN DEFAULT FALSE,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
@@ -126,7 +126,7 @@ async function initializeSchema() {
 
       CREATE TABLE IF NOT EXISTS user_weights (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id TEXT NOT NULL,
+        user_id INTEGER NOT NULL,
         weight_kg REAL NOT NULL,
         recorded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         notes TEXT,
@@ -135,6 +135,24 @@ async function initializeSchema() {
     `;
 
     await db.execute(schemaSQL);
+    
+    // Add missing columns if they don't exist (for database migration compatibility)
+    try {
+      await db.execute("ALTER TABLE plans ADD COLUMN deleted BOOLEAN DEFAULT FALSE");
+      console.log("Added deleted column to plans table");
+    } catch (error) {
+      // Column already exists, ignore
+    }
+    
+    // Create a default user if none exists
+    const existingUsers = await db.select("SELECT COUNT(*) as count FROM users");
+    if (existingUsers && existingUsers[0] && (existingUsers[0] as any).count === 0) {
+      await db.execute(
+        "INSERT INTO users (id, name, email) VALUES (1, 'Default User', 'user@example.com')"
+      );
+      console.log("Created default user");
+    }
+    
     console.log("Database schema initialized");
   } catch (error) {
     console.error("Failed to initialize database schema:", error);

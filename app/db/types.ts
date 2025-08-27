@@ -19,6 +19,7 @@ export interface Plan {
   name: string;
   description?: string;
   published?: boolean;
+  deleted?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -76,7 +77,7 @@ export interface UserPlan {
 
 export interface UserWeight {
   id: number;
-  user_id: string;
+  user_id: number;
   weight_kg: number;
   recorded_at: string;
   notes?: string;

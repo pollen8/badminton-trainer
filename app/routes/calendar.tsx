@@ -1,6 +1,5 @@
-import type { Route } from "./+types/calendar";
 import { calendarQueries } from "~/db/queries";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   LuChevronLeft,
   LuChevronRight,
@@ -9,31 +8,7 @@ import {
   LuPencil,
 } from "react-icons/lu";
 
-export async function loader(args: Route.LoaderArgs) {
-  const { request } = args;
-
-  // For now, we'll use a hardcoded user ID since we removed authentication
-  const userId = "1";
-  
-  const url = new URL(request.url);
-  const yearParam = url.searchParams.get("year");
-  const monthParam = url.searchParams.get("month");
-
-  const today = new Date();
-  const year = yearParam ? parseInt(yearParam) : today.getFullYear();
-  const month = monthParam ? parseInt(monthParam) : today.getMonth() + 1;
-
-  const calendarData = calendarQueries.getMonthData(userId, year, month);
-
-  return { 
-    calendarData, 
-    currentYear: year, 
-    currentMonth: month,
-    user: null
-  };
-}
-
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
     { title: "Calendar - Exercise Tracker" },
     {
@@ -43,21 +18,36 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Calendar({ loaderData }: Route.ComponentProps) {
-  const { calendarData, currentYear, currentMonth, user } = loaderData;
+export default function Calendar() {
   const [view, setView] = useState<"calendar" | "list">("calendar");
+  const [calendarData, setCalendarData] = useState([]);
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-200 mb-4">
-            Please sign in to view your calendar
-          </h1>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    // For now, we'll use a hardcoded user ID since we removed authentication
+    const userId = "1";
+    
+    // Get URL params for year/month if they exist
+    const urlParams = new URLSearchParams(window.location.search);
+    const yearParam = urlParams.get("year");
+    const monthParam = urlParams.get("month");
+
+    const year = yearParam ? parseInt(yearParam) : new Date().getFullYear();
+    const month = monthParam ? parseInt(monthParam) : new Date().getMonth() + 1;
+
+    setCurrentYear(year);
+    setCurrentMonth(month);
+
+    // Load calendar data
+    try {
+      const data = calendarQueries.getMonthData(userId, year, month);
+      setCalendarData(data || []);
+    } catch (error) {
+      console.error("Error loading calendar data:", error);
+      setCalendarData([]);
+    }
+  }, []);
 
   // Group data by date
   const dataByDate: Record<string, any[]> = {};

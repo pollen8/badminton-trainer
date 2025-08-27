@@ -1,82 +1,134 @@
-import type { Route } from "./+types/plans.$id.edit";
 import { planQueries } from "~/db/queries";
-import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { useParams, useNavigate } from "react-router";
+import { useState, useEffect } from "react";
 import { LuChevronLeft } from "react-icons/lu";
 import { FormContainer, InputGroup, Input, Textarea, FormError, SubmitButton, InfoCard, ButtonGroup, Checkbox } from "~/components/form";
 
-export function meta({ params }: Route.MetaArgs) {
+export function meta() {
   return [
     { title: `Edit Plan - Exercise Tracker` },
     { name: "description", content: "Edit plan plan details" },
   ];
 }
 
-export function loader({ params }: Route.LoaderArgs) {
-  const planId = parseInt(params.id);
-  if (isNaN(planId)) {
-    throw new Response("Invalid plan ID", { status: 400 });
-  }
+export default function EditPlan() {
+  const params = useParams();
+  const navigate = useNavigate();
+  const [plan, setPlan] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [actionData, setActionData] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({ 
+    name: '', 
+    description: '', 
+    published: false 
+  });
 
-  const plan = planQueries.getById(planId);
-  if (!plan) {
-    throw new Response("Plan not found", { status: 404 });
-  }
+  // Load plan data
+  useEffect(() => {
+    const loadData = async () => {
+      const planId = parseInt(params.id!);
+      if (isNaN(planId)) {
+        setLoading(false);
+        return;
+      }
 
-  return { plan };
-}
-
-export async function action({ request, params }: Route.ActionArgs) {
-  const planId = parseInt(params.id);
-  if (isNaN(planId)) {
-    throw new Response("Invalid plan ID", { status: 400 });
-  }
-
-  const formData = await request.formData();
-  const name = formData.get("name") as string;
-  const description = formData.get("description") as string;
-  const published = formData.get("published") === "on";
-
-  // Validation
-  const errors: Record<string, string> = {};
-  
-  if (!name?.trim()) {
-    errors.name = "Plan name is required";
-  }
-  
-
-  if (Object.keys(errors).length > 0) {
-    return { errors };
-  }
-
-  try {
-    // Verify plan exists
-    const existingPlan = planQueries.getById(planId);
-    if (!existingPlan) {
-      throw new Response("Plan not found", { status: 404 });
-    }
-
-    // Update the plan
-    planQueries.update(planId, {
-      name: name.trim(),
-      description: description?.trim() || undefined,
-      published,
-    });
-
-    return redirect("/plans");
-  } catch (error) {
-    return { 
-      errors: { 
-        form: "Failed to update plan. Please try again." 
-      } 
+      try {
+        const planData = await planQueries.getById(planId);
+        if (!planData) {
+          setPlan(null);
+        } else {
+          setPlan(planData);
+          setFormData({ 
+            name: planData.name, 
+            description: planData.description || '', 
+            published: planData.published || false 
+          });
+        }
+      } catch (error) {
+        console.error('Error loading plan data:', error);
+        setPlan(null);
+      } finally {
+        setLoading(false);
+      }
     };
-  }
-}
 
-export default function EditPlan({ loaderData }: Route.ComponentProps) {
-  const { plan } = loaderData;
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+    loadData();
+  }, [params.id]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target;
+    const checked = type === 'checkbox' ? (e.target as HTMLInputElement).checked : undefined;
+    
+    setFormData(prev => ({ 
+      ...prev, 
+      [name]: type === 'checkbox' ? checked : value 
+    }));
+    
+    // Clear error when user starts typing
+    if (actionData?.errors?.[name]) {
+      setActionData(prev => ({
+        ...prev,
+        errors: { ...prev?.errors, [name]: '' }
+      }));
+    }
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const planId = parseInt(params.id!);
+    setIsSubmitting(true);
+    setActionData(null);
+
+    try {
+      const { name, description, published } = formData;
+
+      // Validation
+      const errors: Record<string, string> = {};
+      
+      if (!name?.trim()) {
+        errors.name = "Plan name is required";
+      }
+
+      if (Object.keys(errors).length > 0) {
+        setActionData({ errors });
+        return;
+      }
+
+      // Verify plan exists
+      const existingPlan = await planQueries.getById(planId);
+      if (!existingPlan) {
+        setActionData({ errors: { form: "Plan not found" } });
+        return;
+      }
+
+      // Update the plan
+      await planQueries.update(planId, {
+        name: name.trim(),
+        description: description?.trim() || undefined,
+        published,
+      });
+
+      // Navigate back to plans list
+      navigate("/plans");
+    } catch (error) {
+      setActionData({ 
+        errors: { 
+          form: "Failed to update plan. Please try again." 
+        } 
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!plan) {
+    return <div className="min-h-screen flex items-center justify-center">Plan not found</div>;
+  }
 
 
   return (
@@ -98,16 +150,16 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
       {/* Form */}
       <main className="px-4 py-6">
         <FormContainer>
-          <Form method="post" className="space-y-6">
+          <form onSubmit={handleFormSubmit} className="space-y-6">
             <FormError error={actionData?.errors?.form} />
-
 
             <InputGroup label="Plan Name" name="name" required error={actionData?.errors?.name}>
               <Input
                 type="text"
                 id="name"
                 name="name"
-                defaultValue={plan.name}
+                value={formData.name}
+                onChange={handleInputChange}
                 placeholder="e.g., Badminton Training Week 1"
                 error={actionData?.errors?.name}
               />
@@ -123,7 +175,8 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
                 id="description"
                 name="description"
                 rows={4}
-                defaultValue={plan.description || ""}
+                value={formData.description}
+                onChange={handleInputChange}
                 placeholder="Describe your plan goals and structure..."
               />
             </InputGroup>
@@ -134,7 +187,8 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
                 name="published"
                 label="Make this plan available to users"
                 helpText="Published plans can be selected by users for their workout tracking"
-                defaultChecked={plan.published}
+                checked={formData.published}
+                onChange={handleInputChange}
               />
             </InputGroup>
 
@@ -175,7 +229,7 @@ export default function EditPlan({ loaderData }: Route.ComponentProps) {
                 </a>
               </ButtonGroup>
             </InfoCard>
-          </Form>
+          </form>
         </FormContainer>
       </main>
     </div>

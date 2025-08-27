@@ -48,7 +48,7 @@ export default function Weight() {
       try {
         const userDataResult = await userQueries.getById(userId);
         const weightHistoryResult = userDataResult
-          ? await userWeightQueries.getByUserId(userId.toString())
+          ? await userWeightQueries.getByUserId(userId)
           : [];
 
         setUserData(userDataResult);
@@ -80,7 +80,7 @@ export default function Weight() {
       });
 
       // Reload weight history
-      const updatedWeightHistory = await userWeightQueries.getByUserId(userId.toString());
+      const updatedWeightHistory = await userWeightQueries.getByUserId(userId);
       setWeightHistory(updatedWeightHistory || []);
 
       setShowAddForm(false);

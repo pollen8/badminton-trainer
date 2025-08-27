@@ -17,7 +17,9 @@ export default function MigrationsAdmin() {
 
   const loadMigrationStatus = async () => {
     try {
+      console.log("Loading migration status...");
       const status = await getMigrationStatus();
+      console.log("Migration status:", status);
       setMigrationStatus(status);
     } catch (error) {
       console.error("Failed to load migration status:", error);
@@ -35,13 +37,15 @@ export default function MigrationsAdmin() {
     setMessage("");
     
     try {
+      console.log("Starting migration process...");
       await runMigrations();
       setMessage("Migrations completed successfully!");
       setMessageType("success");
       await loadMigrationStatus();
     } catch (error) {
       console.error("Migration failed:", error);
-      setMessage(`Migration failed: ${error.message}`);
+      console.error("Full error object:", JSON.stringify(error, Object.getOwnPropertyNames(error)));
+      setMessage(`Migration failed: ${error?.message || String(error)}`);
       setMessageType("error");
     } finally {
       setIsRunning(false);
@@ -49,21 +53,24 @@ export default function MigrationsAdmin() {
   };
 
   const handleResetMigrations = async () => {
-    if (!confirm("Are you sure you want to reset all migrations? This will allow them to be run again.")) {
-      return;
-    }
+    console.log("Reset button clicked");
     
+    // Temporarily bypass confirmation dialog since it's not working in Tauri
+    console.log("Starting reset process...");
     setIsResetting(true);
     setMessage("");
     
     try {
+      console.log("Calling resetMigrations function...");
       await resetMigrations();
+      console.log("Reset completed successfully");
       setMessage("Migrations reset successfully!");
       setMessageType("success");
       await loadMigrationStatus();
     } catch (error) {
       console.error("Reset failed:", error);
-      setMessage(`Reset failed: ${error.message}`);
+      console.error("Full reset error:", JSON.stringify(error, Object.getOwnPropertyNames(error)));
+      setMessage(`Reset failed: ${error?.message || String(error)}`);
       setMessageType("error");
     } finally {
       setIsResetting(false);
@@ -161,6 +168,18 @@ export default function MigrationsAdmin() {
               </p>
               <p className="text-xs text-gray-500 mt-2">
                 Categories: Agility, Power, Core, Upper Body, Grip, Lower Body, Balance, Cardio, Mobility, Sport-Specific, Stretching
+              </p>
+            </div>
+            
+            <div className="border border-white/20 rounded-lg p-4">
+              <h3 className="font-medium text-white">002-create-age-based-plans</h3>
+              <p className="text-sm text-gray-400 mt-1">
+                Creates comprehensive badminton training plans organized by age ranges with progressive difficulty levels.
+              </p>
+              <p className="text-xs text-gray-500 mt-2">
+                <strong>Age Ranges:</strong> Youth (8-14), Teen (15-17), Adult (18-35), Senior (36-50), Master (51+)<br/>
+                <strong>Difficulty Levels:</strong> Beginner, Intermediate, Advanced, Expert (4 levels per age range)<br/>
+                <strong>Total Plans:</strong> 20 plans with 4-7 sessions each, tailored for age-appropriate training
               </p>
             </div>
           </div>

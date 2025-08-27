@@ -8,34 +8,36 @@ export const planQueries = {
     const db = await getTauriDatabase();
     console.log("got t db", db);
     const plans = (await db.select(
-      "SELECT * FROM plans ORDER BY created_at DESC"
+      "SELECT * FROM plans WHERE deleted = 0 OR deleted IS NULL ORDER BY created_at DESC"
     )) as any[];
     console.log("plans", plans);
     return plans.map((plan) => ({
       ...plan,
       published: Boolean(plan.published),
+      deleted: Boolean(plan.deleted),
     })) as Plan[];
   },
 
   getPublished: async (): Promise<Plan[]> => {
     const db = await getTauriDatabase();
     const plans = (await db.select(
-      "SELECT * FROM plans WHERE published = 1 ORDER BY created_at DESC"
+      "SELECT * FROM plans WHERE published = 1 AND (deleted = 0 OR deleted IS NULL) ORDER BY created_at DESC"
     )) as any[];
     return plans.map((plan) => ({
       ...plan,
       published: Boolean(plan.published),
+      deleted: Boolean(plan.deleted),
     })) as Plan[];
   },
 
   getById: async (id: number): Promise<Plan | undefined> => {
     const db = await getTauriDatabase();
-    const results = (await db.select("SELECT * FROM plans WHERE id = ?", [
+    const results = (await db.select("SELECT * FROM plans WHERE id = ? AND (deleted = 0 OR deleted IS NULL)", [
       id,
     ])) as any[];
     const plan = results[0];
     return plan
-      ? ({ ...plan, published: Boolean(plan.published) } as Plan)
+      ? ({ ...plan, published: Boolean(plan.published), deleted: Boolean(plan.deleted) } as Plan)
       : undefined;
   },
 
@@ -45,6 +47,7 @@ export const planQueries = {
       SELECT w.*, COUNT(ws.id) as session_count
       FROM plans w
       LEFT JOIN sessions ws ON w.id = ws.plan_id
+      WHERE w.deleted = 0 OR w.deleted IS NULL
       GROUP BY w.id
       ORDER BY w.created_at DESC
     `)) as any[];
@@ -52,6 +55,7 @@ export const planQueries = {
     return plans.map((plan) => ({
       ...plan,
       published: Boolean(plan.published),
+      deleted: Boolean(plan.deleted),
     }));
   },
 
@@ -59,10 +63,10 @@ export const planQueries = {
     const db = await getTauriDatabase();
     return await db.execute(
       `
-      INSERT INTO plans (name, description, published)
-      VALUES (?, ?, ?)
+      INSERT INTO plans (name, description, published, deleted)
+      VALUES (?, ?, ?, ?)
     `,
-      [plan.name, plan.description, (plan.published ?? false) ? 1 : 0]
+      [plan.name, plan.description, (plan.published ?? false) ? 1 : 0, (plan.deleted ?? false) ? 1 : 0]
     );
   },
 
@@ -108,6 +112,9 @@ export const planQueries = {
 
   softDelete: async (id: number) => {
     const db = await getTauriDatabase();
-    return await db.execute("DELETE FROM plans WHERE id = ?", [id]);
+    return await db.execute(
+      "UPDATE plans SET deleted = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?", 
+      [id]
+    );
   },
 };

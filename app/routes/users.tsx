@@ -34,9 +34,9 @@ export default function Users() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadUsers = () => {
+  const loadUsers = async () => {
     try {
-      const data = userQueries.getAll();
+      const data = await userQueries.getAll();
       setUsers(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Failed to load users:', error);
@@ -45,9 +45,12 @@ export default function Users() {
   };
 
   useEffect(() => {
-    setIsLoading(true);
-    loadUsers();
-    setIsLoading(false);
+    const fetchUsers = async () => {
+      setIsLoading(true);
+      await loadUsers();
+      setIsLoading(false);
+    };
+    fetchUsers();
   }, []);
 
   // Filter users by badminton level and search query
@@ -185,7 +188,7 @@ export default function Users() {
   );
 }
 
-function UserCard({ user, onUpdate }: { user: User; onUpdate: () => void }) {
+function UserCard({ user, onUpdate }: { user: User; onUpdate: () => Promise<void> }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -193,9 +196,9 @@ function UserCard({ user, onUpdate }: { user: User; onUpdate: () => void }) {
     setIsSubmitting(true);
     try {
       console.log("Attempting to delete user with ID:", user.id);
-      userQueries.delete(user.id);
+      await userQueries.delete(user.id);
       console.log("User deleted successfully");
-      onUpdate();
+      await onUpdate();
     } catch (error) {
       console.error("Error deleting user:", error);
     } finally {

@@ -1,111 +1,163 @@
-import type { Route } from "./+types/users.$id.edit";
 import { userQueries } from "~/db/queries";
-import { Form, redirect, useActionData, useNavigation } from "react-router";
+import { useParams, useNavigate } from "react-router";
+import { useState, useEffect } from "react";
 import { LuChevronLeft } from "react-icons/lu";
 import { FormContainer, InputGroup, Input, Select, Option, FormError, SubmitButton } from "~/components/form";
 
-export function meta({ params }: Route.MetaArgs) {
+export function meta() {
   return [
     { title: `Edit User - Exercise Tracker` },
     { name: "description", content: "Edit user details and health information" },
   ];
 }
 
-export function loader({ params }: Route.LoaderArgs) {
-  const userId = parseInt(params.id);
-  if (isNaN(userId)) {
-    throw new Response("Invalid user ID", { status: 400 });
-  }
+export default function EditUser() {
+  const params = useParams();
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [actionData, setActionData] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    age: '',
+    weight_kg: '',
+    height_cm: '',
+    exercise_frequency_per_week: '',
+    badminton_level: ''
+  });
 
-  const user = userQueries.getById(userId);
-  if (!user) {
-    throw new Response("User not found", { status: 404 });
-  }
+  // Load user data
+  useEffect(() => {
+    const loadData = async () => {
+      const userId = parseInt(params.id!);
+      if (isNaN(userId)) {
+        setLoading(false);
+        return;
+      }
 
-  return { user };
-}
-
-export async function action({ request, params }: Route.ActionArgs) {
-  const userId = parseInt(params.id);
-  if (isNaN(userId)) {
-    throw new Response("Invalid user ID", { status: 400 });
-  }
-
-  const formData = await request.formData();
-  const name = formData.get("name") as string;
-  const email = formData.get("email") as string;
-  const age = formData.get("age") as string;
-  const weight_kg = formData.get("weight_kg") as string;
-  const height_cm = formData.get("height_cm") as string;
-  const exercise_frequency_per_week = formData.get("exercise_frequency_per_week") as string;
-  const badminton_level = formData.get("badminton_level") as string;
-
-  // Validation
-  const errors: Record<string, string> = {};
-  
-  if (!name?.trim()) {
-    errors.name = "Name is required";
-  }
-  
-  if (!email?.trim()) {
-    errors.email = "Email is required";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    errors.email = "Please enter a valid email address";
-  }
-
-  if (age && (isNaN(parseInt(age)) || parseInt(age) < 1 || parseInt(age) > 120)) {
-    errors.age = "Age must be a number between 1 and 120";
-  }
-
-  if (weight_kg && (isNaN(parseFloat(weight_kg)) || parseFloat(weight_kg) <= 0)) {
-    errors.weight_kg = "Weight must be a positive number";
-  }
-
-  if (height_cm && (isNaN(parseFloat(height_cm)) || parseFloat(height_cm) <= 0)) {
-    errors.height_cm = "Height must be a positive number";
-  }
-
-  if (exercise_frequency_per_week && (isNaN(parseInt(exercise_frequency_per_week)) || parseInt(exercise_frequency_per_week) < 0 || parseInt(exercise_frequency_per_week) > 14)) {
-    errors.exercise_frequency_per_week = "Exercise frequency must be between 0 and 14 times per week";
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { errors };
-  }
-
-  try {
-    // Verify user exists
-    const existingUser = userQueries.getById(userId);
-    if (!existingUser) {
-      throw new Response("User not found", { status: 404 });
-    }
-
-    // Update the user
-    userQueries.update(userId, {
-      name: name.trim(),
-      email: email.trim(),
-      age: age ? parseInt(age) : undefined,
-      weight_kg: weight_kg ? parseFloat(weight_kg) : undefined,
-      height_cm: height_cm ? parseFloat(height_cm) : undefined,
-      exercise_frequency_per_week: exercise_frequency_per_week ? parseInt(exercise_frequency_per_week) : undefined,
-      badminton_level: badminton_level || undefined,
-    });
-
-    return redirect("/users");
-  } catch (error) {
-    return { 
-      errors: { 
-        form: "Failed to update user. Please try again." 
-      } 
+      try {
+        const userData = await userQueries.getById(userId);
+        if (!userData) {
+          setUser(null);
+        } else {
+          setUser(userData);
+          setFormData({
+            name: userData.name || '',
+            email: userData.email || '',
+            age: userData.age?.toString() || '',
+            weight_kg: userData.weight_kg?.toString() || '',
+            height_cm: userData.height_cm?.toString() || '',
+            exercise_frequency_per_week: userData.exercise_frequency_per_week?.toString() || '',
+            badminton_level: userData.badminton_level || ''
+          });
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
     };
-  }
-}
 
-export default function EditUser({ loaderData }: Route.ComponentProps) {
-  const { user } = loaderData;
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+    loadData();
+  }, [params.id]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    
+    // Clear error when user starts typing
+    if (actionData?.errors?.[name]) {
+      setActionData(prev => ({
+        ...prev,
+        errors: { ...prev?.errors, [name]: '' }
+      }));
+    }
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const userId = parseInt(params.id!);
+    setIsSubmitting(true);
+    setActionData(null);
+
+    try {
+      const { name, email, age, weight_kg, height_cm, exercise_frequency_per_week, badminton_level } = formData;
+
+      // Validation
+      const errors: Record<string, string> = {};
+      
+      if (!name?.trim()) {
+        errors.name = "Name is required";
+      }
+      
+      if (!email?.trim()) {
+        errors.email = "Email is required";
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        errors.email = "Please enter a valid email address";
+      }
+
+      if (age && (isNaN(parseInt(age)) || parseInt(age) < 1 || parseInt(age) > 120)) {
+        errors.age = "Age must be a number between 1 and 120";
+      }
+
+      if (weight_kg && (isNaN(parseFloat(weight_kg)) || parseFloat(weight_kg) <= 0)) {
+        errors.weight_kg = "Weight must be a positive number";
+      }
+
+      if (height_cm && (isNaN(parseFloat(height_cm)) || parseFloat(height_cm) <= 0)) {
+        errors.height_cm = "Height must be a positive number";
+      }
+
+      if (exercise_frequency_per_week && (isNaN(parseInt(exercise_frequency_per_week)) || parseInt(exercise_frequency_per_week) < 0 || parseInt(exercise_frequency_per_week) > 14)) {
+        errors.exercise_frequency_per_week = "Exercise frequency must be between 0 and 14 times per week";
+      }
+
+      if (Object.keys(errors).length > 0) {
+        setActionData({ errors });
+        return;
+      }
+
+      // Verify user exists
+      const existingUser = await userQueries.getById(userId);
+      if (!existingUser) {
+        setActionData({ errors: { form: "User not found" } });
+        return;
+      }
+
+      // Update the user
+      await userQueries.update(userId, {
+        name: name.trim(),
+        email: email.trim(),
+        age: age ? parseInt(age) : undefined,
+        weight_kg: weight_kg ? parseFloat(weight_kg) : undefined,
+        height_cm: height_cm ? parseFloat(height_cm) : undefined,
+        exercise_frequency_per_week: exercise_frequency_per_week ? parseInt(exercise_frequency_per_week) : undefined,
+        badminton_level: badminton_level || undefined,
+      });
+
+      // Navigate back to users list
+      navigate("/users");
+    } catch (error) {
+      setActionData({ 
+        errors: { 
+          form: "Failed to update user. Please try again." 
+        } 
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!user) {
+    return <div className="min-h-screen flex items-center justify-center">User not found</div>;
+  }
 
   const badmintonLevels = [
     { value: "", label: "Not specified" },
@@ -134,7 +186,7 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
       {/* Form */}
       <main className="px-4 py-6">
         <FormContainer>
-          <Form method="post" className="space-y-6">
+          <form onSubmit={handleFormSubmit} className="space-y-6">
             <FormError error={actionData?.errors?.form} />
 
             <InputGroup label="Name" name="name" required error={actionData?.errors?.name}>
@@ -142,7 +194,8 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
                 type="text"
                 id="name"
                 name="name"
-                defaultValue={user.name}
+                value={formData.name}
+                onChange={handleInputChange}
                 placeholder="e.g., John Smith"
                 error={actionData?.errors?.name}
               />
@@ -153,7 +206,8 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
                 type="email"
                 id="email"
                 name="email"
-                defaultValue={user.email}
+                value={formData.email}
+                onChange={handleInputChange}
                 placeholder="e.g., john@example.com"
                 error={actionData?.errors?.email}
               />
@@ -165,7 +219,8 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
                   type="number"
                   id="age"
                   name="age"
-                  defaultValue={user.age?.toString() || ""}
+                  value={formData.age}
+                  onChange={handleInputChange}
                   placeholder="e.g., 25"
                   min="1"
                   max="120"
@@ -178,7 +233,8 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
                   type="number"
                   id="exercise_frequency_per_week"
                   name="exercise_frequency_per_week"
-                  defaultValue={user.exercise_frequency_per_week?.toString() || ""}
+                  value={formData.exercise_frequency_per_week}
+                  onChange={handleInputChange}
                   placeholder="e.g., 3"
                   min="0"
                   max="14"
@@ -193,7 +249,8 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
                   type="number"
                   id="weight_kg"
                   name="weight_kg"
-                  defaultValue={user.weight_kg?.toString() || ""}
+                  value={formData.weight_kg}
+                  onChange={handleInputChange}
                   placeholder="e.g., 70.5"
                   step="0.1"
                   min="0"
@@ -206,7 +263,8 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
                   type="number"
                   id="height_cm"
                   name="height_cm"
-                  defaultValue={user.height_cm?.toString() || ""}
+                  value={formData.height_cm}
+                  onChange={handleInputChange}
                   placeholder="e.g., 175"
                   min="0"
                   error={actionData?.errors?.height_cm}
@@ -215,7 +273,12 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
             </div>
 
             <InputGroup label="Badminton Level" name="badminton_level">
-              <Select id="badminton_level" name="badminton_level" defaultValue={user.badminton_level || ""}>
+              <Select 
+                id="badminton_level" 
+                name="badminton_level" 
+                value={formData.badminton_level}
+                onChange={handleInputChange}
+              >
                 {badmintonLevels.map(level => (
                   <Option key={level.value} value={level.value}>{level.label}</Option>
                 ))}
@@ -227,7 +290,7 @@ export default function EditUser({ loaderData }: Route.ComponentProps) {
                 Update User
               </SubmitButton>
             </div>
-          </Form>
+          </form>
         </FormContainer>
       </main>
     </div>
